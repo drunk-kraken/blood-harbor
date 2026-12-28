@@ -1,0 +1,61 @@
+{
+  "_comment": "Affiliate / hosting links for Blood Harbor. Only entries with \"active\": true are rendered, at most \"max_per_block\" per block, in file order. To activate a partner: put its affiliate link in \"url\", set \"affiliate\": true if the link earns a commission, then set \"active\": true. Plain (non-affiliate) links use \"affiliate\": false. Only https URLs are rendered. See README, section 'Affiliate links'.",
+  "disclosure": "Some links are sponsored/affiliate; they support this free index.",
+  "max_per_block": 3,
+  "blocks": [
+    {
+      "id": "deploy-host",
+      "title": "Deploy & host your Blood app",
+      "lead": "Built a Blood demo, site or service? Places to put it online.",
+      "pages": [
+        "home",
+        "tools",
+        "spaces"
+      ],
+      "entries": [
+        {
+          "name": "Netlify",
+          "url": "https://www.netlify.com/",
+          "affiliate": false,
+          "blurb": "static hosting for browser demos and wasm builds",
+          "active": false
+        },
+        {
+          "name": "bunny.net",
+          "url": "https://bunny.net/",
+          "affiliate": false,
+          "blurb": "edge CDN and storage for static sites",
+          "active": false
+        },
+        {
+          "name": "Railway",
+          "url": "https://railway.com/",
+          "affiliate": false,
+          "blurb": "deploy apps and APIs from a repo or Docker image",
+          "active": false
+        },
+        {
+          "name": "DigitalOcean",
+          "url": "https://www.digitalocean.com/",
+          "affiliate": false,
+          "blurb": "VPS droplets for Blood servers and CLIs",
+          "active": false
+        },
+        {
+          "name": "Namecheap",
+          "url": "https://www.namecheap.com/",
+          "affiliate": false,
+          "blurb": "domains for your demo",
+          "active": false
+        },
+        {
+          "name": "Spaceship",
+          "url": "https://www.spaceship.com/",
+          "affiliate": false,
+          "blurb": "domains and hosting",
+          "active": false
+        }
+      ]
+    }
+  ]
+}

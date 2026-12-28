@@ -442,7 +442,66 @@ def kit_card(k):
     hl = " hl" if k.get("highlight") else ""
     btn = "dark" if k.get("highlight") else ""
     label = "Get it free" if k["price"].lower() == "free" else "Get it"
-    return f"""<article class="kit{hl}"><h3>{esc(k['name'])}</h3><div class="price">{esc(k['price'])}</div><p>{esc(k['note'])}</p><a class="btn {btn}" href="{esc(k['url'])}" rel="noopener noreferrer">{label}</a></article>"""
+    bundle = k["name"] == "Everything Bundle"
+    if bundle:
+        label = "Get the bundle"
+    code = '<p class="code">Use code <b>BLOODLAUNCH</b> for 20% off.</p>' if bundle else ""
+    rel = "sponsored noopener" if k["price"].lower() != "free" else "noopener noreferrer"
+    return f"""<article class="kit{hl}"><h3>{esc(k['name'])}</h3><div class="price">{esc(k['price'])}</div><p>{esc(k['note'])}</p>{code}<a class="btn {btn}" href="{esc(k['url'])}" rel="{rel}">{label}</a></article>"""
+
+# ---------------------------------------------------------------- affiliates
+AFFILIATE_DISCLOSURE = "Some links are sponsored/affiliate; they support this free index."
+
+def load_affiliates():
+    path = os.path.join(ROOT, "affiliates.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+def affiliate_block(cfg, page, depth=0):
+    """Render the active entries of each affiliate block placed on the given page.
+    Inactive entries are skipped; a block with no active entries renders nothing."""
+    out = []
+    limit = cfg.get("max_per_block", 3) if cfg else 3
+    try:
+        limit = max(1, min(3, int(limit)))
+    except Exception:
+        limit = 3
+    for blk in (cfg or {}).get("blocks", []):
+        if page not in (blk.get("pages") or []):
+            continue
+        items = []
+        for e in blk.get("entries", []):
+            if e.get("active") is not True:
+                continue
+            url = str(e.get("url") or "").strip()
+            if not re.match(r"^https://[^\s\"'<>]+$", url):
+                continue
+            aff = e.get("affiliate") is True
+            rel = "sponsored noopener" if aff else "noopener noreferrer"
+            blurb = f' <span class="ab">{esc(e.get("blurb"))}</span>' if e.get("blurb") else ""
+            tag = ' <span class="atag">affiliate</span>' if aff else ""
+            items.append(f'<li><a href="{esc(url)}" rel="{rel}" target="_blank">{esc(e.get("name"))}</a>{tag}{blurb}</li>')
+            if len(items) >= limit:
+                break
+        if not items:
+            continue
+        any_aff = any('rel="sponsored noopener"' in it for it in items)
+        disc = f'<p class="adisc">{esc(cfg.get("disclosure") or AFFILIATE_DISCLOSURE)}</p>' if any_aff else ""
+        lead = f'<p class="alead">{esc(blk.get("lead"))}</p>' if blk.get("lead") else ""
+        out.append(f'<aside class="affil" aria-label="{esc(blk.get("title"))}"><h2>{esc(blk.get("title"))}</h2>{lead}<ul>{"".join(items)}</ul>{disc}</aside>')
+    return "".join(out)
+
+def bundle_cta(kits, depth=0):
+    """Quiet one-line pointer to the Everything Bundle on Whop."""
+    b = "../" * depth
+    k = next((k for k in kits if k["name"] == "Everything Bundle"), None)
+    if not k:
+        return ""
+    return (f'<p class="bundlecta">Want every kit in one chest? <a href="{esc(k["url"])}" rel="sponsored noopener">Everything Bundle, {esc(k["price"])}</a> '
+            f'with code <b>BLOODLAUNCH</b> for 20% off. <a href="{b}kits/">See all kits →</a></p>')
+
 
 def write(path, content):
     full = os.path.join(OUT, path)
@@ -466,6 +525,7 @@ def build():
     spaces = load("spaces.json")["spaces"]
     kits = load("kits.json")["kits"]
     tools = load("tools.json")["tools"]
+    affiliates = load_affiliates()
     n_fp = sum(1 for p in packages if p["kind"] == "first-party")
     n_com = len(packages) - n_fp
     live_spaces = [s for s in spaces if s.get("status") == "live"]
@@ -522,6 +582,7 @@ def build():
 <div class="shead"><h2>Tools <small>the tool exchange</small></h2><a class="more" href="tools/">All tools →</a></div>
 <div class="grid g3">{''.join(tool_card(t, 0) for t in tools[:6])}</div>
 </div></section>
+{('<section class="block"><div class="wrap">' + affiliate_block(affiliates, "home", 0) + '</div></section>') if affiliate_block(affiliates, "home", 0) else ""}
 <section class="block"><div class="wrap">
 <div class="shead"><h2>Ship faster <small>{SPONSOR_NOTE}</small></h2><a class="more" href="kits/">All kits →</a></div>
 {sponsor_slots(kits, 0)}
@@ -596,6 +657,7 @@ def build():
 <p class="count" id="space-count"></p>
 <div class="grid g3" id="space-list">{''.join(space_card(s, 1) for s in spaces)}</div>
 <p class="note" style="margin-top:18px">Community Spaces belong to their authors and open on their own sites. Built a Blood demo that runs in the browser? <a href="../submit/">Add it.</a></p>
+{affiliate_block(affiliates, "spaces", 1)}
 </div></div>
 """
     write("spaces/index.html", layout("Spaces · Blood Harbor", body, 1, "spaces", path="spaces/"))
@@ -649,6 +711,8 @@ def build():
 <div class="shead" style="margin-top:30px"><h2>Community tools</h2></div>
 <div class="grid g3">{''.join(tool_card(t, 1) for t in tools if t.get("kind") == "community")}</div>
 <p class="note" style="margin-top:18px">Built a Blood tool? <a href="../submit/">Dock it in the harbor.</a></p>
+{affiliate_block(affiliates, "tools", 1)}
+{bundle_cta(kits, 1)}
 <div class="shead" style="margin-top:34px"><h2>Ship faster <small>{SPONSOR_NOTE}</small></h2></div>
 {sponsor_slots(kits, 1)}
 </div></div>

@@ -183,3 +183,16 @@ MIT, copyright The Drunk Kraken. Package names, descriptions and code belong to 
 ## Blood Harbor website
 
 This repository also hosts **Blood Harbor**, the unofficial Hugging Face-style hub for Blood: https://drunk-kraken.github.io/blood-harbor/ . The website source lives in [`site/`](site/), and the built site is published from the `gh-pages` branch. The package index above (`packages.json` and the CLI) is unchanged.
+
+## Affiliate links
+
+The "Deploy & host your Blood app" block is driven by [`site/affiliates.json`](site/affiliates.json). It can appear on the home page, `/tools/` and `/spaces/`, as listed in each block's `pages`. Only entries with `"active": true` are rendered, at most 3 per block, in file order. A block with no active entries is not rendered at all.
+
+To activate a partner:
+
+1. Put the partner's affiliate link in that entry's `"url"`.
+2. Set `"affiliate": true` if the link earns a commission. The link is then rendered with `rel="sponsored noopener"`, tagged "affiliate", and the block shows the disclosure "Some links are sponsored/affiliate; they support this free index." A plain link keeps `"affiliate": false`.
+3. Set `"active": true`.
+4. Rebuild and publish: `cd site && python3 scripts/build.py`, then push `site/_site/` to the `gh-pages` branch.
+
+Only `https://` URLs are rendered. Keep links as plain text: the site's Content-Security-Policy blocks third-party scripts, pixels and banners.
