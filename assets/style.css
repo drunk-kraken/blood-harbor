@@ -169,3 +169,16 @@ footer a{color:#3b4246;text-decoration:underline;text-decoration-color:#c9d0d1}
 .sponsor .sp{font-size:22px;font-weight:600;letter-spacing:-.02em}
 .sponsor .code{margin:2px 0 0;font-size:13.5px;color:#066b76}
 .sponsor .sc{margin-top:8px;font-size:14px;color:var(--cyan-d)}
+.kit .code{margin:0;font-size:13.5px;color:#066b76}
+.affil{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 22px}
+.affil h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.affil .alead{margin:4px 0 10px;color:#444b4f;font-size:14.5px}
+.affil ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px}
+.affil li{font-size:14.5px;color:#444b4f}
+.affil li a{font-weight:600;text-decoration:underline;text-decoration-color:#c9d0d1}
+.affil .ab{color:var(--muted)}
+.affil .ab::before{content:" · "}
+.affil .atag{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 6px;margin-left:4px}
+.affil .adisc{margin:10px 0 0;color:var(--muted);font-size:13px}
+.bundlecta{margin:22px 0 0;font-size:14.5px;color:#444b4f}
+.bundlecta a{text-decoration:underline;text-decoration-color:#c9d0d1}
