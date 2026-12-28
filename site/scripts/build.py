@@ -351,6 +351,7 @@ def layout(title, body, depth=0, active="", desc="Blood Harbor: an unofficial Hu
 <meta name="theme-color" content="#00C4D6">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
+<meta name="google-site-verification" content="6n0Ryf3kp8wU8vuQN5fY_y-T42qb36aWbQ-V0dilXWU" />
 <link rel="icon" href="{b}assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{b}assets/style.css">
 </head>
@@ -909,6 +910,8 @@ def build():
     write("404.html", layout("Not found · Blood Harbor", '<div class="page"><div class="wrap"><h1>Lost at sea</h1><p class="lead">That page is not in the harbor. <a href="' + SITE + '">Back to Blood Harbor</a>.</p></div></div>', 0))
     guide_urls = build_guides(packages, tools, kits)
     write(".nojekyll", "")
+    # Google Search Console ownership verification file (site root)
+    write("google3fed241355a4b282.html", "google-site-verification: google3fed241355a4b282.html")
     urls = ["", "packages/", "spaces/", "tools/", "examples/", "kits/", "submit/"] + [f"packages/{p['name']}/" for p in packages] + [f"spaces/{s['id']}/" for s in spaces if s.get("embed") and s.get("status") == "live"] + guide_urls
     write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "sitemap.xml\n")
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
