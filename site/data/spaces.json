@@ -1,0 +1,110 @@
+{
+  "note": "Playable Blood demos. Add yours by pull request.",
+  "spaces": [
+    {
+      "id": "angiogen",
+      "name": "Angiogen",
+      "description": "A slime mold grown in Blood. Tens of thousands of agents in a 47 KB WebAssembly module. Drag to feed it and swap its genome with provide.",
+      "author": "The Drunk Kraken",
+      "kind": "ours",
+      "status": "live",
+      "url": "https://drunk-kraken.github.io/angiogen/",
+      "repo": "https://github.com/drunk-kraken/angiogen",
+      "thumbnail": "assets/thumbs/angiogen.jpg",
+      "embed": true,
+      "featured": true,
+      "tags": [
+        "simulation",
+        "wasm",
+        "effects"
+      ]
+    },
+    {
+      "id": "ghosthold",
+      "name": "Ghosthold",
+      "description": "A first-person 3D game written in Blood. Take the helm of a ghost ship hold, grab five cursed coins, banish the ghosts, and escape through the hatch.",
+      "author": "The Drunk Kraken",
+      "kind": "ours",
+      "status": "live",
+      "url": "https://drunk-kraken.github.io/ghosthold/",
+      "repo": "https://github.com/drunk-kraken/ghosthold",
+      "thumbnail": "assets/thumbs/ghosthold.jpg",
+      "embed": true,
+      "featured": true,
+      "tags": [
+        "game",
+        "3d",
+        "raycaster"
+      ]
+    },
+    {
+      "id": "bloodopolis",
+      "name": "Bloodopolis",
+      "description": "The city simulation of 1989, written anew in Blood. A thousand living cities in one browser tab, with mayors written by AIs.",
+      "author": "SuarezPM",
+      "kind": "community",
+      "status": "live",
+      "url": "https://bloodopolis.vercel.app",
+      "repo": "https://github.com/SuarezPM/bloodopolis",
+      "thumbnail": "assets/thumbs/bloodopolis.jpg",
+      "embed": false,
+      "featured": true,
+      "tags": [
+        "game",
+        "simulation",
+        "wasm"
+      ]
+    },
+    {
+      "id": "bloodmesh",
+      "name": "BloodMesh",
+      "description": "Reconstructs photos one shape at a time in the browser, using a Blood search engine compiled to WebAssembly.",
+      "author": "saahiyo",
+      "kind": "community",
+      "status": "live",
+      "url": "https://bloodmesh.pages.dev",
+      "repo": "https://github.com/saahiyo/BloodMesh",
+      "thumbnail": "assets/thumbs/bloodmesh.jpg",
+      "embed": false,
+      "featured": false,
+      "tags": [
+        "graphics",
+        "wasm"
+      ]
+    },
+    {
+      "id": "blooddoom",
+      "name": "BloodDOOM",
+      "description": "A DOOM .wad engine written in pure Blood, running in the browser as zero-import WebAssembly.",
+      "author": "ilyasakin",
+      "kind": "community",
+      "status": "live",
+      "url": "https://ilyasakin.dev/blooddoom",
+      "repo": "https://github.com/ilyasakin/blooddoom",
+      "thumbnail": "assets/thumbs/blooddoom.jpg",
+      "embed": false,
+      "featured": false,
+      "tags": [
+        "game",
+        "wasm"
+      ]
+    },
+    {
+      "id": "vita",
+      "name": "Vita",
+      "description": "Conway's Game of Life in WebAssembly, with a Go engine and a Blood engine you can switch between.",
+      "author": "acifani",
+      "kind": "community",
+      "status": "live",
+      "url": "https://acifani.github.io/vita/",
+      "repo": "https://github.com/acifani/vita",
+      "thumbnail": "assets/thumbs/vita.jpg",
+      "embed": false,
+      "featured": false,
+      "tags": [
+        "simulation",
+        "wasm"
+      ]
+    }
+  ]
+}

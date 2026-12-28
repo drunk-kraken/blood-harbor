@@ -13,7 +13,7 @@ Blood has **no central package registry**. First-party packages ship with the co
 Needs Node.js 18+.
 
 ```sh
-git clone https://github.com/drunk-kraken/blood-pkg-index
+git clone https://github.com/drunk-kraken/blood-harbor
 cd blood-pkg-index
 
 node bin/blood-pkg-index.mjs search sql
@@ -179,3 +179,7 @@ Open an issue or pull request with the repository, the package name, a tag or co
 MIT, copyright The Drunk Kraken. Package names, descriptions and code belong to their authors.
 
 **Unofficial. Not affiliated with Anomaly or the Blood team.**
+
+## Blood Harbor website
+
+This repository also hosts **Blood Harbor**, the unofficial Hugging Face-style hub for Blood: https://drunk-kraken.github.io/blood-harbor/ . The website source lives in [`site/`](site/), and the built site is published from the `gh-pages` branch. The package index above (`packages.json` and the CLI) is unchanged.

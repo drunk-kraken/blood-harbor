@@ -1,0 +1,63 @@
+name: Add a package or Space
+description: Suggest a Blood package, tool or playable Blood demo for Blood Harbor.
+title: "Add: "
+labels: ["submission"]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: What are you adding?
+      options:
+        - Package
+        - Tool
+        - Space (playable browser demo)
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      placeholder: mylib
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Repository URL
+      placeholder: https://github.com/owner/mylib
+    validations:
+      required: true
+  - type: input
+    id: ref
+    attributes:
+      label: Tag or full commit (packages and tools)
+      placeholder: v0.1.0
+  - type: input
+    id: path
+    attributes:
+      label: Subfolder, if the package is not at the repository root
+      placeholder: pkg/mylib
+  - type: input
+    id: demo
+    attributes:
+      label: Playable URL (Spaces)
+      placeholder: https://owner.github.io/mydemo/
+  - type: textarea
+    id: description
+    attributes:
+      label: One-line description
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License
+      placeholder: MIT
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: The repository is public and written in Blood.
+          required: true
+        - label: For packages, `blood pkg add ... --dry-run` resolves on Blood v0.0.25.

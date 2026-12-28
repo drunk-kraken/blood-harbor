@@ -1,0 +1,49 @@
+name: Add a tool
+description: Suggest a Blood tool for the Blood Harbor tool exchange.
+title: "Add tool: "
+labels: ["submission", "tool"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Blood Harbor only indexes and links tools in their authors' own repositories. We never host binaries and never run submitted code in CI. Every submission is reviewed by hand before it is listed.
+  - type: input
+    id: name
+    attributes:
+      label: Tool name
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Your repository URL
+      placeholder: https://github.com/owner/mytool
+    validations:
+      required: true
+  - type: input
+    id: pin
+    attributes:
+      label: Pinned tag or full commit
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: One-line description
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License
+      placeholder: MIT
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: The repository is public, written for Blood, and I have the right to share it.
+          required: true
+        - label: I understand the listing links to my repository and does not host or run my code.
+          required: true

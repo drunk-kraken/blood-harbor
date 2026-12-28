@@ -1,0 +1,796 @@
+{
+  "generated_for": "Blood v0.0.25",
+  "note": "Unofficial index. Not affiliated with Anomaly or the Blood team. Blood has no central registry; community packages are added from Git.",
+  "packages": [
+    {
+      "name": "abi",
+      "kind": "first-party",
+      "description": "Layout calculation and header generation for C11, Metal, WGSL and HLSL.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/abi",
+      "install": "blood pkg add abi"
+    },
+    {
+      "name": "ansi",
+      "kind": "first-party",
+      "description": "Terminal control sequence scanner shared by renderers and the TTY host.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/ansi",
+      "install": "blood pkg add ansi"
+    },
+    {
+      "name": "arrow",
+      "kind": "first-party",
+      "description": "Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/arrow",
+      "install": "blood pkg add arrow"
+    },
+    {
+      "name": "audio",
+      "kind": "first-party",
+      "description": "Zero-allocation studio DSP, synthesizer racks and a score DSL.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/audio",
+      "install": "blood pkg add audio"
+    },
+    {
+      "name": "binfmt",
+      "kind": "first-party",
+      "description": "Readers and writers for native toolchain binary formats.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/binfmt",
+      "install": "blood pkg add binfmt"
+    },
+    {
+      "name": "bitmap",
+      "kind": "first-party",
+      "description": "Dense and Roaring bitmaps with SIMD set operations.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/bitmap",
+      "install": "blood pkg add bitmap"
+    },
+    {
+      "name": "blas",
+      "kind": "first-party",
+      "description": "BLAS level 1, 2 and 3 linear algebra.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/blas",
+      "install": "blood pkg add blas"
+    },
+    {
+      "name": "bls",
+      "kind": "first-party",
+      "description": "BLS signatures (cryptography, unaudited).",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/bls",
+      "install": "blood pkg add bls"
+    },
+    {
+      "name": "brotli",
+      "kind": "first-party",
+      "description": "RFC 7932 Brotli decoder.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/brotli",
+      "install": "blood pkg add brotli"
+    },
+    {
+      "name": "bsqlite",
+      "kind": "first-party",
+      "description": "SQLite 3 reader, transaction engine and WAL writer.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/bsqlite",
+      "install": "blood pkg add bsqlite"
+    },
+    {
+      "name": "cache",
+      "kind": "first-party",
+      "description": "Bounded generic caches: LRU, sharded LRU and loading caches.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/cache",
+      "install": "blood pkg add cache"
+    },
+    {
+      "name": "cbor",
+      "kind": "first-party",
+      "description": "RFC 8949 CBOR encoder and bounded decoder.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/cbor",
+      "install": "blood pkg add cbor"
+    },
+    {
+      "name": "color",
+      "kind": "first-party",
+      "description": "Color science: spaces, conversions and parsing.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/color",
+      "install": "blood pkg add color"
+    },
+    {
+      "name": "config",
+      "kind": "first-party",
+      "description": ".env and TOML configuration with provenance and layered merging.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/config",
+      "install": "blood pkg add config"
+    },
+    {
+      "name": "core",
+      "kind": "first-party",
+      "description": "Shared value types and content-addressed helpers.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/core",
+      "install": "blood pkg add core"
+    },
+    {
+      "name": "csv",
+      "kind": "first-party",
+      "description": "Byte-oriented CSV and TSV reader and writer.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/csv",
+      "install": "blood pkg add csv"
+    },
+    {
+      "name": "decimal",
+      "kind": "first-party",
+      "description": "Exact base-10 decimal arithmetic for money.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/decimal",
+      "install": "blood pkg add decimal"
+    },
+    {
+      "name": "diff",
+      "kind": "first-party",
+      "description": "Compare bytes, write and apply unified patches.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/diff",
+      "install": "blood pkg add diff"
+    },
+    {
+      "name": "ffv1",
+      "kind": "first-party",
+      "description": "Encode or decode one lossless FFV1 video frame in memory.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/ffv1",
+      "install": "blood pkg add ffv1"
+    },
+    {
+      "name": "flac",
+      "kind": "first-party",
+      "description": "Read and write native FLAC streams in memory.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/flac",
+      "install": "blood pkg add flac"
+    },
+    {
+      "name": "fuzzy",
+      "kind": "first-party",
+      "description": "Scored Smith-Waterman fuzzy matcher and ranker for pickers.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/fuzzy",
+      "install": "blood pkg add fuzzy"
+    },
+    {
+      "name": "gguf",
+      "kind": "first-party",
+      "description": "GGUF v2/v3 header, metadata and tensor-table reader.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/gguf",
+      "install": "blood pkg add gguf"
+    },
+    {
+      "name": "git",
+      "kind": "first-party",
+      "description": "Read-only local Git library.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/git",
+      "install": "blood pkg add git"
+    },
+    {
+      "name": "gpu",
+      "kind": "first-party",
+      "description": "Core primitives for GPU hosts.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/gpu",
+      "install": "blood pkg add gpu"
+    },
+    {
+      "name": "grammar",
+      "kind": "first-party",
+      "description": "Constrained decoding with JSON Schema, regex and EBNF grammars.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/grammar",
+      "install": "blood pkg add grammar"
+    },
+    {
+      "name": "graph",
+      "kind": "first-party",
+      "description": "Directed and undirected graphs and core graph algorithms.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/graph",
+      "install": "blood pkg add graph"
+    },
+    {
+      "name": "grpc",
+      "kind": "first-party",
+      "description": "gRPC support.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/grpc",
+      "install": "blood pkg add grpc"
+    },
+    {
+      "name": "html",
+      "kind": "first-party",
+      "description": "HTML character references and sealed Html, Css, Js and Url types.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/html",
+      "install": "blood pkg add html"
+    },
+    {
+      "name": "http",
+      "kind": "first-party",
+      "description": "HTTP client and server, routing, SSE and WebSocket.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/http",
+      "install": "blood pkg add http"
+    },
+    {
+      "name": "image",
+      "kind": "first-party",
+      "description": "Image decoding to RGBA.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/image",
+      "install": "blood pkg add image"
+    },
+    {
+      "name": "jni",
+      "kind": "first-party",
+      "description": "JNI 1.6 bindings.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/jni",
+      "install": "blood pkg add jni"
+    },
+    {
+      "name": "jsonrpc",
+      "kind": "first-party",
+      "description": "Transport-independent JSON-RPC 2.0.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/jsonrpc",
+      "install": "blood pkg add jsonrpc"
+    },
+    {
+      "name": "jwt",
+      "kind": "first-party",
+      "description": "JSON Web Tokens (cryptography, unaudited).",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/jwt",
+      "install": "blood pkg add jwt"
+    },
+    {
+      "name": "kmeans",
+      "kind": "first-party",
+      "description": "k-means clustering over f32 or f64 samples.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/kmeans",
+      "install": "blood pkg add kmeans"
+    },
+    {
+      "name": "kv",
+      "kind": "first-party",
+      "description": "LSM key/value engine with WAL and sorted tables.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/kv",
+      "install": "blood pkg add kv"
+    },
+    {
+      "name": "kzg",
+      "kind": "first-party",
+      "description": "KZG commitments (cryptography, unaudited).",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/kzg",
+      "install": "blood pkg add kzg"
+    },
+    {
+      "name": "log",
+      "kind": "first-party",
+      "description": "Structured logging sinks and combinators.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/log",
+      "install": "blood pkg add log"
+    },
+    {
+      "name": "lua",
+      "kind": "first-party",
+      "description": "Sandboxed Lua 5.1 interpreter (early).",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/lua",
+      "install": "blood pkg add lua"
+    },
+    {
+      "name": "lz4",
+      "kind": "first-party",
+      "description": "LZ4 block and frame compression.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/lz4",
+      "install": "blood pkg add lz4"
+    },
+    {
+      "name": "materials",
+      "kind": "first-party",
+      "description": "OpenPBR material catalog.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/materials",
+      "install": "blood pkg add materials"
+    },
+    {
+      "name": "math",
+      "kind": "first-party",
+      "description": "2D/3D vectors, matrices, quaternions and geometry.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/math",
+      "install": "blood pkg add math"
+    },
+    {
+      "name": "mcp",
+      "kind": "first-party",
+      "description": "Model Context Protocol server core.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/mcp",
+      "install": "blood pkg add mcp"
+    },
+    {
+      "name": "md",
+      "kind": "first-party",
+      "description": "Markdown renderer to HTML or a terminal.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/md",
+      "install": "blood pkg add md"
+    },
+    {
+      "name": "merkle",
+      "kind": "first-party",
+      "description": "Merkle trees.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/merkle",
+      "install": "blood pkg add merkle"
+    },
+    {
+      "name": "mermaid",
+      "kind": "first-party",
+      "description": "Mermaid diagram parser, layout and SVG export.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/mermaid",
+      "install": "blood pkg add mermaid"
+    },
+    {
+      "name": "metrics",
+      "kind": "first-party",
+      "description": "Prometheus-compatible metrics.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/metrics",
+      "install": "blood pkg add metrics"
+    },
+    {
+      "name": "motion",
+      "kind": "first-party",
+      "description": "Motion primitives for UI, terminal apps and games.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/motion",
+      "install": "blood pkg add motion"
+    },
+    {
+      "name": "msgpack",
+      "kind": "first-party",
+      "description": "MessagePack encoder, decoder and streaming cursor.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/msgpack",
+      "install": "blood pkg add msgpack"
+    },
+    {
+      "name": "noise",
+      "kind": "first-party",
+      "description": "Seeded procedural noise.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/noise",
+      "install": "blood pkg add noise"
+    },
+    {
+      "name": "objc",
+      "kind": "first-party",
+      "description": "Objective-C interop.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/objc",
+      "install": "blood pkg add objc"
+    },
+    {
+      "name": "otel",
+      "kind": "first-party",
+      "description": "OpenTelemetry tracing and OTLP/HTTP exporter.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/otel",
+      "install": "blood pkg add otel"
+    },
+    {
+      "name": "parquet",
+      "kind": "first-party",
+      "description": "Apache Parquet columnar reader.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/parquet",
+      "install": "blood pkg add parquet"
+    },
+    {
+      "name": "pdf",
+      "kind": "first-party",
+      "description": "PDF 1.4-1.7 parsing and text extraction.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/pdf",
+      "install": "blood pkg add pdf"
+    },
+    {
+      "name": "pg",
+      "kind": "first-party",
+      "description": "PostgreSQL client.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/pg",
+      "install": "blood pkg add pg"
+    },
+    {
+      "name": "pool",
+      "kind": "first-party",
+      "description": "Bounded resource pools.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/pool",
+      "install": "blood pkg add pool"
+    },
+    {
+      "name": "proto",
+      "kind": "first-party",
+      "description": "Protobuf wire codecs.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/proto",
+      "install": "blood pkg add proto"
+    },
+    {
+      "name": "pty",
+      "kind": "first-party",
+      "description": "Pseudo-terminals for interactive child processes.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/pty",
+      "install": "blood pkg add pty"
+    },
+    {
+      "name": "quic",
+      "kind": "first-party",
+      "description": "QUIC v1 transport.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/quic",
+      "install": "blood pkg add quic"
+    },
+    {
+      "name": "ratelimit",
+      "kind": "first-party",
+      "description": "Token-bucket and GCRA rate limiting.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/ratelimit",
+      "install": "blood pkg add ratelimit"
+    },
+    {
+      "name": "rational",
+      "kind": "first-party",
+      "description": "Exact signed fractions.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/rational",
+      "install": "blood pkg add rational"
+    },
+    {
+      "name": "redis",
+      "kind": "first-party",
+      "description": "RESP2/RESP3 codec and Redis client.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/redis",
+      "install": "blood pkg add redis"
+    },
+    {
+      "name": "regex",
+      "kind": "first-party",
+      "description": "Regular expression engine.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/regex",
+      "install": "blood pkg add regex"
+    },
+    {
+      "name": "schedule",
+      "kind": "first-party",
+      "description": "Composable retry and repeat schedules.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/schedule",
+      "install": "blood pkg add schedule"
+    },
+    {
+      "name": "secp256k1",
+      "kind": "first-party",
+      "description": "secp256k1 (cryptography, unaudited).",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/secp256k1",
+      "install": "blood pkg add secp256k1"
+    },
+    {
+      "name": "semver",
+      "kind": "first-party",
+      "description": "SemVer 2.0.0 parsing and ordering.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/semver",
+      "install": "blood pkg add semver"
+    },
+    {
+      "name": "shader",
+      "kind": "first-party",
+      "description": "WGSL fragment shaders as data.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/shader",
+      "install": "blood pkg add shader"
+    },
+    {
+      "name": "sketch",
+      "kind": "first-party",
+      "description": "Probabilistic data structures and sketches.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/sketch",
+      "install": "blood pkg add sketch"
+    },
+    {
+      "name": "snappy",
+      "kind": "first-party",
+      "description": "Snappy compression.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/snappy",
+      "install": "blood pkg add snappy"
+    },
+    {
+      "name": "sql",
+      "kind": "first-party",
+      "description": "SQL database interface for SQLite and PostgreSQL.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/sql",
+      "install": "blood pkg add sql"
+    },
+    {
+      "name": "svg",
+      "kind": "first-party",
+      "description": "SVG 1.1 parser and CPU renderer.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/svg",
+      "install": "blood pkg add svg"
+    },
+    {
+      "name": "syntax",
+      "kind": "first-party",
+      "description": "Line-oriented syntax lexer for 13 languages.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/syntax",
+      "install": "blood pkg add syntax"
+    },
+    {
+      "name": "tar",
+      "kind": "first-party",
+      "description": "USTAR, GNU and PAX tar reader and writer.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/tar",
+      "install": "blood pkg add tar"
+    },
+    {
+      "name": "terminal",
+      "kind": "first-party",
+      "description": "Terminal cell model, frame encoder and input decoder.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/terminal",
+      "install": "blood pkg add terminal"
+    },
+    {
+      "name": "time",
+      "kind": "first-party",
+      "description": "TZif reader, POSIX TZ and named time zones.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/time",
+      "install": "blood pkg add time"
+    },
+    {
+      "name": "timeline",
+      "kind": "first-party",
+      "description": "Deterministic nanosecond timebase.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/timeline",
+      "install": "blood pkg add timeline"
+    },
+    {
+      "name": "tls",
+      "kind": "first-party",
+      "description": "TLS (unaudited).",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/tls",
+      "install": "blood pkg add tls"
+    },
+    {
+      "name": "toml",
+      "kind": "first-party",
+      "description": "TOML 1.1 parser, editor and formatter.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/toml",
+      "install": "blood pkg add toml"
+    },
+    {
+      "name": "tree_sitter",
+      "kind": "first-party",
+      "description": "Tree-sitter parser runtime.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/tree_sitter",
+      "install": "blood pkg add tree_sitter"
+    },
+    {
+      "name": "trie",
+      "kind": "first-party",
+      "description": "Radix tries and CIDR routing tables.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/trie",
+      "install": "blood pkg add trie"
+    },
+    {
+      "name": "tui",
+      "kind": "first-party",
+      "description": "Retained-frame terminal UI toolkit.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/tui",
+      "install": "blood pkg add tui"
+    },
+    {
+      "name": "ui",
+      "kind": "first-party",
+      "description": "Native GPU desktop UI.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/ui",
+      "install": "blood pkg add ui"
+    },
+    {
+      "name": "uint",
+      "kind": "first-party",
+      "description": "U128, U256 and U512 integers.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/uint",
+      "install": "blood pkg add uint"
+    },
+    {
+      "name": "verify",
+      "kind": "first-party",
+      "description": "Property testing, simulation and model checking.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/verify",
+      "install": "blood pkg add verify"
+    },
+    {
+      "name": "vt",
+      "kind": "first-party",
+      "description": "VT500/xterm terminal emulator.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/vt",
+      "install": "blood pkg add vt"
+    },
+    {
+      "name": "walk",
+      "kind": "first-party",
+      "description": "Directory walking.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/walk",
+      "install": "blood pkg add walk"
+    },
+    {
+      "name": "watch",
+      "kind": "first-party",
+      "description": "Recursive filesystem watcher.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/watch",
+      "install": "blood pkg add watch"
+    },
+    {
+      "name": "xml",
+      "kind": "first-party",
+      "description": "Incremental XML 1.0 token scanner.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/xml",
+      "install": "blood pkg add xml"
+    },
+    {
+      "name": "xz",
+      "kind": "first-party",
+      "description": "XZ stream codec.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/xz",
+      "install": "blood pkg add xz"
+    },
+    {
+      "name": "yaml",
+      "kind": "first-party",
+      "description": "YAML 1.2 parser and emitter.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/yaml",
+      "install": "blood pkg add yaml"
+    },
+    {
+      "name": "zip",
+      "kind": "first-party",
+      "description": "ZIP reader and writer.",
+      "repo": "https://github.com/anomalyco/blood/tree/v0.0.25/pkg/zip",
+      "install": "blood pkg add zip"
+    },
+    {
+      "name": "humanize",
+      "kind": "community",
+      "description": "Numbers, byte sizes, durations and times as readable text.",
+      "license": "MIT",
+      "repo": "https://github.com/infinitytmbots/humanize.blood",
+      "ref": "v0.1.3",
+      "path": null,
+      "install": "blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize"
+    },
+    {
+      "name": "amqp",
+      "kind": "community",
+      "description": "RabbitMQ and AMQP 0-9-1 client.",
+      "license": "MIT",
+      "repo": "https://github.com/infinitytmbots/amqp.blood",
+      "ref": "v0.1.2",
+      "path": null,
+      "install": "blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp"
+    },
+    {
+      "name": "aorte",
+      "kind": "community",
+      "description": "CLI layer: man pages, completions, config provenance and argv scanning.",
+      "license": "Apache-2.0 OR MIT",
+      "repo": "https://github.com/elcoosp/aorte",
+      "ref": "v0.1.1",
+      "path": "aorte",
+      "install": "blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte"
+    },
+    {
+      "name": "batatui",
+      "kind": "community",
+      "description": "Terminal UI library, a rewrite of Ratatui.",
+      "license": "MIT",
+      "repo": "https://github.com/orhun/batatui",
+      "ref": "v0.1.0",
+      "path": null,
+      "install": "blood pkg add github:orhun/batatui@v0.1.0"
+    },
+    {
+      "name": "mail",
+      "kind": "community",
+      "description": "Email over SMTP or 11 provider APIs, with HTML templates.",
+      "license": "MIT",
+      "repo": "https://github.com/simciudev/blood-mail",
+      "ref": "v0.2.0",
+      "path": "mail",
+      "install": "blood pkg add github:simciudev/blood-mail@v0.2.0 --name mail --path mail"
+    },
+    {
+      "name": "bsoup",
+      "kind": "community",
+      "description": "Beautiful Soup port: parse, search and edit HTML and XML.",
+      "license": "MIT",
+      "repo": "https://github.com/dallas-ng/bsoup",
+      "ref": "v0.3.1",
+      "path": "pkg/bsoup",
+      "install": "blood pkg add github:dallas-ng/bsoup@v0.3.1 --path pkg/bsoup"
+    },
+    {
+      "name": "clot",
+      "kind": "community",
+      "description": "Struct-first ORM with typed SQLite entities and migrations.",
+      "license": "MIT",
+      "repo": "https://github.com/elcoosp/clot",
+      "ref": "v0.15.0",
+      "path": "pkg/clot",
+      "install": "blood pkg add github:elcoosp/clot@v0.15.0 --path pkg/clot"
+    },
+    {
+      "name": "spatter",
+      "kind": "community",
+      "description": "Drizzle-like type-safe SQL query builder.",
+      "license": "MIT",
+      "repo": "https://github.com/rvcas/spatter",
+      "ref": "7e1a68dfb01dbce2779e3299ffa947d6d9a753db",
+      "path": null,
+      "install": "blood pkg add github:rvcas/spatter@7e1a68dfb01dbce2779e3299ffa947d6d9a753db"
+    },
+    {
+      "name": "progress_bar",
+      "kind": "community",
+      "description": "Progress bars and spinners for the terminal.",
+      "license": "MIT",
+      "repo": "https://github.com/satyakwok/progress_bar",
+      "ref": "v0.1.0",
+      "path": null,
+      "install": "blood pkg add github:satyakwok/progress_bar@v0.1.0"
+    },
+    {
+      "name": "thrombin",
+      "kind": "community",
+      "description": "Structured error handling with terminal, JSON and CI renderers.",
+      "license": "MIT",
+      "repo": "https://github.com/elcoosp/thrombin",
+      "ref": "v0.1.0",
+      "path": "thrombin",
+      "install": "blood pkg add github:elcoosp/thrombin@v0.1.0 --path thrombin"
+    },
+    {
+      "name": "tofu",
+      "kind": "community",
+      "description": "Database-agnostic SQL schema migrations.",
+      "license": "MIT",
+      "repo": "https://github.com/immannino/tofu",
+      "ref": "v0.1.1",
+      "path": null,
+      "install": "blood pkg add github:immannino/tofu@v0.1.1"
+    },
+    {
+      "name": "phonenumber",
+      "kind": "community",
+      "description": "Parse, validate and format phone numbers (libphonenumber port).",
+      "license": "Apache-2.0",
+      "repo": "https://github.com/distortriver/libphonenumber.blood",
+      "ref": "v0.1.0",
+      "path": null,
+      "install": "blood pkg add github:distortriver/libphonenumber.blood@v0.1.0 --name phonenumber"
+    },
+    {
+      "name": "partial_json",
+      "kind": "community",
+      "description": "Read JSON while it is still arriving.",
+      "license": "MIT",
+      "repo": "https://github.com/satyakwok/partial_json",
+      "ref": "v0.1.0",
+      "path": null,
+      "install": "blood pkg add github:satyakwok/partial_json@v0.1.0"
+    },
+    {
+      "name": "procnet",
+      "kind": "community",
+      "description": "Process and TCP socket introspection on macOS and Linux.",
+      "license": "MIT",
+      "repo": "https://github.com/ebastos/blood-procnet",
+      "ref": "v0.2.1",
+      "path": null,
+      "install": "blood pkg add github:ebastos/blood-procnet@v0.2.1 --name procnet"
+    },
+    {
+      "name": "kardio",
+      "kind": "community",
+      "description": "Pre-alpha web framework with scaffolding and contract checks.",
+      "license": "MIT",
+      "repo": "https://github.com/dzmitrys-dev/kardio",
+      "ref": "c572361cd84c224e9ec0f18545fe91e33c7ca1a5",
+      "path": null,
+      "install": "blood pkg add github:dzmitrys-dev/kardio@c572361cd84c224e9ec0f18545fe91e33c7ca1a5"
+    },
+    {
+      "name": "heme",
+      "kind": "community",
+      "description": "FastAPI-inspired HTTP API framework with OpenAPI schemas.",
+      "license": "MIT",
+      "repo": "https://github.com/carlosxfelipe/heme",
+      "ref": "e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d",
+      "path": null,
+      "install": "blood pkg add github:carlosxfelipe/heme@e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d"
+    }
+  ]
+}

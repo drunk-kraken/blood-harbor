@@ -1,0 +1,7 @@
+_site/
+build-summary.json
+__pycache__/
+shots/
+
+Built site output.
+site/_site/

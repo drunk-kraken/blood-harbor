@@ -1,0 +1,138 @@
+{
+  "note": "Blood Harbor is a tool exchange: we index and link tools in their authors' own repositories. We never host binaries and never run submitted code in CI. Every submission is reviewed by hand before merge.",
+  "tools": [
+    {
+      "name": "blood-docs-mcp",
+      "by": "The Drunk Kraken",
+      "kind": "ours",
+      "description": "MCP server that lets an AI agent search tested Blood examples and AGENTS.md Lite rules instead of guessing. Runs locally, no dependencies.",
+      "repo": "https://github.com/drunk-kraken/awesome-blood/tree/main/mcp",
+      "pin": "f1c1dcbcd1a2",
+      "install": "git clone https://github.com/drunk-kraken/awesome-blood && node awesome-blood/mcp/src/server.mjs",
+      "tags": [
+        "mcp",
+        "ai",
+        "docs"
+      ]
+    },
+    {
+      "name": "blood-pkg-index",
+      "by": "The Drunk Kraken",
+      "kind": "ours",
+      "description": "Command-line search over first-party and community Blood packages, printing the exact blood pkg add command for each.",
+      "repo": "https://github.com/drunk-kraken/blood-harbor",
+      "pin": "b07d90d7b2b1",
+      "install": "git clone https://github.com/drunk-kraken/blood-harbor && node blood-harbor/bin/blood-pkg-index.mjs search sql",
+      "tags": [
+        "cli",
+        "packages"
+      ]
+    },
+    {
+      "name": "blood-docs",
+      "by": "The Drunk Kraken",
+      "kind": "ours",
+      "description": "Generate API docs for a Blood package as Markdown, HTML and JSON.",
+      "repo": "https://github.com/drunk-kraken/blood-docs",
+      "pin": "85bdfb098ba4",
+      "install": "git clone https://github.com/drunk-kraken/blood-docs",
+      "tags": [
+        "docs"
+      ]
+    },
+    {
+      "name": "blood-deploy-templates",
+      "by": "The Drunk Kraken",
+      "kind": "ours",
+      "description": "Docker, Fly.io, Vercel WebAssembly and GitHub Actions templates for shipping Blood projects.",
+      "repo": "https://github.com/drunk-kraken/blood-deploy-templates",
+      "pin": "1fd02fd9c8f6",
+      "install": "git clone https://github.com/drunk-kraken/blood-deploy-templates",
+      "tags": [
+        "deploy",
+        "templates"
+      ]
+    },
+    {
+      "name": "blood-tui-starter",
+      "by": "The Drunk Kraken",
+      "kind": "ours",
+      "description": "Terminal UI starter for Blood with headless tests.",
+      "repo": "https://github.com/drunk-kraken/blood-tui-starter",
+      "pin": "8f11296aa1e4",
+      "install": "git clone https://github.com/drunk-kraken/blood-tui-starter",
+      "tags": [
+        "tui",
+        "starter"
+      ]
+    },
+    {
+      "name": "blood-snippets",
+      "by": "The Drunk Kraken",
+      "kind": "ours",
+      "description": "Editor snippets for Blood in VS Code, Cursor and Neovim.",
+      "repo": "https://github.com/drunk-kraken/blood-snippets",
+      "pin": "a3bc300a6dfb",
+      "install": "git clone https://github.com/drunk-kraken/blood-snippets",
+      "tags": [
+        "editor",
+        "snippets"
+      ]
+    },
+    {
+      "name": "aorte",
+      "by": "elcoosp",
+      "kind": "community",
+      "package": "aorte",
+      "description": "CLI layer: man pages, completions, config provenance and argv scanning.",
+      "repo": "https://github.com/elcoosp/aorte",
+      "pin": "v0.1.1",
+      "install": "blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte",
+      "tags": [
+        "cli"
+      ]
+    },
+    {
+      "name": "thrombin",
+      "by": "elcoosp",
+      "kind": "community",
+      "package": "thrombin",
+      "description": "Structured error handling with terminal, JSON and CI renderers.",
+      "repo": "https://github.com/elcoosp/thrombin",
+      "pin": "v0.1.0",
+      "install": "blood pkg add github:elcoosp/thrombin@v0.1.0 --path thrombin",
+      "tags": [
+        "errors",
+        "cli"
+      ]
+    },
+    {
+      "name": "tofu",
+      "by": "immannino",
+      "kind": "community",
+      "package": "tofu",
+      "description": "Database-agnostic SQL schema migrations, with a CLI runner and offline linter.",
+      "repo": "https://github.com/immannino/tofu",
+      "pin": "v0.1.1",
+      "install": "blood pkg add github:immannino/tofu@v0.1.1",
+      "tags": [
+        "database",
+        "cli"
+      ]
+    },
+    {
+      "name": "progress_bar",
+      "by": "satyakwok",
+      "kind": "community",
+      "package": "progress_bar",
+      "description": "Progress bars and spinners for the terminal.",
+      "repo": "https://github.com/satyakwok/progress_bar",
+      "pin": "v0.1.0",
+      "install": "blood pkg add github:satyakwok/progress_bar@v0.1.0",
+      "tags": [
+        "cli",
+        "terminal"
+      ]
+    }
+  ]
+}

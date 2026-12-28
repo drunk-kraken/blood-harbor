@@ -1,0 +1,29 @@
+{
+  "kits": [
+    {
+      "name": "Everything Bundle",
+      "price": "USD 29",
+      "note": "AI Context Pack, Starter Templates, Recipes cookbook, and the Rust, Go and TypeScript guides. USD 56 if bought separately.",
+      "url": "https://whop.com/checkout/plan_gHnxlBqbMUIr8",
+      "highlight": true
+    },
+    {
+      "name": "Starter Templates",
+      "price": "USD 12",
+      "note": "Ready-made Blood project templates, checked with Blood v0.0.25.",
+      "url": "https://whop.com/checkout/plan_LVd5EaOacVzd5"
+    },
+    {
+      "name": "AI Context Pack",
+      "price": "USD 12",
+      "note": "Context files for coding agents that write Blood, checked against v0.0.25.",
+      "url": "https://whop.com/checkout/plan_5ZYZEAnVZLJKb"
+    },
+    {
+      "name": "AGENTS.md Lite",
+      "price": "Free",
+      "note": "A free AGENTS.md for Blood projects. Take it, no strings.",
+      "url": "https://whop.com/checkout/plan_YLwKF7F8r0CVO"
+    }
+  ]
+}
