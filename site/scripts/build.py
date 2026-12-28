@@ -50,13 +50,16 @@ def clean_tag(tag):
     return f"<{close}{name}{align}>"
 
 class MD:
-    def __init__(self, base_blob, base_raw):
+    def __init__(self, base_blob, base_raw, local=False):
         self.base_blob = base_blob
         self.base_raw = base_raw
         self.seen = {}
+        self.local = local
 
     def url(self, u, image=False):
         u = u.strip()
+        if self.local and not re.match(r"^[a-zA-Z][a-zA-Z0-9+.\-]*:", u) and not u.startswith("//"):
+            return u  # guides: relative links point inside this site
         if re.match(r"^[a-zA-Z][a-zA-Z0-9+.\-]*:", u) and not re.match(r"^(https?:|mailto:)", u, re.I):
             return "#"
         if re.match(r"^(https?:|mailto:|#)", u, re.I):
@@ -232,13 +235,13 @@ class MD:
             out.append("<p>" + self.inline(" ".join(buf)) + "</p>")
         return "\n".join(out)
 
-def render_markdown(text, base_blob, base_raw):
+def render_markdown(text, base_blob, base_raw, local=False):
     text = text.replace("\r\n", "\n")
     if text.startswith("---\n"):
         end = text.find("\n---", 4)
         if end != -1:
             text = text[end + 4:]
-    return MD(base_blob, base_raw).blocks(text.split("\n"))
+    return MD(base_blob, base_raw, local).blocks(text.split("\n"))
 
 # ---------------------------------------------------------------- data
 def load(name):
@@ -320,7 +323,7 @@ def enrich(p):
     return p
 
 # ---------------------------------------------------------------- templates
-def layout(title, body, depth=0, active="", desc="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.", path=""):
+def layout(title, body, depth=0, active="", desc="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.", path="", head_extra="", og_type="website"):
     b = "../" * depth
     def nav(href, label, key):
         return f'<a href="{b}{href}"' + (' class="on"' if key == active else '') + f'>{label}</a>'
@@ -333,7 +336,7 @@ def layout(title, body, depth=0, active="", desc="Blood Harbor: an unofficial Hu
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{esc(canon)}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{esc(og_type)}">
 <meta property="og:site_name" content="Blood Harbor">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
@@ -354,14 +357,14 @@ def layout(title, body, depth=0, active="", desc="Blood Harbor: an unofficial Hu
 <body>
 <header class="top"><div class="wrap">
 <a class="brand" href="{b or './'}"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
-<nav class="main">{nav("packages/", "Packages", "packages")}{nav("spaces/", "Spaces", "spaces")}{nav("tools/", "Tools", "tools")}{nav("examples/", "Examples", "examples")}{nav("kits/", "Kits", "kits")}{nav("submit/", "Submit", "submit")}</nav>
+<nav class="main">{nav("packages/", "Packages", "packages")}{nav("spaces/", "Spaces", "spaces")}{nav("tools/", "Tools", "tools")}{nav("examples/", "Examples", "examples")}{nav("guides/", "Guides", "guides")}{nav("kits/", "Kits", "kits")}{nav("submit/", "Submit", "submit")}</nav>
 <a class="gh" href="{REPO}" rel="noopener noreferrer">GitHub</a>
 </div></header>
 <main>
 {body}
 </main>
 <footer><div class="wrap"><span>{FOOTER}</span><span><a href="{REPO}">Source</a> · <a href="{REPO}/issues/new?template=add-package.yml">Add a package</a> · Blood {BLOOD_VERSION}</span></div></footer>
-<script src="{b}assets/app.js" defer></script>
+{head_extra}<script src="{b}assets/app.js" defer></script>
 </body>
 </html>
 """
@@ -429,7 +432,7 @@ def tool_card(t, depth):
     note = '<p class="cnote-inline">Community-submitted, review the code before running.</p>' if com else ""
     pkg = f'<a class="btn" href="{b}packages/{esc(t["package"])}/">Package page</a>' if t.get("package") else ""
     tags = "".join(f'<span class="pill cat">{esc(x)}</span>' for x in (t.get("tags") or [])[:3])
-    return f'''<article class="card tool">
+    return f'''<article class="card tool" id="{esc(t['name'])}">
 <div class="row1"><h3><a href="{esc(t["repo"])}" rel="noopener noreferrer">{esc(t["name"])}</a></h3>{pill}</div>
 <p>{esc(t["description"])}</p>
 <div class="meta"><span>by {esc(t.get("by"))}</span><span>pin: <code>{esc(t.get("pin"))}</code></span>{tags}</div>
@@ -509,6 +512,165 @@ def write(path, content):
     with open(full, "w", encoding="utf-8") as f:
         f.write(content)
 
+
+# ---------------------------------------------------------------- guides
+GUIDES = os.path.join(ROOT, "guides")
+GUIDE_DATE = "2026-12-28"
+
+def parse_front_matter(text):
+    meta, body = {}, text
+    text = text.replace("\r\n", "\n")
+    if text.startswith("---\n"):
+        end = text.find("\n---", 4)
+        if end != -1:
+            for line in text[4:end].split("\n"):
+                if ":" in line:
+                    k, v = line.split(":", 1)
+                    meta[k.strip()] = v.strip().strip('"')
+            body = text[end + 4:].lstrip("\n")
+    return meta, body
+
+def split_list(v):
+    return [x.strip() for x in (v or "").split(",") if x.strip()]
+
+def load_guides():
+    out = []
+    if not os.path.isdir(GUIDES):
+        return out
+    for fn in sorted(os.listdir(GUIDES)):
+        if not fn.endswith(".md"):
+            continue
+        with open(os.path.join(GUIDES, fn), encoding="utf-8") as f:
+            meta, body = parse_front_matter(f.read())
+        meta.setdefault("slug", fn[:-3])
+        meta["body"] = body
+        out.append(meta)
+    out.sort(key=lambda g: (int(g.get("order", "99")), g["slug"]))
+    return out
+
+def guide_cta(g, kits, depth):
+    # One discreet line pointing at the kit that matches the guide (or the bundle).
+    b = "../" * depth
+    want = g.get("cta", "Everything Bundle")
+    k = next((k for k in kits if k["name"] == want), None) or next((k for k in kits if k["name"] == "Everything Bundle"), None)
+    if not k:
+        return ""
+    free = k["price"].lower() == "free"
+    rel = "noopener noreferrer" if free else "sponsored noopener"
+    price = "free" if free else k["price"]
+    text = esc(g.get("cta_text") or "Want a head start?")
+    code = "" if free or k["name"] != "Everything Bundle" else " with code <b>BLOODLAUNCH</b> for 20% off"
+    return (f'<p class="guidecta">{text} <a href="{esc(k["url"])}" rel="{rel}">{esc(k["name"])}</a> ({esc(price)}){code}. '
+            f'<span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="{b}kits/">All kits</a></p>')
+
+def guide_links(g, packages, tools, depth):
+    b = "../" * depth
+    names = {p["name"] for p in packages}
+    items = []
+    for n in split_list(g.get("packages")):
+        if n in names:
+            items.append(f'<li><a href="{b}packages/{esc(n)}/">{esc(n)}</a> <span class="note">package</span></li>')
+        else:
+            print(f"warning: guide {g['slug']} links unknown package {n}", file=sys.stderr)
+    tnames = {t["name"] for t in tools}
+    for n in split_list(g.get("tools")):
+        if n in tnames:
+            items.append(f'<li><a href="{b}tools/#{esc(n)}">{esc(n)}</a> <span class="note">tool</span></li>')
+        else:
+            print(f"warning: guide {g['slug']} links unknown tool {n}", file=sys.stderr)
+    items.append(f'<li><a href="{b}packages/">All packages</a></li>')
+    items.append(f'<li><a href="{b}tools/">All tools</a></li>')
+    items.append(f'<li><a href="{b}examples/">Examples</a></li>')
+    return '<aside class="grel"><h2>Related in Blood Harbor</h2><ul>' + "".join(items) + "</ul></aside>"
+
+def jsonld(obj):
+    return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace("</", "<\\/") + "</" + "script>\n"
+
+ORG = {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}
+
+def build_guides(packages, tools, kits):
+    guides = load_guides()
+    if not guides:
+        return []
+    by_slug = {g["slug"]: g for g in guides}
+    urls = ["guides/"]
+    for g in guides:
+        slug = g["slug"]
+        path = f"guides/{slug}/"
+        canon = SITE + path
+        h1 = g.get("h1") or g["title"]
+        html_body = render_markdown(g["body"], "", "", local=True)
+        related = [by_slug[x] for x in split_list(g.get("related")) if x in by_slug and x != slug]
+        rel_html = ""
+        if related:
+            rel_html = '<nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul>' + "".join(
+                f'<li><a href="../{esc(r["slug"])}/">{esc(r.get("h1") or r["title"])}</a></li>' for r in related) + "</ul></nav>"
+        ld = {
+            "@context": "https://schema.org",
+            "@type": "TechArticle",
+            "headline": h1,
+            "description": g["description"],
+            "url": canon,
+            "mainEntityOfPage": canon,
+            "inLanguage": "en",
+            "datePublished": g.get("date", GUIDE_DATE),
+            "dateModified": g.get("date", GUIDE_DATE),
+            "keywords": g.get("keyword", ""),
+            "image": SITE + "assets/og.png",
+            "author": ORG,
+            "publisher": ORG,
+            "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": SITE},
+        }
+        crumbs = {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": SITE},
+                {"@type": "ListItem", "position": 2, "name": "Guides", "item": SITE + "guides/"},
+                {"@type": "ListItem", "position": 3, "name": h1, "item": canon},
+            ],
+        }
+        body = f"""
+<div class="page"><div class="wrap guide">
+<div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / {esc(h1)}</div>
+<article class="readme gbody">
+{html_body}
+</article>
+{guide_cta(g, kits, 2)}
+<div class="gcols">
+{guide_links(g, packages, tools, 2)}
+{rel_html}
+</div>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood {BLOOD_VERSION}. Not affiliated with Anomaly or the Blood team.</p>
+</div></div>
+"""
+        write(path + "index.html", layout(g["title"], body, 2, "guides", desc=g["description"], path=path, head_extra=jsonld(ld) + jsonld(crumbs), og_type="article"))
+        urls.append(path)
+    cards = "".join(
+        f'<article class="card gcard"><h3><a href="{esc(g["slug"])}/">{esc(g.get("h1") or g["title"])}</a></h3><p>{esc(g.get("summary") or g["description"])}</p></article>'
+        for g in guides)
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Blood guides",
+        "url": SITE + "guides/",
+        "description": "Unofficial guides for the Blood programming language: install, hello world, comparisons, packages, editors, errors, deployment and AI agents.",
+        "hasPart": [{"@type": "TechArticle", "headline": g.get("h1") or g["title"], "url": SITE + f"guides/{g['slug']}/"} for g in guides],
+    }
+    body = f"""
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../">Blood Harbor</a> / Guides</div>
+<h1>Blood guides</h1>
+<p class="lead">Practical, unofficial guides for the Blood programming language by Anomaly, checked against Blood {BLOOD_VERSION}. From installing the compiler to shipping a binary.</p>
+<div class="grid g3">{cards}</div>
+{bundle_cta(kits, 1)}
+</div></div>
+"""
+    write("guides/index.html", layout("Blood Guides: Install, Examples, Comparisons and More · Blood Harbor", body, 1, "guides",
+          desc="Unofficial guides for the Blood programming language (v0.0.25): install Blood, hello world, Blood vs Rust, Go and Zig, packages, editor and LSP setup, errors, deploy and AI agents.",
+          path="guides/", head_extra=jsonld(ld)))
+    return urls
+
 # ---------------------------------------------------------------- pages
 def build():
     if os.path.exists(OUT):
@@ -536,7 +698,9 @@ def build():
     idx += [{"type": "Space", "name": s["name"], "description": s["description"], "author": s.get("author"), "tags": s.get("tags"), "href": (f"spaces/{s['id']}/" if s.get("embed") and s.get("status") == "live" else (s.get("url") or "spaces/"))} for s in spaces]
     idx += [{"type": "Page", "name": "Examples", "description": "Blood by Example and Awesome Blood", "href": "examples/"},
             {"type": "Page", "name": "Kits", "description": "Templates, context packs and bundles by The Drunk Kraken", "href": "kits/"},
-            {"type": "Page", "name": "Submit", "description": "Add a package or Space", "href": "submit/"}]
+            {"type": "Page", "name": "Submit", "description": "Add a package or Space", "href": "submit/"},
+            {"type": "Page", "name": "Guides", "description": "Unofficial Blood guides: install, hello world, comparisons, packages, editors, errors, deploy, cheatsheet, AI agents", "href": "guides/"}]
+    idx += [{"type": "Guide", "name": g.get("h1") or g["title"], "description": g.get("summary") or g["description"], "href": f"guides/{g['slug']}/"} for g in load_guides()]
     write("search.json", json.dumps(idx, ensure_ascii=False))
     pub = [{k: p.get(k) for k in ("name", "kind", "description", "license", "repo", "install", "ref", "path", "category", "stars", "updated")} for p in packages]
     os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
@@ -574,6 +738,7 @@ def build():
 <div class="shead"><h2>First-party staples <small>ship with the compiler</small></h2><a class="more" href="packages/?kind=first-party">All first-party →</a></div>
 <div class="grid g3">{''.join(pkg_card(p, 0) for p in fp_picks)}</div>
 </div></section>
+{(lambda gs: ('<section class="block"><div class="wrap"><div class="shead"><h2>Guides <small>unofficial, checked on Blood ' + BLOOD_VERSION + '</small></h2><a class="more" href="guides/">All guides →</a></div><div class="grid g3">' + ''.join(f'<article class="card gcard"><h3><a href="guides/{esc(g["slug"])}/">{esc(g.get("h1") or g["title"])}</a></h3><p>{esc(g.get("summary") or g["description"])}</p></article>' for g in gs[:6]) + '</div></div></section>') if gs else '')(load_guides())}
 <section class="block"><div class="wrap">
 <div class="shead"><h2>Kits <small>by The Drunk Kraken</small></h2><a class="more" href="kits/">All kits →</a></div>
 <div class="grid g4">{''.join(kit_card(k) for k in kits)}</div>
@@ -683,6 +848,7 @@ def build():
 <a class="ex" href="https://drunk-kraken.github.io/blood-by-example/"><span class="ic"></span><span><h3>Blood by Example</h3><p>Tested Blood v0.0.25 examples and tutorials, one small program at a time.</p></span></a>
 <a class="ex" href="https://github.com/drunk-kraken/awesome-blood" rel="noopener noreferrer"><span class="ic alt"></span><span><h3>Awesome Blood</h3><p>Curated Blood resources, free tested examples, AGENTS.md Lite and a docs MCP server.</p></span></a>
 <a class="ex" href="https://github.com/anomalyco/blood/tree/v0.0.25/examples" rel="noopener noreferrer"><span class="ic"></span><span><h3>Official examples</h3><p>The examples folder in the Blood repository, from Anomaly.</p></span></a>
+<a class="ex" href="../guides/"><span class="ic"></span><span><h3>Blood guides</h3><p>Install, hello world, Blood vs Rust, Go and Zig, packages, editors, errors, deployment and AI agents.</p></span></a>
 <a class="ex" href="../packages/"><span class="ic alt"></span><span><h3>Package READMEs</h3><p>Most packages document themselves. Open any package to read its README.</p></span></a>
 </div>
 </div></div>
@@ -741,8 +907,10 @@ def build():
     write("submit/index.html", layout("Submit · Blood Harbor", body, 1, "submit", path="submit/"))
 
     write("404.html", layout("Not found · Blood Harbor", '<div class="page"><div class="wrap"><h1>Lost at sea</h1><p class="lead">That page is not in the harbor. <a href="' + SITE + '">Back to Blood Harbor</a>.</p></div></div>', 0))
+    guide_urls = build_guides(packages, tools, kits)
     write(".nojekyll", "")
-    urls = ["", "packages/", "spaces/", "tools/", "examples/", "kits/", "submit/"] + [f"packages/{p['name']}/" for p in packages] + [f"spaces/{s['id']}/" for s in spaces if s.get("embed") and s.get("status") == "live"]
+    urls = ["", "packages/", "spaces/", "tools/", "examples/", "kits/", "submit/"] + [f"packages/{p['name']}/" for p in packages] + [f"spaces/{s['id']}/" for s in spaces if s.get("embed") and s.get("status") == "live"] + guide_urls
+    write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "sitemap.xml\n")
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     summary = {"packages": len(packages), "first_party": n_fp, "community": n_com, "spaces": len(spaces), "live_spaces": len(live_spaces), "missing_repos": missing, "no_readme": no_readme}
     print(json.dumps(summary))
