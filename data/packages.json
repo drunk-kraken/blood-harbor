@@ -1,6 +1,6 @@
 {
   "generated_for": "Blood v0.0.25",
-  "built_at": "2026-12-28T12:14:32+00:00",
+  "built_at": "2026-12-28T21:17:11+00:00",
   "note": "Unofficial index. Not affiliated with Anomaly or the Blood team. Blood has no central registry; community packages are added from Git.",
   "packages": [
     {
@@ -1210,7 +1210,7 @@
       "path": "aorte",
       "category": "Community",
       "stars": 1,
-      "updated": "2026-12-27"
+      "updated": "2026-12-28"
     },
     {
       "name": "batatui",
@@ -1222,7 +1222,7 @@
       "ref": "v0.1.0",
       "path": null,
       "category": "Community",
-      "stars": 104,
+      "stars": 107,
       "updated": "2026-12-23"
     },
     {
@@ -1235,7 +1235,7 @@
       "ref": "v0.2.0",
       "path": "mail",
       "category": "Community",
-      "stars": 6,
+      "stars": 7,
       "updated": "2026-12-28"
     },
     {
@@ -1262,7 +1262,7 @@
       "path": "pkg/clot",
       "category": "Community",
       "stars": 1,
-      "updated": "2026-12-27"
+      "updated": "2026-12-28"
     },
     {
       "name": "spatter",
@@ -1301,7 +1301,7 @@
       "path": "thrombin",
       "category": "Community",
       "stars": 0,
-      "updated": "2026-12-27"
+      "updated": "2026-12-28"
     },
     {
       "name": "tofu",
@@ -1314,7 +1314,7 @@
       "path": null,
       "category": "Community",
       "stars": 0,
-      "updated": "2026-12-27"
+      "updated": "2026-12-28"
     },
     {
       "name": "phonenumber",
