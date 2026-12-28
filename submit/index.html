@@ -27,16 +27,16 @@
 <body>
 <header class="top"><div class="wrap">
 <a class="brand" href="../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
-<nav class="main"><a href="../packages/">Packages</a><a href="../spaces/">Spaces</a><a href="../examples/">Examples</a><a href="../kits/">Kits</a><a href="../submit/" class="on">Submit</a></nav>
+<nav class="main"><a href="../packages/">Packages</a><a href="../spaces/">Spaces</a><a href="../tools/">Tools</a><a href="../examples/">Examples</a><a href="../kits/">Kits</a><a href="../submit/" class="on">Submit</a></nav>
 <a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
 </div></header>
 <main>
 
 <div class="page"><div class="wrap">
 <h1>Submit</h1>
-<p class="lead">Got a Blood package or a playable demo? Dock it in the harbor. Two ways in: a pull request, or an issue if you would rather not touch JSON.</p>
+<p class="lead">Got a Blood package, tool or playable demo? Dock it in the harbor. Two ways in: a pull request, or an issue if you would rather not touch JSON.</p>
 <ol class="steps">
-<li><b>Fork and edit the data.</b> Packages live in <a href="https://github.com/drunk-kraken/blood-harbor/blob/main/data/packages.json" rel="noopener noreferrer"><code>data/packages.json</code></a>, Spaces in <a href="https://github.com/drunk-kraken/blood-harbor/blob/main/data/spaces.json" rel="noopener noreferrer"><code>data/spaces.json</code></a>. Add one entry:
+<li><b>Fork and edit the data.</b> Packages live in <a href="https://github.com/drunk-kraken/blood-harbor/blob/main/site/data/packages.json" rel="noopener noreferrer"><code>site/data/packages.json</code></a>, tools in <a href="https://github.com/drunk-kraken/blood-harbor/blob/main/site/data/tools.json" rel="noopener noreferrer"><code>site/data/tools.json</code></a>, Spaces in <a href="https://github.com/drunk-kraken/blood-harbor/blob/main/site/data/spaces.json" rel="noopener noreferrer"><code>site/data/spaces.json</code></a>. Add one entry:
 <pre>{
   &quot;name&quot;: &quot;mylib&quot;,
   &quot;kind&quot;: &quot;community&quot;,
@@ -68,6 +68,7 @@
 <li><b>Check the command.</b> <code>blood pkg add ... --dry-run</code> should resolve on Blood v0.0.25. For a Space, the URL must load in a browser and the demo must be written in Blood.</li>
 <li><b>Open a pull request.</b> The build renders each package README from its repository, so you do not need to paste docs. Prefer not to open a PR? <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Open an “Add a package or Space” issue</a> with the same details.</li>
 </ol>
+<div class="panel exchange" style="margin-top:22px"><b>Tool exchange rules.</b> Link your own repository with a pinned tag or commit. Blood Harbor only indexes and links: we never host binaries and never run submitted code in CI. Every submission is reviewed by hand before it is merged. Community-submitted entries carry the note “community-submitted, review the code before running”.</div>
 <p class="note" style="margin-top:18px">Listing is not an audit or an endorsement. Please only submit work you have the right to share.</p>
 </div></div>
 

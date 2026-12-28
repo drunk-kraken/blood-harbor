@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tools · Blood Harbor</title>
+<meta name="description" content="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/tools/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Tools · Blood Harbor">
+<meta property="og:description" content="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/tools/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tools · Blood Harbor">
+<meta name="twitter:description" content="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../packages/">Packages</a><a href="../spaces/">Spaces</a><a href="../tools/" class="on">Tools</a><a href="../examples/">Examples</a><a href="../kits/">Kits</a><a href="../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<h1>Tools</h1>
+<p class="lead">The Blood tool exchange. Docs generators, package search, deploy templates, editor snippets and command-line helpers, each linked from its author's own repository at a pinned tag or commit.</p>
+<div class="panel exchange"><b>How the exchange works.</b> Anyone can submit a tool by pull request or with the <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-tool.yml" rel="noopener noreferrer">issue form</a>, linking their own repository with a pinned tag or commit. Blood Harbor only indexes and links: we never host binaries and never run submitted code in CI. Every submission is reviewed by hand before it is merged. Community-submitted entries are marked; review the code before running.</div>
+<div class="shead" style="margin-top:26px"><h2>By The Drunk Kraken</h2></div>
+<div class="grid g3"><article class="card tool">
+<div class="row1"><h3><a href="https://github.com/drunk-kraken/awesome-blood/tree/main/mcp" rel="noopener noreferrer">blood-docs-mcp</a></h3><span class="pill fp">By The Drunk Kraken</span></div>
+<p>MCP server that lets an AI agent search tested Blood examples and AGENTS.md Lite rules instead of guessing. Runs locally, no dependencies.</p>
+<div class="meta"><span>by The Drunk Kraken</span><span>pin: <code>f1c1dcbcd1a2</code></span><span class="pill cat">mcp</span><span class="pill cat">ai</span><span class="pill cat">docs</span></div>
+
+<div class="cmd"><code>git clone https://github.com/drunk-kraken/awesome-blood &amp;&amp; node awesome-blood/mcp/src/server.mjs</code><button type="button" data-copy="git clone https://github.com/drunk-kraken/awesome-blood &amp;&amp; node awesome-blood/mcp/src/server.mjs" aria-label="Copy install command">Copy</button></div>
+<div class="actions"><a class="btn" href="https://github.com/drunk-kraken/awesome-blood/tree/main/mcp" rel="noopener noreferrer">Repository</a></div>
+</article><article class="card tool">
+<div class="row1"><h3><a href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">blood-pkg-index</a></h3><span class="pill fp">By The Drunk Kraken</span></div>
+<p>Command-line search over first-party and community Blood packages, printing the exact blood pkg add command for each.</p>
+<div class="meta"><span>by The Drunk Kraken</span><span>pin: <code>b07d90d7b2b1</code></span><span class="pill cat">cli</span><span class="pill cat">packages</span></div>
+
+<div class="cmd"><code>git clone https://github.com/drunk-kraken/blood-harbor &amp;&amp; node blood-harbor/bin/blood-pkg-index.mjs search sql</code><button type="button" data-copy="git clone https://github.com/drunk-kraken/blood-harbor &amp;&amp; node blood-harbor/bin/blood-pkg-index.mjs search sql" aria-label="Copy install command">Copy</button></div>
+<div class="actions"><a class="btn" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">Repository</a></div>
+</article><article class="card tool">
+<div class="row1"><h3><a href="https://github.com/drunk-kraken/blood-docs" rel="noopener noreferrer">blood-docs</a></h3><span class="pill fp">By The Drunk Kraken</span></div>
+<p>Generate API docs for a Blood package as Markdown, HTML and JSON.</p>
+<div class="meta"><span>by The Drunk Kraken</span><span>pin: <code>85bdfb098ba4</code></span><span class="pill cat">docs</span></div>
+
+<div class="cmd"><code>git clone https://github.com/drunk-kraken/blood-docs</code><button type="button" data-copy="git clone https://github.com/drunk-kraken/blood-docs" aria-label="Copy install command">Copy</button></div>
+<div class="actions"><a class="btn" href="https://github.com/drunk-kraken/blood-docs" rel="noopener noreferrer">Repository</a></div>
+</article><article class="card tool">
+<div class="row1"><h3><a href="https://github.com/drunk-kraken/blood-deploy-templates" rel="noopener noreferrer">blood-deploy-templates</a></h3><span class="pill fp">By The Drunk Kraken</span></div>
+<p>Docker, Fly.io, Vercel WebAssembly and GitHub Actions templates for shipping Blood projects.</p>
+<div class="meta"><span>by The Drunk Kraken</span><span>pin: <code>1fd02fd9c8f6</code></span><span class="pill cat">deploy</span><span class="pill cat">templates</span></div>
+
+<div class="cmd"><code>git clone https://github.com/drunk-kraken/blood-deploy-templates</code><button type="button" data-copy="git clone https://github.com/drunk-kraken/blood-deploy-templates" aria-label="Copy install command">Copy</button></div>
+<div class="actions"><a class="btn" href="https://github.com/drunk-kraken/blood-deploy-templates" rel="noopener noreferrer">Repository</a></div>
+</article><article class="card tool">
+<div class="row1"><h3><a href="https://github.com/drunk-kraken/blood-tui-starter" rel="noopener noreferrer">blood-tui-starter</a></h3><span class="pill fp">By The Drunk Kraken</span></div>
+<p>Terminal UI starter for Blood with headless tests.</p>
+<div class="meta"><span>by The Drunk Kraken</span><span>pin: <code>8f11296aa1e4</code></span><span class="pill cat">tui</span><span class="pill cat">starter</span></div>
+
+<div class="cmd"><code>git clone https://github.com/drunk-kraken/blood-tui-starter</code><button type="button" data-copy="git clone https://github.com/drunk-kraken/blood-tui-starter" aria-label="Copy install command">Copy</button></div>
+<div class="actions"><a class="btn" href="https://github.com/drunk-kraken/blood-tui-starter" rel="noopener noreferrer">Repository</a></div>
+</article><article class="card tool">
+<div class="row1"><h3><a href="https://github.com/drunk-kraken/blood-snippets" rel="noopener noreferrer">blood-snippets</a></h3><span class="pill fp">By The Drunk Kraken</span></div>
+<p>Editor snippets for Blood in VS Code, Cursor and Neovim.</p>
+<div class="meta"><span>by The Drunk Kraken</span><span>pin: <code>a3bc300a6dfb</code></span><span class="pill cat">editor</span><span class="pill cat">snippets</span></div>
+
+<div class="cmd"><code>git clone https://github.com/drunk-kraken/blood-snippets</code><button type="button" data-copy="git clone https://github.com/drunk-kraken/blood-snippets" aria-label="Copy install command">Copy</button></div>
+<div class="actions"><a class="btn" href="https://github.com/drunk-kraken/blood-snippets" rel="noopener noreferrer">Repository</a></div>
+</article></div>
+<div class="shead" style="margin-top:30px"><h2>Community tools</h2></div>
+<div class="grid g3"><article class="card tool">
+<div class="row1"><h3><a href="https://github.com/elcoosp/aorte" rel="noopener noreferrer">aorte</a></h3><span class="pill com">Community</span></div>
+<p>CLI layer: man pages, completions, config provenance and argv scanning.</p>
+<div class="meta"><span>by elcoosp</span><span>pin: <code>v0.1.1</code></span><span class="pill cat">cli</span></div>
+<p class="cnote-inline">Community-submitted, review the code before running.</p>
+<div class="cmd"><code>blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte</code><button type="button" data-copy="blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte" aria-label="Copy install command">Copy</button></div>
+<div class="actions"><a class="btn" href="https://github.com/elcoosp/aorte" rel="noopener noreferrer">Repository</a><a class="btn" href="../packages/aorte/">Package page</a></div>
+</article><article class="card tool">
+<div class="row1"><h3><a href="https://github.com/elcoosp/thrombin" rel="noopener noreferrer">thrombin</a></h3><span class="pill com">Community</span></div>
+<p>Structured error handling with terminal, JSON and CI renderers.</p>
+<div class="meta"><span>by elcoosp</span><span>pin: <code>v0.1.0</code></span><span class="pill cat">errors</span><span class="pill cat">cli</span></div>
+<p class="cnote-inline">Community-submitted, review the code before running.</p>
+<div class="cmd"><code>blood pkg add github:elcoosp/thrombin@v0.1.0 --path thrombin</code><button type="button" data-copy="blood pkg add github:elcoosp/thrombin@v0.1.0 --path thrombin" aria-label="Copy install command">Copy</button></div>
+<div class="actions"><a class="btn" href="https://github.com/elcoosp/thrombin" rel="noopener noreferrer">Repository</a><a class="btn" href="../packages/thrombin/">Package page</a></div>
+</article><article class="card tool">
+<div class="row1"><h3><a href="https://github.com/immannino/tofu" rel="noopener noreferrer">tofu</a></h3><span class="pill com">Community</span></div>
+<p>Database-agnostic SQL schema migrations, with a CLI runner and offline linter.</p>
+<div class="meta"><span>by immannino</span><span>pin: <code>v0.1.1</code></span><span class="pill cat">database</span><span class="pill cat">cli</span></div>
+<p class="cnote-inline">Community-submitted, review the code before running.</p>
+<div class="cmd"><code>blood pkg add github:immannino/tofu@v0.1.1</code><button type="button" data-copy="blood pkg add github:immannino/tofu@v0.1.1" aria-label="Copy install command">Copy</button></div>
+<div class="actions"><a class="btn" href="https://github.com/immannino/tofu" rel="noopener noreferrer">Repository</a><a class="btn" href="../packages/tofu/">Package page</a></div>
+</article><article class="card tool">
+<div class="row1"><h3><a href="https://github.com/satyakwok/progress_bar" rel="noopener noreferrer">progress_bar</a></h3><span class="pill com">Community</span></div>
+<p>Progress bars and spinners for the terminal.</p>
+<div class="meta"><span>by satyakwok</span><span>pin: <code>v0.1.0</code></span><span class="pill cat">cli</span><span class="pill cat">terminal</span></div>
+<p class="cnote-inline">Community-submitted, review the code before running.</p>
+<div class="cmd"><code>blood pkg add github:satyakwok/progress_bar@v0.1.0</code><button type="button" data-copy="blood pkg add github:satyakwok/progress_bar@v0.1.0" aria-label="Copy install command">Copy</button></div>
+<div class="actions"><a class="btn" href="https://github.com/satyakwok/progress_bar" rel="noopener noreferrer">Repository</a><a class="btn" href="../packages/progress_bar/">Package page</a></div>
+</article></div>
+<p class="note" style="margin-top:18px">Built a Blood tool? <a href="../submit/">Dock it in the harbor.</a></p>
+<div class="shead" style="margin-top:34px"><h2>Ship faster <small>Sponsored · by The Drunk Kraken</small></h2></div>
+<div class="grid g4"><a class="sponsor hl" href="https://whop.com/checkout/plan_gHnxlBqbMUIr8" rel="noopener noreferrer sponsored"><span class="sl">Sponsored · by The Drunk Kraken</span><span class="sn">Everything Bundle</span><span class="sp">USD 29</span><p class="code">Use code <b>BLOODLAUNCH</b> for 20% off.</p><span class="sc">Board now →</span></a><a class="sponsor" href="https://whop.com/checkout/plan_LVd5EaOacVzd5" rel="noopener noreferrer sponsored"><span class="sl">Sponsored · by The Drunk Kraken</span><span class="sn">Starter Templates</span><span class="sp">USD 12</span><span class="sc">Board now →</span></a><a class="sponsor" href="https://whop.com/checkout/plan_5ZYZEAnVZLJKb" rel="noopener noreferrer sponsored"><span class="sl">Sponsored · by The Drunk Kraken</span><span class="sn">AI Context Pack</span><span class="sp">USD 12</span><span class="sc">Board now →</span></a><a class="sponsor" href="https://whop.com/checkout/plan_YLwKF7F8r0CVO" rel="noopener noreferrer sponsored"><span class="sl">Sponsored · by The Drunk Kraken</span><span class="sn">AGENTS.md Lite</span><span class="sp">Free</span><span class="sc">Claim it free →</span></a></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

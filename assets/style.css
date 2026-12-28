@@ -152,3 +152,20 @@ footer a{color:#3b4246;text-decoration:underline;text-decoration-color:#c9d0d1}
 .toolbar .search{flex:1 1 100%}
 .side .cmd code{white-space:normal;word-break:break-all;line-height:1.45}
 .side .cmd{align-items:flex-start}
+.tool .row1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tool h3{margin:0;font-size:18px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.tool p{margin:0;color:#444b4f;font-size:14.5px;flex:1}
+.tool .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.tool .cmd code{white-space:normal;word-break:break-all}
+.cnote{border-color:#f3dfb5;background:#fffaf0;font-size:14.5px}
+.cnote-inline{font-size:13px!important;color:#7a5410!important;background:#fff6e5;border:1px solid #f3dfb5;border-radius:8px;padding:4px 9px;flex:none!important}
+.exchange{font-size:15px;color:#33393c;border-left:3px solid var(--cyan)}
+.exchange a{color:var(--cyan-d);text-decoration:underline}
+.sponsor{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.sponsor.hl{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,196,214,.12)}
+.sponsor:hover{border-color:#b9c2c4;color:inherit}
+.sponsor .sl{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.sponsor .sn{font-size:18px;font-weight:600;margin-top:4px}
+.sponsor .sp{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.sponsor .code{margin:2px 0 0;font-size:13.5px;color:#066b76}
+.sponsor .sc{margin-top:8px;font-size:14px;color:var(--cyan-d)}
