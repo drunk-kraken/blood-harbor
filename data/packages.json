@@ -1,6 +1,6 @@
 {
   "generated_for": "Blood v0.0.25",
-  "built_at": "2026-12-28T11:01:15+00:00",
+  "built_at": "2026-12-28T12:14:32+00:00",
   "note": "Unofficial index. Not affiliated with Anomaly or the Blood team. Blood has no central registry; community packages are added from Git.",
   "packages": [
     {
@@ -1222,7 +1222,7 @@
       "ref": "v0.1.0",
       "path": null,
       "category": "Community",
-      "stars": 103,
+      "stars": 104,
       "updated": "2026-12-23"
     },
     {
