@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>merkle · Blood Harbor</title>
+<meta name="description" content="merkle: Merkle trees. Install with blood pkg add merkle.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/merkle/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="merkle · Blood Harbor">
+<meta property="og:description" content="merkle: Merkle trees. Install with blood pkg add merkle.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/merkle/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="merkle · Blood Harbor">
+<meta name="twitter:description" content="merkle: Merkle trees. Install with blood pkg add merkle.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / merkle</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">merkle</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Merkle trees.</p></div>
+<div class="panel readme"><h1 id="merkle">merkle</h1>
+<blockquote><p><strong>Warning:</strong> <strong>The Blood <code>pkg/merkle</code> package is early pre-alpha and unaudited. Do not use it in production.</strong> APIs will change.</p></blockquote>
+<p>Reusable, domain-separated binary Merkle trees in pure Blood (<code>caps: []</code>, no FFI, zero <code>unsafe</code>).</p>
+<p>Implements <strong>RFC 6962 §2.1 / RFC 9162 §2.1</strong> (Certificate Transparency Merkle Tree Hash and inclusion audit paths) over SHA-256 (<code>HashAlg.Sha256</code>) and the same domain-separated binary tree construction over 32-byte BLAKE3 (<code>HashAlg.Blake3</code>).</p>
+<h2 id="construction--security-properties">Construction &amp; Security Properties</h2>
+<p>Given an ordered sequence of <code>n</code> leaves <code>D = [d_0, d_1, ..., d_{n-1}]</code>:</p>
+<ul><li><strong>Empty tree (<code>n = 0</code>):</strong> <code>MTH({}) = H("")</code></li><li><strong>Single leaf (<code>n = 1</code>):</strong> <code>MTH({d_0}) = H(0x00 || d_0)</code></li><li><strong>Multiple leaves (<code>n &gt; 1</code>):</strong> split at <code>k</code>, the largest power of two strictly less than <code>n</code> (<code>k &lt; n &lt;= 2k</code>), and compute: <code>MTH(D[0..n]) = H(0x01 || MTH(D[0..k]) || MTH(D[k..n]))</code></li></ul>
+<p>Key invariants:</p>
+<ol><li><strong>Domain separation:</strong> empty trees (0 bytes), leaf preimages (<code>0x00 || data</code>), and interior nodes (<code>0x01 || left || right</code>, 65 bytes) occupy disjoint preimage domains, preventing leaf/node second-preimage confusion.</li><li><strong>No duplicate-leaf malleability:</strong> unpaired trailing subtrees are promoted rather than duplicated, so every tree size <code>n</code> has a unique canonical shape (<code>[A, B, C]</code> never collides with <code>[A, B, C, C]</code>).</li><li><strong>Strict, <code>TreeHead</code>-pinned verification:</strong> every <code>Proof.verify*</code> method takes a committed <code>TreeHead { alg, tree_size, root }</code> and rejects empty trees, algorithm mismatches, <code>tree_size</code> mismatches, out-of-range leaf indices, truncated proofs, and trailing extra siblings before hashing interior nodes. Use <code>Proof.verify_at</code> (or <code>Proof.verify_leaf_hash_at</code>) to additionally pin <code>leaf_index</code> (important whenever duplicate leaf payloads can exist in a tree).</li><li><strong>Constant-time digest equality:</strong> <code>Digest</code> implements <code>Eq</code> via <code>std.crypto.ct_eq_fixed</code>.</li><li><strong>Low-allocation hot paths:</strong> leaf/node hashing, <code>RootHasher</code>, <code>root_from_leaf_hashes</code>, and <code>Proof.verify*</code> perform zero heap allocations; <code>Tree.from_leaf_hashes</code>, <code>Tree.from_strs</code>, and pre-sized <code>Builder.with_capacity</code> + <code>Builder.finish</code> build the full tree in one contiguous allocation.</li></ol>
+<h2 id="api">API</h2>
+<h3 id="constants--core-types">Constants &amp; Core Types</h3>
+<pre><code class="language-blood">pub const DIGEST_LEN: u64 = 32
+pub const LEAF_PREFIX: u8 = 0x00
+pub const NODE_PREFIX: u8 = 0x01
+pub const MAX_PROOF_DEPTH: u64 = 64
+
+@derive(Copy, Eq, Show)
+pub enum HashAlg { Sha256, Blake3 }
+
+@derive(Copy)
+pub struct Digest { pub bytes: [u8; 32] } // Eq (constant-time), std.Show (lowercase hex)
+
+@derive(Copy, Eq, Show)
+pub struct TreeHead {
+    pub alg: HashAlg,
+    pub tree_size: u64,
+    pub root: Digest,
+}
+
+@derive(Copy, Eq, Show)
+pub enum Error {
+    EmptyTree,
+    IndexOutOfRange { index: u64, tree_size: u64 },
+    InvalidProofLength { expected: u64, actual: u64 },
+    AlgorithmMismatch { expected: HashAlg, actual: HashAlg },
+    TreeSizeMismatch { expected: u64, actual: u64 },
+    LeafIndexMismatch { expected: u64, actual: u64 },
+    RootMismatch,
+    InvalidDigestLength { actual: u64 },
+    InvalidHex { at: u64 },
+    MalformedEncoding { at: u64 },
+}</code></pre>
+<h3 id="digest--domain-separated-hashing">Digest &amp; Domain-Separated Hashing</h3>
+<pre><code class="language-blood">pub fn Digest.zero() -&gt; Digest
+pub fn Digest.from_bytes(bytes: [u8]) -&gt; Digest fails { Error }
+pub fn Digest.from_hex(hex: str) -&gt; Digest fails { Error }
+pub fn Digest.to_hex(d: Digest) -&gt; str
+
+pub fn HashAlg.empty_root(alg: HashAlg) -&gt; Digest
+pub fn HashAlg.hash_leaf(alg: HashAlg, data: [u8]) -&gt; Digest
+pub fn HashAlg.hash_node(alg: HashAlg, left: Digest, right: Digest) -&gt; Digest
+pub fn expected_proof_len(leaf_index: u64, tree_size: u64) -&gt; u64 fails { Error }</code></pre>
+<h3 id="streaming-root-computation-olog-n-stack-space-zero-heap-allocations">Streaming Root Computation (<code>O(log n)</code> stack space, zero heap allocations)</h3>
+<pre><code class="language-blood">pub struct RootHasher {
+    // private: a 64-slot power-of-two frontier
+}
+
+pub fn RootHasher.new(alg: HashAlg) -&gt; RootHasher
+pub fn RootHasher.alg(h: RootHasher) -&gt; HashAlg
+pub fn RootHasher.len(h: RootHasher) -&gt; u64
+pub fn RootHasher.is_empty(h: RootHasher) -&gt; bool
+pub fn RootHasher.reset(mut h: RootHasher)
+pub fn RootHasher.push_leaf(mut h: RootHasher, data: [u8])
+pub fn RootHasher.push_leaf_hash(mut h: RootHasher, leaf_hash: Digest)
+pub fn RootHasher.root(h: RootHasher) -&gt; Digest
+pub fn RootHasher.head(h: RootHasher) -&gt; TreeHead
+
+pub fn root_from_leaf_hashes(alg: HashAlg, leaves: [Digest]) -&gt; Digest
+pub fn root_from_strs(alg: HashAlg, leaves: [str]) -&gt; Digest</code></pre>
+<h3 id="tree-construction--inclusion-proof-generation">Tree Construction &amp; Inclusion Proof Generation</h3>
+<pre><code class="language-blood">pub struct Builder {
+    // private: a flat leaf/node buffer
+}
+
+pub fn Builder.new(alg: HashAlg) -&gt; Builder
+pub fn Builder.with_capacity(alg: HashAlg, leaf_cap: u64) -&gt; Builder
+pub fn Builder.alg(b: Builder) -&gt; HashAlg
+pub fn Builder.len(b: Builder) -&gt; u64
+pub fn Builder.is_empty(b: Builder) -&gt; bool
+pub fn Builder.push_leaf(mut b: Builder, data: [u8])
+pub fn Builder.push_leaf_hash(mut b: Builder, leaf_hash: Digest)
+pub fn Builder.finish(move b: Builder) -&gt; Tree
+
+pub struct Tree {
+    // private: all levels' digests in a single allocation
+}
+
+pub fn Tree.new(alg: HashAlg) -&gt; Tree
+pub fn Tree.from_leaf_hashes(alg: HashAlg, leaves: [Digest]) -&gt; Tree
+pub fn Tree.from_strs(alg: HashAlg, leaves: [str]) -&gt; Tree
+pub fn Tree.alg(t: Tree) -&gt; HashAlg
+pub fn Tree.len(t: Tree) -&gt; u64
+pub fn Tree.is_empty(t: Tree) -&gt; bool
+pub fn Tree.root(t: Tree) -&gt; Digest
+pub fn Tree.head(t: Tree) -&gt; TreeHead
+pub fn Tree.leaf_hash(t: Tree, index: u64) -&gt; Digest fails { Error }
+pub fn Tree.proof(t: Tree, index: u64) -&gt; Proof fails { Error }</code></pre>
+<h3 id="inclusion-proofs-strict-verification--wire-codec">Inclusion Proofs, Strict Verification &amp; Wire Codec</h3>
+<pre><code class="language-blood">pub struct Proof {
+    pub alg: HashAlg,
+    pub leaf_index: u64,
+    pub tree_size: u64,
+    pub siblings: Vec&lt;Digest&gt;,
+} // implements Eq
+
+pub fn Proof.new(alg: HashAlg, leaf_index: u64, tree_size: u64, move siblings: Vec&lt;Digest&gt;) -&gt; Proof
+pub fn Proof.depth(p: Proof) -&gt; u64
+pub fn Proof.validate_shape(p: Proof) fails { Error }
+pub fn Proof.compute_root(p: Proof, leaf_data: [u8]) -&gt; Digest fails { Error }
+pub fn Proof.compute_root_from_leaf_hash(p: Proof, leaf_hash: Digest) -&gt; Digest fails { Error }
+pub fn Proof.verify(p: Proof, head: TreeHead, leaf_data: [u8]) fails { Error }
+pub fn Proof.verify_at(p: Proof, head: TreeHead, leaf_index: u64, leaf_data: [u8]) fails { Error }
+pub fn Proof.verify_leaf_hash(p: Proof, head: TreeHead, leaf_hash: Digest) fails { Error }
+pub fn Proof.verify_leaf_hash_at(p: Proof, head: TreeHead, leaf_index: u64, leaf_hash: Digest) fails { Error }
+pub fn Proof.encode(p: Proof) -&gt; Vec&lt;u8&gt; fails { Error }
+pub fn Proof.decode(bytes: [u8]) -&gt; Proof fails { Error }</code></pre>
+<h4 id="canonical-proof-wire-format-proofencode--proofdecode">Canonical Proof Wire Format (<code>Proof.encode</code> / <code>Proof.decode</code>)</h4>
+<p>All multi-byte integers are big-endian:</p>
+<table><thead><tr><th>Offset</th><th>Size</th><th>Field</th></tr></thead><tbody><tr><td><code>0</code></td><td>1</td><td>Version (<code>0x01</code>)</td></tr><tr><td><code>1</code></td><td>1</td><td>Algorithm (<code>0x01</code> = <code>Sha256</code>, <code>0x02</code> = <code>Blake3</code>)</td></tr><tr><td><code>2</code></td><td>8</td><td><code>leaf_index</code> (<code>u64</code> BE)</td></tr><tr><td><code>10</code></td><td>8</td><td><code>tree_size</code> (<code>u64</code> BE)</td></tr><tr><td><code>18</code></td><td>2</td><td><code>sibling_count</code> (<code>u16</code> BE, must be <code>&lt;= 64</code> and equal <code>expected_proof_len(leaf_index, tree_size)</code>)</td></tr><tr><td><code>20</code></td><td><code>32 * sibling_count</code></td><td>Sibling digests from leaf level up to root</td></tr></tbody></table>
+<p><code>Proof.decode</code> rejects unknown version or algorithm tags, empty trees, out-of-range indices, sibling counts above <code>MAX_PROOF_DEPTH</code> or not matching <code>expected_proof_len</code>, truncated buffers, and any trailing bytes.</p>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">let b: merkle.Builder = merkle.Builder.new(.Sha256)
+b.push_leaf("record-0")
+b.push_leaf("record-1")
+b.push_leaf("record-2")
+let tree: merkle.Tree = b.finish()
+
+let head: merkle.TreeHead = tree.head()
+let proof: merkle.Proof = tree.proof(1)?
+let wire: Vec&lt;u8&gt; = proof.encode()?
+
+// Strict verification on the verifier side:
+let decoded: merkle.Proof = merkle.Proof.decode(wire.view_of())?
+decoded.verify_at(head, 1, "record-1")?</code></pre>
+<h2 id="verification">Verification</h2>
+<p>Run focused checks, tests, and lints in <code>pkg/merkle/</code>:</p>
+<pre><code class="language-sh">blood check pkg/merkle/
+blood test pkg/merkle/
+blood lint pkg/merkle/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/merkle/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/merkle/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add merkle</code><button type="button" data-copy="blood pkg add merkle" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/merkle" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Cryptography</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/merkle" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Cryptography</h2></div><div class="grid g4"><article class="card pcard" data-name="bls" data-desc="BLS signatures (cryptography, unaudited)." data-kind="first-party" data-cat="Cryptography" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/bls/">bls</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/bls/">BLS signatures (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Cryptography</span></div>
+<div class="cmd"><code>blood pkg add bls</code><button type="button" data-copy="blood pkg add bls" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="kzg" data-desc="KZG commitments (cryptography, unaudited)." data-kind="first-party" data-cat="Cryptography" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/kzg/">kzg</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/kzg/">KZG commitments (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Cryptography</span></div>
+<div class="cmd"><code>blood pkg add kzg</code><button type="button" data-copy="blood pkg add kzg" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="secp256k1" data-desc="secp256k1 (cryptography, unaudited)." data-kind="first-party" data-cat="Cryptography" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/secp256k1/">secp256k1</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/secp256k1/">secp256k1 (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Cryptography</span></div>
+<div class="cmd"><code>blood pkg add secp256k1</code><button type="button" data-copy="blood pkg add secp256k1" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>partial_json · Blood Harbor</title>
+<meta name="description" content="partial_json: Read JSON while it is still arriving. Install with blood pkg add github:satyakwok/partial_json@v0.1.0.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/partial_json/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="partial_json · Blood Harbor">
+<meta property="og:description" content="partial_json: Read JSON while it is still arriving. Install with blood pkg add github:satyakwok/partial_json@v0.1.0.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/partial_json/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="partial_json · Blood Harbor">
+<meta name="twitter:description" content="partial_json: Read JSON while it is still arriving. Install with blood pkg add github:satyakwok/partial_json@v0.1.0.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / partial_json</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">partial_json</h1><span class="pill com">Community</span></div><p class="lead" style="margin:6px 0 0">Read JSON while it is still arriving.</p></div>
+<div class="panel readme"><h1 id="partial_json">partial_json</h1>
+<p>Read JSON while it is still arriving. For Blood.</p>
+<p><a href="https://github.com/satyakwok/partial_json/actions/workflows/ci.yml" rel="noopener noreferrer"><img src="https://github.com/satyakwok/partial_json/actions/workflows/ci.yml/badge.svg?branch=main" alt="ci" loading="lazy"></a></p>
+<h2 id="what-you-get">What you get</h2>
+<p>A model sends a tool call a few bytes at a time. After each chunk you can read the document as far as it has arrived:</p>
+<pre><code class="language-text">chunk  {"name": "write_file", "argu
+reads  {"name":"write_file"}
+chunk  ments": {"path": "notes.md", "con
+reads  {"name":"write_file","arguments":{"path":"notes.md"}}
+chunk  tent": "# Plan\n- read the R
+reads  {"name":"write_file","arguments":{"path":"notes.md","content":"# Plan\n- read the R"}}
+chunk  FC\n- ship", "append": fal
+reads  {"name":"write_file","arguments":{"path":"notes.md","content":"# Plan\n- read the RFC\n- ship"}}
+chunk  se}}
+reads  {"name":"write_file","arguments":{"path":"notes.md","content":"# Plan\n- read the RFC\n- ship","append":false}}</code></pre>
+<p>This is the output of <code>blood run tool_call.main</code>. A test compares it with this file.</p>
+<h2 id="install">Install</h2>
+<pre><code class="language-sh">blood pkg add github:satyakwok/partial_json@v0.1.0</code></pre>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">namespace short
+
+pub fn main() -&gt; u8 needs { std.sys.Stdio } {
+    let s = partial_json.Streamer.with_snapshot(partial_json.Limits.new())
+    try {
+        s.feed("{\"city\": \"Jak")?
+        let _ = s.advance()?
+        let .Some(doc) = s.snapshot() else { return 1 }
+        std.sys.Stdio.write_out("${doc.to_json()}\n")?
+        0
+    } catch { partial_json.Error { .. } =&gt; 1, std.sys.IoError { .. } =&gt; 2 }
+}</code></pre>
+<p>It prints <code>{"city":"Jak"}</code>. Run it with <code>blood run short.main</code>. A test compares this block with <code>examples/short/main.blood</code>.</p>
+<h2 id="why-use-it">Why use it</h2>
+<ul><li><strong>Strict.</strong> Invalid JSON is an error with its byte offset, line and column. It never guesses a repair. Check: <code>blood test -k limit</code> and <code>blood test -k fixture</code>.</li><li><strong>Linear time.</strong> A document fed one byte at a time costs 61 to 63 ns per byte for events and 79 to 83 ns per byte with the document kept, at 10 KB, 100 KB and 1 MB. Check: <code>blood run --release partial_json_bench.main</code>.</li><li><strong>Same results as the Rust parser.</strong> Same events, errors and final values as <code>PushStreamer</code> of <a href="https://github.com/satyakwok/reliakit" rel="noopener noreferrer">reliakit-json</a> on 7,310 inputs. Check: <code>blood test -k fixture</code>.</li><li><strong>No access to your machine.</strong> The package declares <code>caps: []</code>, so the Blood compiler checks that it cannot touch files or the network. Check: <code>package.blood</code> and <code>blood check</code>.</li><li><strong>No dependencies, and limits on depth and size.</strong> Check: <code>package.blood</code> and the table below.</li></ul>
+<h2 id="when-not-to-use-it">When not to use it</h2>
+<ul><li>You want broken JSON repaired. This library reports the error and stops.</li><li>You have the whole document already. Use <code>std.json</code>.</li></ul>
+<h2 id="api">API</h2>
+<pre><code class="language-blood">partial_json.Streamer.new(limits)            // events
+partial_json.Streamer.with_snapshot(limits)  // events and the document so far
+s.feed(chunk)       // store bytes, any split
+s.finish()          // no more input
+s.next_event()      // next Event, or NeedMoreData, or Eof after finish
+s.advance()         // parse all fed bytes, return NeedMoreData or Eof
+s.snapshot()        // Option&lt;Value&gt;, a view you can read but not change</code></pre>
+<table><thead><tr><th>Call on a <code>Value</code></th><th>Result</th></tr></thead><tbody><tr><td><code>v.kind()</code></td><td><code>Null</code>, <code>Bool</code>, <code>Number</code>, <code>String</code>, <code>Array</code> or <code>Object</code></td></tr><tr><td><code>v.get(key)</code></td><td>member of an object</td></tr><tr><td><code>v.len()</code></td><td>items of an array or members of an object so far</td></tr><tr><td><code>v.item(index)</code></td><td>item of an array, or the value at that place in an object</td></tr><tr><td><code>v.key_at(index)</code></td><td>key at that place in an object, in arrival order</td></tr><tr><td><code>v.as_str()</code></td><td>text of a string</td></tr><tr><td><code>v.as_number()</code></td><td>exact source text of a number</td></tr><tr><td><code>v.as_f64()</code>, <code>v.as_i64()</code>, <code>v.as_u64()</code></td><td>the number, or <code>.None</code> if it does not fit</td></tr><tr><td><code>v.as_bool()</code>, <code>v.is_null()</code></td><td>literals</td></tr><tr><td><code>v.to_json()</code></td><td>compact JSON text</td></tr></tbody></table>
+<p>Walk an object with <code>len</code>, <code>key_at</code> and <code>item</code>. A <code>Value</code> borrows the streamer, so read what you need before the next <code>feed</code>, <code>next_event</code> or <code>advance</code>.</p>
+<p>What the document shows while it arrives:</p>
+<ul><li>An array or object shows at its opening bracket and grows.</li><li>A string shows at its opening quote and grows. It never ends in half a UTF-8 character or half an escape.</li><li>A number shows when it is complete. <code>12</code> may still become <code>123</code>, so it needs the byte after it, or <code>finish</code>.</li><li><code>true</code>, <code>false</code> and <code>null</code> show when complete.</li><li>A key shows when its value shows. An object never holds a key without a value.</li><li>After an error the document stays as it was.</li></ul>
+<h2 id="limits">Limits</h2>
+<p>Every streamer takes a <code>Limits</code> value. The defaults are those of the Rust crate. They are set in <code>src/limits.blood</code>, and <code>blood test -k defaults</code> checks them.</p>
+<table><thead><tr><th>Field</th><th><code>Limits.new()</code></th><th><code>conservative()</code></th><th><code>permissive()</code></th></tr></thead><tbody><tr><td><code>max_input_bytes</code></td><td>1 MiB</td><td>64 KiB</td><td>64 MiB</td></tr><tr><td><code>max_depth</code></td><td>64</td><td>32</td><td>128</td></tr><tr><td><code>max_string_bytes</code></td><td>256 KiB</td><td>16 KiB</td><td>16 MiB</td></tr><tr><td><code>max_key_bytes</code></td><td>16 KiB</td><td>1 KiB</td><td>256 KiB</td></tr><tr><td><code>max_number_bytes</code></td><td>256</td><td>64</td><td>1,024</td></tr><tr><td><code>max_array_items</code></td><td>100,000</td><td>4,096</td><td>5,000,000</td></tr><tr><td><code>max_object_members</code></td><td>100,000</td><td>4,096</td><td>5,000,000</td></tr><tr><td><code>max_total_nodes</code></td><td>200,000</td><td>16,384</td><td>10,000,000</td></tr><tr><td><code>max_total_decoded_string_bytes</code></td><td>1 MiB</td><td>64 KiB</td><td>64 MiB</td></tr></tbody></table>
+<p>Change single fields like this:</p>
+<pre><code class="language-blood">let limits = partial_json.Limits { max_depth: 8, ..partial_json.Limits.new() }</code></pre>
+<p>Going over a limit is an error of kind <code>LimitExceeded(...)</code>. Bytes past <code>max_input_bytes</code> are not stored. Nesting does not use the call stack, so depth is bounded by <code>max_depth</code> and nothing else.</p>
+<h2 id="errors">Errors</h2>
+<p><code>partial_json.Error</code> has <code>kind</code>, <code>offset</code> (bytes from 0, across all chunks), <code>line</code> and <code>column</code> (from 1, column counts bytes) and <code>path</code> (like <code>$.a[1]</code>). <code>e.message()</code> gives one line: <code>unexpected byte at byte 5, line 2, column 2, path: $[1]</code>.</p>
+<p>After an error, every later call returns the same error.</p>
+<p>Before <code>finish</code>, running out of input is not an error: <code>next_event</code> returns <code>NeedMoreData</code>. It also returns <code>NeedMoreData</code> after a complete document until <code>finish</code>, because a later byte could still be trailing data.</p>
+<p>Size, UTF-8 and a byte-order mark at the start are checked when the parse reaches the byte, not up front.</p>
+<h2 id="timings">Timings</h2>
+<p>Time to parse a document of tool calls fed one byte at a time, with a parse after every byte. Command: <code>blood run --release partial_json_bench.main</code>, run three times on Blood 0.0.23 on one idle x86-64 machine (Xeon Gold 6138). The table holds the middle run. Each run reports its fastest pass.</p>
+<table><thead><tr><th>Mode</th><th>Bytes</th><th>ms</th><th>ns per byte</th></tr></thead><tbody><tr><td>events</td><td>10,135</td><td>0.613</td><td>60.5</td></tr><tr><td>events</td><td>100,059</td><td>6.134</td><td>61.3</td></tr><tr><td>events</td><td>1,000,133</td><td>62.820</td><td>62.8</td></tr><tr><td>snapshot</td><td>10,135</td><td>0.805</td><td>79.4</td></tr><tr><td>snapshot</td><td>100,059</td><td>8.100</td><td>80.9</td></tr><tr><td>snapshot</td><td>1,000,133</td><td>83.470</td><td>83.4</td></tr></tbody></table>
+<p><code>blood test -k linear</code> feeds 1 MiB one byte at a time and checks that no more than 4 looks per byte happen.</p>
+<p>Looking up a key with <code>get</code> checks each key of that object in turn. Each new key is checked against the other keys of its object: one by one up to 32 keys, then with a few binary searches over sorted runs. No hashing is used, so chosen keys cannot slow it down.</p>
+<h2 id="how-it-is-tested">How it is tested</h2>
+<p>Run <code>blood check</code>, <code>blood test</code> and <code>blood lint</code>. <code>blood test</code> runs 47 tests.</p>
+<ul><li><strong>Against Rust.</strong> <code>tests/fixtures/rust_push.tsv</code> holds the events, errors and final values the Rust <code>PushStreamer</code> gives for 7,310 inputs. Each input runs in many chunkings, including every split into two chunks. <code>blood test -k fixture</code>.</li><li><strong>Every cut point.</strong> Four tool calls are cut at every byte. The document must stay valid JSON, never shrink, and show keys, numbers and literals at the right byte. <code>blood test -k "cut point"</code>.</li><li><strong>Random bytes, deep nesting, every limit.</strong> <code>blood test -k random</code>, <code>blood test -k nesting</code>, <code>blood test -k limit</code>.</li><li><strong>This file.</strong> The output block and the example above are compared with the real examples. <code>blood test -k README</code>.</li><li><strong>A property test.</strong> <code>src/verify_tests.blood</code> uses Blood's <code>verify</code> package, as a test dependency. It draws random documents, about half of them broken, and feeds each one whole and in random chunks. Both runs must give the same events, the same error and the same final value. 2,000 trials with the default limits and 2,000 with tight limits. <code>blood test -k verify</code>.</li></ul>
+<p>What the property test does not prove: that the result is the same for every input, or that the result is the right one. Sampled runs are evidence, not proof. Whether the result is right is checked by the Rust fixture.</p>
+<p>Differences from the Rust version: numbers are carried as their source text, the document is a flat <code>Value</code> view and not a tree, <code>Limits</code> is a plain struct without <code>with_*</code> builders, <code>Error.path</code> is text, and there is no <code>parse</code> in this package to compare with.</p>
+<p>Tested on Blood 0.0.23.</p>
+<p>Experimental: Blood is pre-alpha and may break this.</p>
+<h2 id="license">License</h2>
+<p>MIT</p><p class="note">README from <a href="https://github.com/satyakwok/partial_json/blob/v0.1.0/README.md" rel="noopener noreferrer">satyakwok/partial_json/blob/v0.1.0/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add github:satyakwok/partial_json@v0.1.0</code><button type="button" data-copy="blood pkg add github:satyakwok/partial_json@v0.1.0" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>Community</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/satyakwok/partial_json" rel="noopener noreferrer">satyakwok/partial_json</a></span></div><div class="kv"><span>Pin</span><span><code>v0.1.0</code></span></div><div class="kv"><span>GitHub stars</span><span>1</span></div><div class="kv"><span>Last push</span><span>2026-12-25</span></div><div class="kv"><span>Category</span><span>Community</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/satyakwok/partial_json" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Community</h2></div><div class="grid g4"><article class="card pcard" data-name="humanize" data-desc="Numbers, byte sizes, durations and times as readable text." data-kind="community" data-cat="Community" data-repo="infinitytmbots/humanize.blood" data-stars="7" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/humanize/">humanize</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/humanize/">Numbers, byte sizes, durations and times as readable text.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/humanize.blood">★ 7</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize</code><button type="button" data-copy="blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="amqp" data-desc="RabbitMQ and AMQP 0-9-1 client." data-kind="community" data-cat="Community" data-repo="infinitytmbots/amqp.blood" data-stars="2" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/amqp/">amqp</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/amqp/">RabbitMQ and AMQP 0-9-1 client.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/amqp.blood">★ 2</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp</code><button type="button" data-copy="blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="aorte" data-desc="CLI layer: man pages, completions, config provenance and argv scanning." data-kind="community" data-cat="Community" data-repo="elcoosp/aorte" data-stars="1" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/aorte/">aorte</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/aorte/">CLI layer: man pages, completions, config provenance and argv scanning.</a></p>
+<div class="meta"><span>Apache-2.0 OR MIT</span><span title="GitHub stars on elcoosp/aorte">★ 1</span></div>
+<div class="cmd"><code>blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte</code><button type="button" data-copy="blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="batatui" data-desc="Terminal UI library, a rewrite of Ratatui." data-kind="community" data-cat="Community" data-repo="orhun/batatui" data-stars="101" data-updated="2026-12-23">
+<div class="row1"><h3><a href="../../packages/batatui/">batatui</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/batatui/">Terminal UI library, a rewrite of Ratatui.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on orhun/batatui">★ 101</span></div>
+<div class="cmd"><code>blood pkg add github:orhun/batatui@v0.1.0</code><button type="button" data-copy="blood pkg add github:orhun/batatui@v0.1.0" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

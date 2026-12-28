@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>uint · Blood Harbor</title>
+<meta name="description" content="uint: U128, U256 and U512 integers. Install with blood pkg add uint.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/uint/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="uint · Blood Harbor">
+<meta property="og:description" content="uint: U128, U256 and U512 integers. Install with blood pkg add uint.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/uint/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="uint · Blood Harbor">
+<meta name="twitter:description" content="uint: U128, U256 and U512 integers. Install with blood pkg add uint.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / uint</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">uint</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">U128, U256 and U512 integers.</p></div>
+<div class="panel readme"><h1 id="uint">uint</h1>
+<p>Pure-Blood, allocation-free fixed-width unsigned integers: <code>U128</code>, <code>U256</code>, and <code>U512</code>. <code>caps: []</code>, zero dependencies beyond <code>std</code>, zero FFI, zero <code>unsafe</code>, with zero heap allocations verified across all widths via <code>@budget(max_heap_allocs: 0)</code> wrappers in <code>uint_tests.blood</code>.</p>
+<p>Blood provides native unsigned scalars up to <code>u64</code> (plus the 2-word <code>std.u64.Wide</code> product/dividend pair). <code>pkg/uint</code> builds the wider fixed-width unsigned integers cleanly on top of <code>std</code>'s carrying/borrowing and wide-multiply intrinsics without duplicating any builtin scalar.</p>
+<h2 id="layout--types">Layout &amp; Types</h2>
+<table><thead><tr><th>Type</th><th>File</th><th>Limbs (<code>u64</code>, LE order)</th><th>Size (bytes)</th><th>Traits</th></tr></thead><tbody><tr><td><code>U128</code></td><td><code>u128.blood</code></td><td><code>limbs: [u64; 2]</code></td><td>16</td><td><code>Copy</code>, <code>Eq</code>, <code>Ord</code>, <code>Hash</code>, <code>Default</code>, <code>Show</code></td></tr><tr><td><code>U256</code></td><td><code>u256.blood</code></td><td><code>limbs: [u64; 4]</code></td><td>32</td><td><code>Copy</code>, <code>Eq</code>, <code>Ord</code>, <code>Hash</code>, <code>Default</code>, <code>Show</code></td></tr><tr><td><code>U512</code></td><td><code>u512.blood</code></td><td><code>limbs: [u64; 8]</code></td><td>64</td><td><code>Copy</code>, <code>Eq</code>, <code>Ord</code>, <code>Hash</code>, <code>Default</code>, <code>Show</code></td></tr></tbody></table>
+<p>Every type is <code>@repr(C)</code> with little-endian limb ordering (<code>limbs[0]</code> holds bits <code>0..64</code>). <code>std.Ord</code> compares most-significant limb first, matching numeric order.</p>
+<h2 id="conventions">Conventions</h2>
+<ul><li><strong>Constants:</strong> <code>BITS</code>, <code>BYTES</code>, <code>LIMBS</code>, <code>ZERO</code>, <code>ONE</code>, <code>MIN</code>, <code>MAX</code> on each companion.</li><li><strong>Explicit overflow modes:</strong><ul><li><code>wrapping_add</code>, <code>wrapping_sub</code>, <code>wrapping_neg</code>, <code>wrapping_mul</code>, <code>wrapping_pow</code>, <code>wrapping_shl</code>, <code>wrapping_shr</code>: exact arithmetic modulo <code>2^BITS</code> (shifts modulo <code>BITS</code>).</li><li><code>overflowing_*</code>: returns <code>(wrapped_value, overflowed: bool)</code>.</li><li><code>carrying_add</code> / <code>borrowing_sub</code>: multi-word carry/borrow chaining, matching <code>std.u64.{carrying_add,borrowing_sub}</code>.</li><li><code>checked_*</code>: fails <code>std.Overflow</code> when the exact result does not fit.</li><li><code>saturating_add</code>, <code>saturating_sub</code>, <code>saturating_mul</code>: clamps to <code>MIN</code>/<code>MAX</code>.</li></ul></li><li><strong>Wide products &amp; wide division:</strong><ul><li><code>U128.mul_wide(a, b) -&gt; U256</code>, <code>U128.mul_add_wide(a, b, add) -&gt; U256</code>, <code>U128.mul_hi(a, b) -&gt; U128</code>, and exact inverse <code>U256.div_rem_u128(a, d) -&gt; (U128, U128) fails { std.DivByZero, std.Overflow }</code>.</li><li><code>U256.mul_wide(a, b) -&gt; U512</code>, <code>U256.mul_add_wide(a, b, add) -&gt; U512</code>, <code>U256.mul_hi(a, b) -&gt; U256</code>, and exact inverse <code>U512.div_rem_u256(a, d) -&gt; (U256, U256) fails { std.DivByZero, std.Overflow }</code>.</li><li><code>U512.mul_hi(a, b) -&gt; U512</code> computes the upper 512 bits of the exact 1024-bit product in stack scratch.</li><li>All three widths provide <code>carrying_mul_u64(a, b, carry) -&gt; (Self, u64)</code> and <code>wrapping_mul_u64(a, b) -&gt; Self</code>.</li></ul></li><li><strong>Division &amp; square root:</strong><ul><li><code>div_rem</code>, <code>div</code>, <code>rem</code>, <code>div_rem_u64</code>, <code>div_ceil</code>: fail <code>std.DivByZero</code> on a zero divisor. Single-limb divisors use Granlund-Möller 2-by-1 normalized division; multi-limb divisors use stack-only Knuth Algorithm D.</li><li><code>isqrt</code>: exact floor integer square root (<code>floor(sqrt(n))</code>).</li></ul></li><li><strong>Shifts &amp; rotations:</strong><ul><li><code>shl</code> / <code>shr</code>: logical shifts; counts <code>&gt;= BITS</code> yield <code>ZERO</code> without trapping.</li><li><code>wrapping_shl</code> / <code>wrapping_shr</code>: mask count by <code>BITS - 1</code>.</li><li><code>checked_shl</code> / <code>checked_shr</code>: fail <code>std.Overflow</code> when <code>shift &gt;= BITS</code>.</li><li><code>rotate_left</code> / <code>rotate_right</code>: rotate modulo <code>BITS</code>.</li></ul></li><li><strong>Byte &amp; text codecs (allocation-free):</strong><ul><li>Fixed-width arrays: <code>from_be_bytes</code>, <code>from_le_bytes</code>, <code>to_be_bytes</code>, <code>to_le_bytes</code>.</li><li>Slices: <code>from_be_slice</code> / <code>from_le_slice</code> (0..=BYTES, zero-extended, fails <code>std.Overflow</code> if longer), <code>from_be_slice_exact</code> / <code>from_le_slice_exact</code> (exact length, fails <code>std.Malformed { at: min(bytes.len(), BYTES) }</code>), <code>write_be_into</code> / <code>write_le_into</code> (fails <code>std.Overflow</code> if buffer is too small).</li><li>Text parsing: <code>parse</code> (optional <code>0x</code>/<code>0X</code>, <code>0b</code>/<code>0B</code>, or <code>0o</code>/<code>0O</code> prefix, else decimal), <code>parse_dec</code>, <code>parse_hex</code> (optional <code>0x</code>/<code>0X</code>), <code>parse_radix</code> (<code>2..=36</code>), <code>parse_bytes_radix</code>. Syntax errors always fail <code>std.Malformed { at }</code>; valid out-of-range values fail <code>std.Overflow</code>.</li><li>Formatting into caller buffers: <code>format_dec_into</code>, <code>format_hex_lower_into</code>, <code>format_hex_upper_into</code>, <code>to_hex_bytes_lower</code>, <code>to_hex_bytes_upper</code>. <code>std.Show</code> formats canonical decimal without intermediate heap allocation.</li></ul></li></ul>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">let a = uint.U256.from_halves(uint.U128.MAX, uint.U128.ONE)
+let b = uint.U256.parse("0x10000000000000000")?
+let wide = a.mul_wide(b)              // exact U512 product
+let (q, r) = wide.div_rem_u256(b)?    // q == a, r == uint.U256.ZERO
+let buf: [u8; 78] = [0u8; 78]
+let len = q.format_dec_into(mut buf)? // zero heap allocations</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/uint/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/uint/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add uint</code><button type="button" data-copy="blood pkg add uint" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/uint" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Collections and numbers</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/uint" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Collections and numbers</h2></div><div class="grid g4"><article class="card pcard" data-name="bitmap" data-desc="Dense and Roaring bitmaps with SIMD set operations." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/bitmap/">bitmap</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/bitmap/">Dense and Roaring bitmaps with SIMD set operations.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add bitmap</code><button type="button" data-copy="blood pkg add bitmap" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="blas" data-desc="BLAS level 1, 2 and 3 linear algebra." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/blas/">blas</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/blas/">BLAS level 1, 2 and 3 linear algebra.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add blas</code><button type="button" data-copy="blood pkg add blas" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cache" data-desc="Bounded generic caches: LRU, sharded LRU and loading caches." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cache/">cache</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cache/">Bounded generic caches: LRU, sharded LRU and loading caches.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add cache</code><button type="button" data-copy="blood pkg add cache" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="decimal" data-desc="Exact base-10 decimal arithmetic for money." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/decimal/">decimal</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/decimal/">Exact base-10 decimal arithmetic for money.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add decimal</code><button type="button" data-copy="blood pkg add decimal" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>terminal · Blood Harbor</title>
+<meta name="description" content="terminal: Terminal cell model, frame encoder and input decoder. Install with blood pkg add terminal.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/terminal/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="terminal · Blood Harbor">
+<meta property="og:description" content="terminal: Terminal cell model, frame encoder and input decoder. Install with blood pkg add terminal.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/terminal/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="terminal · Blood Harbor">
+<meta name="twitter:description" content="terminal: Terminal cell model, frame encoder and input decoder. Install with blood pkg add terminal.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / terminal</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">terminal</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Terminal cell model, frame encoder and input decoder.</p></div>
+<div class="panel readme"><h1 id="terminal">terminal</h1>
+<p>Terminal cell model, diff frame encoder, streaming input decoder, and synchronous host layer (<code>namespace terminal</code>; depends on <code>ansi</code> and <code>ui.tokens</code>). On macOS and Linux, host wait/wake/winsize live in <code>std/rt/term_exit/host.blood</code> and abnormal-exit cleanup lives in <code>std/rt/term_exit/</code> (zero POSIX C); on Windows, <code>win_console.blood</code> calls <code>kernel32</code> directly and pairs with <code>std/rt/term_exit/win_exit.blood</code> for abnormal-exit cleanup (zero Windows C).</p>
+<h2 id="key-files">Key files</h2>
+<ul><li><code>cell.blood</code>, <code>grid.blood</code>, <code>draw.blood</code>, <code>subcell.blood</code> — packed two-lane 16-byte cell grid, scissor-clipped drawing, and sub-cell glyphs</li><li><code>encode.blood</code>, <code>scroll.blood</code>, <code>screen.blood</code> — damaged-row diff encoder, scroll-band detection, and persistent <code>Screen</code></li><li><code>color_caps.blood</code>, <code>sanitize.blood</code> — capability probing/fallback, root ground and palette policy, and escape-sequence sanitizer</li><li><code>input.blood</code>, <code>input/</code> (<code>escape.blood</code>, <code>replies.blood</code>, <code>stream.blood</code>) — streaming input decoder for Kitty keyboard, CSI/SS3, mouse, bracketed paste, and replies</li><li><code>host.blood</code>, <code>wake.blood</code>, <code>win_console.blood</code> — synchronous <code>Host</code> wait/present edge, cross-thread wake pipe, and Win32 Console backend</li><li><a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/terminal/AGENTS.md" rel="noopener noreferrer"><code>AGENTS.md</code></a> — package working notes and host-mode invariants</li><li><code>*_tests.blood</code> — unit and conformance tests</li></ul>
+<h2 id="check--test">Check &amp; test</h2>
+<pre><code class="language-sh">blood check pkg/terminal/
+blood test pkg/terminal/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/terminal/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/terminal/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add terminal</code><button type="button" data-copy="blood pkg add terminal" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/terminal" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Interfaces</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/terminal" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Interfaces</h2></div><div class="grid g4"><article class="card pcard" data-name="pty" data-desc="Pseudo-terminals for interactive child processes." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/pty/">pty</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/pty/">Pseudo-terminals for interactive child processes.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add pty</code><button type="button" data-copy="blood pkg add pty" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="tui" data-desc="Retained-frame terminal UI toolkit." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/tui/">tui</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/tui/">Retained-frame terminal UI toolkit.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add tui</code><button type="button" data-copy="blood pkg add tui" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="ui" data-desc="Native GPU desktop UI." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/ui/">ui</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/ui/">Native GPU desktop UI.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add ui</code><button type="button" data-copy="blood pkg add ui" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="vt" data-desc="VT500/xterm terminal emulator." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/vt/">vt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/vt/">VT500/xterm terminal emulator.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add vt</code><button type="button" data-copy="blood pkg add vt" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

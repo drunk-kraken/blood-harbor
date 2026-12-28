@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ratelimit · Blood Harbor</title>
+<meta name="description" content="ratelimit: Token-bucket and GCRA rate limiting. Install with blood pkg add ratelimit.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/ratelimit/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="ratelimit · Blood Harbor">
+<meta property="og:description" content="ratelimit: Token-bucket and GCRA rate limiting. Install with blood pkg add ratelimit.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/ratelimit/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ratelimit · Blood Harbor">
+<meta name="twitter:description" content="ratelimit: Token-bucket and GCRA rate limiting. Install with blood pkg add ratelimit.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / ratelimit</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">ratelimit</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Token-bucket and GCRA rate limiting.</p></div>
+<div class="panel readme"><h1 id="ratelimit">ratelimit</h1>
+<p>Pure-Blood, zero-<code>unsafe</code> token-bucket / GCRA rate limiting (<code>caps: []</code>; <code>test_caps: [.Scheduler]</code> for threaded tests). Supports exact rational replenishment rates, explicit monotonic timestamps, burst and weighted requests, pacing reservations with cancellation, keyed limiting with idle pruning and optional key caps, lock-free single-key concurrency, and cache-line-padded sharded concurrent keyed limiting.</p>
+<h2 id="types">Types</h2>
+<table><thead><tr><th>Type</th><th>Concurrency</th><th>Allocation</th><th>Highlights</th></tr></thead><tbody><tr><td><code>Limiter</code></td><td>Value-owned (<code>Portable</code>)</td><td>Zero heap allocs</td><td>Exact 128-bit rational rates (<code>tokens / period_ns</code>, including <code>&gt; 1 token/ns</code>), <code>allow</code>/<code>check</code>/<code>reserve</code>/<code>cancel</code>, live <code>set_rate</code>/<code>set_burst</code>, arbitrary <code>u64</code> timestamps</td></tr><tr><td><code>AtomicLimiter</code></td><td>Lock-free (<code>Portable + Shareable</code>)</td><td>Zero heap allocs</td><td>Single <code>CachePadded&lt;Atomic&lt;u64&gt;&gt;</code> GCRA TAT; lock-free <code>allow</code>, <code>allow_n</code>, <code>check</code>, <code>check_n</code>, <code>reserve</code>, <code>reserve_n</code></td></tr><tr><td><code>KeyedLimiter&lt;K&gt;</code></td><td>Value-owned (<code>Portable</code>)</td><td>Zero allocs on hits</td><td><code>std.Map&lt;K, BucketState&gt;</code> SwissTable, in-place updates, <code>retain_recent(now_ns)</code> idle pruning, optional <code>max_keys</code> with lazy eviction</td></tr><tr><td><code>ShardedKeyedLimiter&lt;K&gt;</code></td><td>Sharded lock-free hits (<code>Portable + Shareable</code>, structurally linear)</td><td>Zero allocs on hits</td><td>32-stripe thread-indexed <code>Atomic&lt;u32&gt;</code> reader gate + flattened <code>Vec&lt;Atomic&lt;u64&gt;&gt;</code> fast table for <code>u64</code> and inline <code>str</code> (<code>&lt;= 55</code> B, covering IPv4/IPv6/UUIDs/tenant IDs) hits, per-shard <code>CachePadded&lt;Mutex&lt;Shard&lt;K&gt;&gt;&gt;</code> fallback + Knuth Algorithm R deletion (zero tombstones)</td></tr></tbody></table>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">let cfg: ratelimit.Config = ratelimit.Config.per_second(100, 10)
+let lim: ratelimit.Limiter = ratelimit.Limiter.new(cfg)
+
+if lim.allow(now_ns) {
+    // admitted immediately
+}
+
+match lim.check_n(now_ns, 4) {
+    .Allowed =&gt; { /* consumed 4 tokens */ },
+    .Denied { retry_after_ns } =&gt; { /* retry at now_ns + retry_after_ns */ },
+    .ExceedsBurst =&gt; { /* weight &gt; burst or depleted zero-rate bucket */ },
+}
+
+match lim.reserve_n(now_ns, 2, 50 * ratelimit.NS_PER_MS) {
+    .Reserved(res) =&gt; {
+        // wait `res.wait_ns` (until `res.ready_at_ns`), or abort via `lim.cancel(now_ns, res)`
+    },
+    .Denied { retry_after_ns } =&gt; { /* wait would exceed max_wait_ns */ },
+    .ExceedsBurst =&gt; {},
+}</code></pre>
+<h2 id="semantics-precision--limitations">Semantics, Precision &amp; Limitations</h2>
+<ul><li><strong>Explicit timestamps (<code>u64</code> nanoseconds):</strong> No hidden ambient clock or OS syscalls. Backwards timestamps (<code>now_ns &lt; last_ns</code>) never trap, underflow, or refund tokens.</li><li><strong>Overflow safety:</strong> <code>Limiter</code> and <code>KeyedLimiter</code> use exact 128-bit rational nanosecond arithmetic (<code>RatTime</code>) with zero floats across the full <code>u64</code> range of <code>tokens</code>, <code>period_ns</code>, <code>burst</code>, <code>weight</code>, <code>now_ns</code>, and <code>max_wait_ns</code>.</li><li><strong><code>AtomicLimiter</code> precision &amp; horizon:</strong><ul><li>Exact for <code>Rate.unlimited()</code>, <code>Rate.zero()</code>, every <code>1 / tau_ns</code> rate, and reduced rational rates with numerator <code>&lt;= 1024</code> whose <code>burst * period_ns</code> fits in <code>u64</code>.</li><li>Larger coprime numerators (<code>&gt; 1024</code>) fall back to conservative ceiling nanoseconds per token (<code>ceil(den / num)</code>) so admitted throughput never exceeds the configured rate.</li><li>Lock-free single-word TAT covers <code>u64.MAX / scale</code> nanoseconds from <code>origin_ns</code> (~584 years at <code>scale == 1</code>); timestamps past that horizon fail closed with <code>Decision.ExceedsBurst</code> without trapping or over-admitting.</li><li>Lock-free <code>AtomicLimiter</code> does not expose <code>cancel</code> or live <code>set_rate</code>/<code>set_burst</code>; wrap <code>Limiter</code> in <code>std.sync.Shared&lt;std.sync.Mutex&lt;Limiter&gt;&gt;</code> when multi-threaded <code>cancel</code> or live reconfiguration is needed.</li></ul></li><li><strong>HashDoS note for keyed limiters:</strong> <code>KeyedLimiter&lt;K&gt;</code> and <code>ShardedKeyedLimiter&lt;K&gt;</code> back their buckets with <code>std.Map</code> (unseeded <code>std.Hash</code>), matching <code>pkg/pool/KeyedPool</code>, to stay <code>caps: []</code> and support arbitrary <code>K: Eq + Hash</code>. When keying on untrusted internet strings, enforce a <code>max_keys</code> cap or pre-hash keys with <code>std.crypto.SipKey</code> at the boundary.</li><li><strong>Sharded concurrency &amp; fast-table sizing:</strong> Direct methods are provided for <code>u64</code> (<code>allow_u64</code>, <code>check_u64_n</code>, <code>reserve_u64_n</code>, <code>cancel_u64</code>, <code>retain_recent_u64</code>, <code>remove_u64</code>, <code>available_tokens_u64</code>) and <code>str</code> (<code>*_str</code>). Existing-key hits for <code>u64</code> (<code>!= u64.MAX</code>) and inline <code>str</code> (<code>&lt;= 55</code> bytes) run lock-free on the thread's local reader stripe; strings <code>&gt; 55</code> bytes, <code>u64.MAX</code>, pacing reservations/cancels, extreme timestamps, and keys spilling past the fast table's 75% load ceiling route cleanly to the per-shard <code>Mutex&lt;Shard&lt;K&gt;&gt;</code> overflow map. Use <code>with_capacity(config, expected_keys)</code> when tracking more than ~3,000 <code>u64</code> keys (or ~1,500 <code>str</code> keys) so hot keys stay in the lock-free fast table. Any other concrete <code>K: Eq + Hash + Clone + Portable</code> uses <code>std.sync.Mutex.with(lim.shard_for(k), |mut sh| ...)</code>. Dispose <code>ShardedKeyedLimiter</code> with <code>.release()</code>.</li></ul>
+<h2 id="files">Files</h2>
+<ul><li><code>types.blood</code> — <code>Rate</code>, <code>Config</code>, <code>KeyedConfig</code>, <code>Error</code>, <code>Decision</code>, <code>Reservation</code>, <code>ReserveDecision</code></li><li><code>math.blood</code> — exact 128-bit rational nanosecond arithmetic, <code>RateParams</code>, <code>BucketState</code></li><li><code>limiter.blood</code> — <code>Limiter</code></li><li><code>atomic.blood</code> — lock-free <code>AtomicLimiter</code></li><li><code>keyed.blood</code> — <code>KeyedLimiter&lt;K&gt;</code></li><li><code>sharded.blood</code> — <code>Shard&lt;K&gt;</code> and <code>ShardedKeyedLimiter&lt;K&gt;</code></li><li><code>limiter_tests.blood</code>, <code>atomic_tests.blood</code>, <code>keyed_tests.blood</code>, <code>model_tests.blood</code> — unit, overflow, zero-alloc <code>@budget</code>, threaded contention, and <code>pkg/verify</code> exhaustive model, differential property, and Wing–Gong linearizability tests</li></ul>
+<h2 id="verification">Verification</h2>
+<pre><code class="language-sh">blood check pkg/ratelimit/
+blood lint pkg/ratelimit/
+blood test pkg/ratelimit/
+blood test --engine release pkg/ratelimit/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/ratelimit/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/ratelimit/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add ratelimit</code><button type="button" data-copy="blood pkg add ratelimit" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/ratelimit" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Collections and numbers</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/ratelimit" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Collections and numbers</h2></div><div class="grid g4"><article class="card pcard" data-name="bitmap" data-desc="Dense and Roaring bitmaps with SIMD set operations." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/bitmap/">bitmap</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/bitmap/">Dense and Roaring bitmaps with SIMD set operations.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add bitmap</code><button type="button" data-copy="blood pkg add bitmap" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="blas" data-desc="BLAS level 1, 2 and 3 linear algebra." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/blas/">blas</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/blas/">BLAS level 1, 2 and 3 linear algebra.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add blas</code><button type="button" data-copy="blood pkg add blas" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cache" data-desc="Bounded generic caches: LRU, sharded LRU and loading caches." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cache/">cache</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cache/">Bounded generic caches: LRU, sharded LRU and loading caches.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add cache</code><button type="button" data-copy="blood pkg add cache" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="decimal" data-desc="Exact base-10 decimal arithmetic for money." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/decimal/">decimal</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/decimal/">Exact base-10 decimal arithmetic for money.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add decimal</code><button type="button" data-copy="blood pkg add decimal" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

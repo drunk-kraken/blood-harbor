@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ui · Blood Harbor</title>
+<meta name="description" content="ui: Native GPU desktop UI. Install with blood pkg add ui.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/ui/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="ui · Blood Harbor">
+<meta property="og:description" content="ui: Native GPU desktop UI. Install with blood pkg add ui.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/ui/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ui · Blood Harbor">
+<meta name="twitter:description" content="ui: Native GPU desktop UI. Install with blood pkg add ui.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / ui</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">ui</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Native GPU desktop UI.</p></div>
+<div class="panel readme"><h1 id="ui">ui</h1>
+<p><code>ui</code> draws native desktop windows on the GPU. It has layout, text, controls, keyboard and screen reader support, and animation. You describe the window in a <code>draw</code> function and change your state in an <code>on</code> function when the user does something.</p>
+<h2 id="a-first-app">A first app</h2>
+<p>This window shows a count and two buttons:</p>
+<pre><code class="language-blood">namespace counter
+
+@derive(Copy, Eq) enum Msg { Add, Reset }
+@derive(Copy) struct State { count: u64 = 0 }
+
+fn draw(s: State, mut v: ui.View&lt;Msg&gt;) {
+    let t = ui.Theme.dark()
+    let root = v.style(ui.Style { bg: .Some(t.bg), pad: ui.Insets.all(24.0) })
+    v.col("root", ui.Box { h: .Fill, gap: 12.0, style: root }) { mut v =&gt;
+        v.text("count", "Clicked ${s.count} times", ui.StyleId.none())
+        v.row("buttons", ui.Box { gap: 8.0 }) { mut v =&gt;
+            v.button("add", "Add one", .Add)
+            v.button("reset", "Reset", .Reset)
+        }
+    }
+}
+
+fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds&lt;Msg&gt;) -&gt; ui.Cmds&lt;Msg&gt; {
+    match msg {
+        .Add =&gt; s.count += 1
+        .Reset =&gt; s.count = 0
+    }
+    move cmds
+}
+
+pub fn main() -&gt; u8 {
+    provide { ui.WindowHost } { ui.run("Counter", 320.0, 160.0, State {}, draw, on) }
+}</code></pre>
+<p><code>ui.run</code> opens a dark window, calls <code>draw</code> whenever the window needs a new frame, and calls <code>on</code> with each message. It returns <code>0</code> when the window closes, or <code>2</code> if the window could not be opened.</p>
+<p>To try a larger app from a clone of the Blood repository:</p>
+<pre><code class="language-sh">blood run ui.checklist.main</code></pre>
+<p>The <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/ui/examples/" rel="noopener noreferrer">examples</a> folder has that checklist, a <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/ui/examples/smoke.blood" rel="noopener noreferrer">showcase</a> of text, canvas drawing, images and icons, and a motion lab.</p>
+<h2 id="add-it-to-a-project">Add it to a project</h2>
+<p><code>ui</code> includes native code, so the dependency must allow it:</p>
+<pre><code class="language-blood">Package {
+    name: "counter"
+    entry: "counter.main"
+    deps: [
+        Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
+    ]
+}</code></pre>
+<p>Or run <code>blood pkg add ui --allow-ffi --allow-callback blood_ui_live_relayout_cb</code>. The callback lets the window redraw while you drag its edge. <code>allow_callbacks</code> is accepted only on <code>.Blood</code> and <code>.Git</code> dependencies. See <a href="https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/packages.md" rel="noopener noreferrer">Packages</a> for the rest of the manifest.</p>
+<p>Your program needs these to build and open a window:</p>
+<table><thead><tr><th>Platform</th><th>Needs</th></tr></thead><tbody><tr><td>macOS</td><td>Xcode Command Line Tools 16.3 or newer</td></tr><tr><td>Linux</td><td>Clang 19 or newer, a Vulkan driver, <code>wgpu-native</code> v29, and the development packages for Wayland, XCB, xkbcommon, FreeType, HarfBuzz and Fontconfig</td></tr><tr><td>Windows</td><td>Experimental. <code>ui</code> uses Win32, Direct3D 12 and DirectWrite. See the <a href="https://github.com/anomalyco/blood/blob/v0.0.25/docs/windows-bootstrap.md" rel="noopener noreferrer">Windows guide</a>.</td></tr></tbody></table>
+<p>On Linux, a build without the development packages still supports headless tests. Opening a native window or rendering a PNG needs the renderer; without it, <code>ui.run</code> returns <code>2</code>.</p>
+<h3 id="linux-install-wgpu-native-outside-the-system-search-paths">Linux: install wgpu-native outside the system search paths</h3>
+<p>Blood clears <code>CPATH</code> and <code>C_INCLUDE_PATH</code> when compiling native packages. To use an unpacked wgpu-native v29 release, point <code>BLOOD_CC</code> at a Clang wrapper. Save this as <code>wgpu-cc</code> and set <code>prefix</code> to the directory containing <code>include/webgpu/</code> and <code>lib/libwgpu_native.so</code>:</p>
+<pre><code class="language-sh">#!/bin/sh
+prefix="$HOME/.local/wgpu-native"
+exec clang -DUI_LINUX_HAS_WGPU=1 -I"$prefix/include" -L"$prefix/lib" -Wl,-rpath,"$prefix/lib" "$@"</code></pre>
+<p><code>UI_LINUX_HAS_WGPU=1</code> makes missing headers a build error. The runtime search path lets the executable find the shared library. To check the setup from the repository root:</p>
+<pre><code class="language-sh">chmod +x wgpu-cc
+BLOOD_CC="$PWD/wgpu-cc" blood build ui.smoke.main -o smoke
+./smoke --headless-render out.png --frames 2</code></pre>
+<h3 id="linux-use-less-gpu-memory">Linux: use less GPU memory</h3>
+<p>The official wgpu-native v29 builds reserve GPU memory in large blocks, starting at 128 MiB on the device and 64 MiB visible to the CPU, however small the window. The C API cannot change this. To reserve less, build wgpu-native from source with this line in <code>src/conv.rs</code> in place of <code>memory_hints: Default::default(),</code>:</p>
+<pre><code class="language-rust">memory_hints: wgt::MemoryHints::MemoryUsage,</code></pre>
+<p>The first blocks are then 8 MiB and 4 MiB.</p>
+<h2 id="layout">Layout</h2>
+<p>Containers take a key, a <code>ui.Box</code> and a block with the children. A key names a node among its siblings. Use the same key each frame so the node keeps its state, such as focus and animation.</p>
+<pre><code class="language-blood">v.col("list", ui.Box { gap: 4.0 }) { mut v =&gt;
+    for i in 0..3u64 {
+        v.row_ix(i, ui.Box { align: .Center, gap: 8.0 }) { mut v =&gt;
+            v.label("Item ${i}")
+        }
+    }
+}</code></pre>
+<table><thead><tr><th>Call</th><th>Lays out children</th></tr></thead><tbody><tr><td><code>v.col(key, box)</code></td><td>top to bottom</td></tr><tr><td><code>v.row(key, box)</code></td><td>left to right</td></tr><tr><td><code>v.stack(key, box)</code></td><td>on top of each other</td></tr><tr><td><code>v.scroll(key, box)</code></td><td>in a scrolling column</td></tr><tr><td><code>v.grid(key, box, cols)</code></td><td>in columns of <code>ui.GridTrack.Fixed</code>, <code>.Fr</code> or <code>.Auto</code></td></tr><tr><td><code>v.list(key, box, at)</code></td><td>as the visible window of a long virtual list</td></tr><tr><td><code>v.row_ix(i, box)</code>, <code>v.col_ix(i, box)</code></td><td>like <code>row</code> and <code>col</code>, keyed by a loop index</td></tr><tr><td><code>v.vstack(gap)</code>, <code>v.hstack(gap)</code>, <code>v.zstack()</code></td><td>like <code>col</code>, <code>row</code> and <code>stack</code>, with an automatic key. <code>hstack</code> centers its children vertically and <code>zstack</code> fills the height.</td></tr><tr><td><code>v.col_rev(key, rev, box)</code>, <code>v.row_rev(key, rev, box)</code></td><td>like <code>col</code> and <code>row</code>, reusing the whole container from the last frame while <code>rev</code> is unchanged</td></tr></tbody></table>
+<p><code>ui.Box</code> sets <code>w</code> and <code>h</code> (<code>.Fill</code>, <code>.Hug</code> or <code>.Fixed(pt)</code>), <code>gap</code>, <code>align</code>, <code>justify</code>, <code>pad</code>, the <code>min_*</code> and <code>max_*</code> sizes, and <code>style</code>. By default a box fills the width and hugs its content in height.</p>
+<p>With <code>col_rev</code> and <code>row_rev</code>, change <code>rev</code> whenever anything inside changes, including the messages it sends. Otherwise the window shows the old content.</p>
+<h2 id="content">Content</h2>
+<table><thead><tr><th>Call</th><th>Draws</th></tr></thead><tbody><tr><td><code>v.text(key, text, style)</code>, <code>v.label(text)</code></td><td>text</td></tr><tr><td><code>v.button(key, label, msg)</code></td><td>a button that sends <code>msg</code></td></tr><tr><td><code>v.toggle(key, label, checked, on_toggle)</code></td><td>an on/off button. <code>on_toggle</code> is a plain function; <code>v.toggle_on</code> takes a closure.</td></tr><tr><td><code>v.field(key, label, value, spec, send)</code></td><td>a single-line text field. <code>spec</code> is a <code>ui.FieldSpec</code>, and <code>send</code> turns the new text into a message.</td></tr><tr><td><code>v.text_field(key, label, field, spec, send)</code></td><td>a text field that keeps a <code>ui.TextField</code> with undo and selection. <code>send</code> gets a <code>ui.FieldChange</code>.</td></tr><tr><td><code>v.editor(key, label, doc, owner)</code></td><td>a multi-line editor over a <code>ui.SharedDocument</code></td></tr><tr><td><code>v.image(key, size, image)</code>, <code>v.icon(key, name, size, spec)</code></td><td>an image or an icon</td></tr><tr><td><code>v.canvas(key, size, paint)</code></td><td>vector strokes and shapes from a paint function</td></tr><tr><td><code>v.rect(key, box)</code></td><td>an empty styled box</td></tr><tr><td><code>v.space()</code>, <code>v.spacer(key, w, h)</code></td><td>empty space</td></tr></tbody></table>
+<p>Most of these have a <code>*_styled</code> form that takes a style.</p>
+<h2 id="style">Style</h2>
+<p>Pass a <code>ui.Style</code> through <code>v.style(...)</code> to get a <code>ui.StyleId</code> for this frame. <code>hover_bg</code> and <code>pressed_bg</code> change the fill while the pointer is over or pressing the node. <code>overlay: true</code> draws a node above the rest of the window, and an overlay container blocks clicks and focus behind it unless you also set <code>blocks_input: false</code>.</p>
+<pre><code class="language-blood">let t = ui.Theme.dark()
+let row = v.style(ui.Style {
+    pad: ui.Insets.xy(10.0, 6.0)
+    radius: 6.0
+    bg: .Some(t.surface)
+    hover_bg: .Some(ui.Color.over_srgb(t.surface, t.text, 0.06))
+    pressed_bg: .Some(ui.Color.over_srgb(t.surface, t.text, 0.12))
+})</code></pre>
+<p>To make a variant of a style, write <code>ui.Style { radius: 10.0, ..base }</code> or use a <code>with_*</code> helper such as <code>base.with_bg(c)</code>.</p>
+<h2 id="clicks-and-keys">Clicks and keys</h2>
+<p><code>v.on_click(msg)</code> makes the preceding leaf or container clickable, by pointer and by keyboard. Call it either first inside a container or immediately after the container closes to make the whole container clickable. <code>v.key(key, mods, msg)</code> adds a shortcut.</p>
+<pre><code class="language-blood">v.row_ix(i, ui.Box { style: row, gap: 8.0 }) { mut v =&gt;
+    v.on_click(.Open(i))
+    v.label("Item ${i}")
+}
+v.key(ui.KeyIn.Char { ch: 's' }, ui.Mods { cmd: true }, .Save)
+v.key(ui.KeyIn.Escape, ui.Mods {}, .Close)</code></pre>
+<h2 id="controls">Controls</h2>
+<p><code>ui.kit</code> has ready-made controls. Each takes the view and a key first, and most take a theme (<code>.Dark</code> or <code>.Light</code>), but the order of the other arguments differs, as here:</p>
+<pre><code class="language-blood">ui.kit.switch(mut v, "dark", "Dark mode", s.dark, .Toggle, .Dark)
+ui.kit.button(mut v, "save", "Save", ui.kit.ButtonStyle { kind: .Primary }, .Dark, .Save)</code></pre>
+<p>It also has accordions, avatars, badges, cards, checkboxes, dialogs, dividers, drawers, menus, popovers, progress bars and meters, radio groups, segmented controls, selects, skeletons, sliders, spinners, tabs, toasts and tooltips.</p>
+<h2 id="commands">Commands</h2>
+<p><code>on</code> gets a <code>ui.Cmds</code> to ask for things after the update. Some commands take an id, which names a node by its path of keys, such as <code>ui.key("root").child("buttons")</code>.</p>
+<pre><code class="language-blood">fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds&lt;Msg&gt;) -&gt; ui.Cmds&lt;Msg&gt; {
+    match msg {
+        .Save =&gt; cmds.after(std.time.millis(500), .Saved)
+        .Close =&gt; cmds.quit()
+        _ =&gt; {}
+    }
+    move cmds
+}</code></pre>
+<table><thead><tr><th>Call</th><th>Does</th></tr></thead><tbody><tr><td><code>cmds.send(msg)</code></td><td>sends another message</td></tr><tr><td><code>cmds.after(delay, msg)</code></td><td>sends a message after a delay</td></tr><tr><td><code>cmds.focus(id)</code></td><td>moves keyboard focus to a node</td></tr><tr><td><code>cmds.animate(id, prop, to, token)</code></td><td>animates a <code>ui.Prop</code> such as <code>.Alpha</code> toward <code>to</code>, with a motion token such as <code>motion.SETTLE</code></td></tr><tr><td><code>cmds.quit()</code></td><td>closes the app</td></tr><tr><td><code>cmds.fullscreen()</code></td><td>enters or leaves full screen</td></tr><tr><td><code>cmds.push(effect)</code></td><td>queues any other <code>ui.Effect</code></td></tr></tbody></table>
+<h2 id="animation">Animation</h2>
+<p>Set <code>scale</code> on a style to scale the whole group after layout. The anchor is a fraction of the group's bounds: <code>anchor_x: 0.0, anchor_y: 0.0</code> fixes the top left and both default to 0.5 (center). A scale of 1 keeps the natural size. Picking and accessibility follow the presented bounds. For example, <code>ui.Style { scale: if down { 0.97 } else { 1.0 }, animate: true }</code> springs a button and its contents together. Use <code>.Scale</code> for an explicit track.</p>
+<p>Set <code>animate: true</code> or <code>transition: .Curve(spring)</code> with a <code>motion.Spring</code> on a style to animate its changes. <code>fade_enter</code> and <code>fade_exit</code> fade nodes in and out. <code>v.spring_size()</code> animates changes to a fixed width or height. Call it right after a leaf such as <code>v.rect</code>, first inside a container, or immediately after a container closes. <code>v.spring(name, target, token)</code> returns a number that springs toward <code>target</code>, for use in <code>draw</code>. To name <code>motion.*</code> types or tokens directly (such as <code>motion.Spring</code> or <code>motion.SETTLE</code>), add <code>Dep { name: "motion", source: .Blood }</code> to your <code>package.blood</code>.</p>
+<h2 id="test-without-a-window">Test without a window</h2>
+<p>The same <code>draw</code> and <code>on</code> run in a test with no window. <code>ui.FakeShell</code> stands in for the GPU and <code>ui.OutlineText</code> for fonts.</p>
+<pre><code class="language-blood">test "clicking Add counts up" {
+    let s = State {}
+    let w = ui.Scene.open&lt;Msg&gt;(64, 320.0, 160.0)
+    let sh = ui.FakeShell {}
+    let _ = w.step_with(s, mut sh, ui.OutlineText {}, draw)
+    let add = ui.key("root").child("buttons").child("add")
+    w.input_with(mut s, .Activate { id: add }, draw, on)
+    assert s.count == 1
+}</code></pre>
+<p><code>w.input_with</code> also takes pointer and key events, such as <code>.Down { x, y }</code> and <code>.Key { key }</code>.</p>
+<h2 id="more-windows-and-other-platforms">More windows and other platforms</h2>
+<ul><li>Several windows, panels and overlays: <code>ui.app.Runner</code> in the <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/ui/app/" rel="noopener noreferrer"><code>ui.app</code></a> package. Add it with <code>Dep { name: "ui.app", source: .Blood, allow_ffi: true }</code>. Its <code>on</code> takes <code>mut cmds: ui.Cmds&lt;Msg&gt;</code> and returns nothing.</li><li>File dialogs, notifications, the clipboard for files and PNG images, and stored credentials: <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/ui/desktop/README.md" rel="noopener noreferrer"><code>ui.desktop</code></a>. On Linux it returns <code>Unsupported</code>, and Windows has no notifications or stored credentials.</li><li>Browser: <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/ui/web/README.md" rel="noopener noreferrer"><code>ui.web</code></a>. Android: <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/ui/android/README.md" rel="noopener noreferrer"><code>ui.android</code></a>. iOS: <code>ui.ios.Surface</code>.</li><li>A terminal pane inside a <code>ui</code> window: <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/ui/terminal/README.md" rel="noopener noreferrer"><code>ui.terminal</code></a>.</li><li>Terminal apps use the separate <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/tui/README.md" rel="noopener noreferrer"><code>tui</code></a> package.</li></ul>
+<h2 id="limits">Limits</h2>
+<ul><li>A <code>ui.StyleId</code> lasts one frame. Keep <code>ui.Style</code> values across frames, not ids.</li><li><code>v.on_click</code> does nothing on a scroll container or a text field.</li><li>Reading <code>v.width()</code> or <code>v.height()</code>, or using <code>v.list</code>, rebuilds the whole frame on every resize. <code>v.vp()</code> reads the size without that.</li><li>The heights passed to <code>ui.VList.from</code> and the offset passed to <code>scroll_to</code> use 1/64-point units. Convert with <code>ui.engine.units(pt)</code>. <code>push</code>, <code>prepend</code> and <code>resize</code> take points.</li><li><code>v.canvas</code> draws at most 256 strokes and 128 triangles; extras are counted in <code>Ctx.dropped()</code> (and <code>Rec.dropped</code>) and reported by <code>ui.lint_layout</code>. Use <code>v.tris</code> for larger triangle meshes.</li><li>Key order is <code>v.on_key</code>, then <code>v.on_input</code> (unless it returns <code>.Pass</code>; <code>Hotkey</code> skips it), then a focused editable single-line <code>v.field</code> or <code>v.text_field</code>'s own typing, caret (including Up and Down on macOS), delete, select-all, paste, undo, redo, and selected-text copy and cut keys, then <code>v.key</code>, then Tab, Enter, Escape, and other defaults. Empty-selection copy and cut fall through to <code>v.key</code>, as do keys on <code>v.platform_field</code>. <code>Backspace</code> and <code>Delete</code> stay claimed even when the field is empty, so holding a key does not spill into a window-level <code>v.key</code>. Attach <code>v.on_key</code> right after the field to override it (for example, <code>.Up</code> and <code>.Down</code> for a picker, or <code>v.on_key(.Backspace, ui.Mods {}, msg)</code> guarded by <code>if query.is_empty()</code> for a scope chip).</li><li><code>v.key</code> matches modifiers exactly. On Linux and Windows, Ctrl maps to <code>cmd</code> and Super or the Windows key maps to <code>ctrl</code>.</li><li>On the desktop (macOS, X11, Wayland, and Windows), left, right, and middle mouse buttons reach <code>v.on_input</code>; built-in controls and text fields act only on the left button, and extra buttons beyond middle are not delivered.</li><li>Single-line text fields turn tabs and line breaks into spaces and drop other control characters.</li><li>The <code>frost</code> style works only on macOS. It needs <code>overlay: true</code> and a fill that is not fully opaque, and at most 8 frosted nodes draw per frame.</li><li>On Linux there is no screen reader support, no input method under Wayland, and no horizontal scrolling. Triangle edges are not antialiased.</li></ul>
+<h2 id="further-reading">Further reading</h2>
+<ul><li><a href="https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/ui.md" rel="noopener noreferrer">Native UI guide</a>: the short reference, also printed by <code>blood guide ui</code>.</li><li><a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/ui/tokens/README.md" rel="noopener noreferrer"><code>ui.tokens</code></a>: shared themes, keys and text measurement.</li></ul>
+<h3 id="paragraph-spacing">Paragraph spacing</h3>
+<p>Set <code>ui.Font.line_height</code> to the baseline interval in points. With <code>trim_line_height: true</code> (the default), one line has its natural height and each additional line adds one interval. Set it to false for a full line box on every line. Zero keeps host metrics.</p>
+<p>On Android, <code>letter_spacing</code> is additional space in points. Paint shapes each run with that spacing, including emoji and joining scripts. Pass the same font to measurement and drawing. The host key uses the low byte for the face and the next eleven bits for tracking (steps of 1/4096 em up to 1/16 em and 3/4096 em above it, sign in bit 18) and <code>tabular_digits</code> (bit 17). Set <code>tabular_digits: true</code> for aligned numbers. Android requests OpenType <code>tnum</code> without changing the typeface.</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/ui/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/ui/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add ui</code><button type="button" data-copy="blood pkg add ui" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/ui" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Interfaces</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/ui" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Interfaces</h2></div><div class="grid g4"><article class="card pcard" data-name="pty" data-desc="Pseudo-terminals for interactive child processes." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/pty/">pty</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/pty/">Pseudo-terminals for interactive child processes.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add pty</code><button type="button" data-copy="blood pkg add pty" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="terminal" data-desc="Terminal cell model, frame encoder and input decoder." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/terminal/">terminal</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/terminal/">Terminal cell model, frame encoder and input decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add terminal</code><button type="button" data-copy="blood pkg add terminal" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="tui" data-desc="Retained-frame terminal UI toolkit." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/tui/">tui</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/tui/">Retained-frame terminal UI toolkit.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add tui</code><button type="button" data-copy="blood pkg add tui" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="vt" data-desc="VT500/xterm terminal emulator." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/vt/">vt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/vt/">VT500/xterm terminal emulator.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add vt</code><button type="button" data-copy="blood pkg add vt" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

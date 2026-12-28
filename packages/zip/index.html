@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>zip · Blood Harbor</title>
+<meta name="description" content="zip: ZIP reader and writer. Install with blood pkg add zip.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/zip/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="zip · Blood Harbor">
+<meta property="og:description" content="zip: ZIP reader and writer. Install with blood pkg add zip.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/zip/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="zip · Blood Harbor">
+<meta name="twitter:description" content="zip: ZIP reader and writer. Install with blood pkg add zip.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / zip</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">zip</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">ZIP reader and writer.</p></div>
+<div class="panel readme"><h1 id="zip">zip</h1>
+<p>Pure-Blood bounded ZIP container reader and deterministic writer (<code>caps: []</code>). It uses <code>std.compress.deflate</code> for raw DEFLATE (method 8), <code>std.compress.deflate.deflate</code> for writing, and <code>std.hash.crc32</code> for integrity. OPC relationships, content types and app editing policy stay outside this package.</p>
+<h2 id="api">API</h2>
+<pre><code class="language-blood">let opts = zip.Options.default()
+let archive = zip.Archive.from_bytes_with(raw, opts)?
+let xml = archive.bytes("word/document.xml", opts)?
+
+let out = zip.Archive.new()
+out.put("docProps/core.xml", plain, .Deflated)?
+out.put("word/media/image1.png", png, .Stored)?
+let wire = zip.Archive.to_bytes(out)</code></pre>
+<ul><li><code>Archive.from_bytes(data)</code> parses with <code>Options.default()</code>.</li><li><code>Archive.from_bytes_with(data, opts)</code> validates every header and bounds eagerly. Entry payloads are not inflated or checked until <code>bytes</code> / <code>bytes_at</code> decodes them, except when resolving an ambiguous classic fallback behind a <code>PK\x06\x07</code> signature against an earlier empty EOCD, which verifies only the covering entry payload(s) within the caller's <code>opts</code> budgets.</li><li><code>Archive.bytes(archive, path, opts)</code> and <code>Archive.bytes_at(archive, index, opts)</code> return verified uncompressed bytes (length and CRC-32 checked). Names are matched exactly; case fold and slash normalization are caller policy.</li><li><code>Archive.entries(archive)</code> returns borrowed entry metadata in central-directory order, including <code>version_made_by</code>, <code>external_attrs</code> and <code>raw_compressed</code> (the exact stored/deflated payload bytes) for lossless rewriting.</li><li><code>Archive.into_entries(move archive)</code> consumes the archive and moves its entries out as an owned <code>Vec&lt;Entry&gt;</code> in central-directory order without cloning names or compressed payloads; the lookup index is dropped.</li><li><code>Archive.put(mut archive, path, plain, method)</code> adds or replaces an entry deterministically; <code>Archive.put_entry(mut archive, move entry)</code> inserts or replaces caller-supplied precompressed data from an owned <code>Entry</code> (explicit method, CRC-32, uncompressed size and <code>raw_compressed</code>) without inflating or copying the payload. The caller guarantees those fields describe the same plain bytes; insertion validates only the name (non-empty, NUL-free, at most 65,535 bytes) in O(path length) and O(1) shape (stored payload length equals declared size, exact DEFLATE ratio bound), never scans the compressed payload, and trusts the caller-supplied metadata. Extraction still verifies size and CRC-32. <code>Archive.remove(mut archive, path)</code> removes by exact name. <code>Archive.find</code> looks up an exact name.</li><li><code>Archive.to_bytes(archive)</code> writes a deterministic archive: entry order, fixed UTF-8 flag, fixed DOS timestamp, canonical headers, preserved <code>version_made_by</code> (leaving it at <code>0</code> writes the entry's version-needed, <code>20</code> or <code>45</code> for ZIP64) and <code>external_attrs</code>, untouched compressed bytes for existing entries, and ZIP64 records when count, central-directory size or offset requires them.</li></ul>
+<h2 id="limits">Limits</h2>
+<p>All five limits are fields of <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/zip/zip.blood" rel="noopener noreferrer">Options</a> and can be lowered (or raised deliberately) per call:</p>
+<table><thead><tr><th>Field</th><th>Default</th><th>Bounds</th></tr></thead><tbody><tr><td><code>max_entries</code></td><td>16,384</td><td>central-directory entry count before any entry is read (ambiguous empty-EOCD vs classic fallback resolution still checks the bounded <code>&lt; 65,535</code>-entry directory before failing)</td></tr><tr><td><code>max_archive_bytes</code></td><td>256 MiB</td><td>input archive byte length before scanning for EOCD</td></tr><tr><td><code>max_entry_bytes</code></td><td>64 MiB</td><td>one entry's declared uncompressed size</td></tr><tr><td><code>max_inflated_bytes</code></td><td>128 MiB</td><td>sum of declared uncompressed sizes across all entries</td></tr><tr><td><code>max_inflate_bytes</code></td><td>64 MiB</td><td>actual output cap for one entry decode</td></tr></tbody></table>
+<p>One entry decode is capped at <code>max_inflate_bytes</code> (and for DEFLATE, the smaller of the entry's declared size and <code>max_inflate_bytes</code>), so an entry whose output exceeds either is refused with <code>InflatedTooLarge</code>. A declaration impossible for the compressed byte length (ratio past 1032:1) is refused before inflating. Because every decoded entry must match its declared size, the aggregate declaration also bounds actual total output.</p>
+<h2 id="supported-and-refused-forms">Supported and refused forms</h2>
+<p>Supported: stored (0) and raw DEFLATE (8); single-disk archives; ZIP64 end/locator records and central/local ZIP64 extra fields; data descriptors (bit 3 must match in both local and central headers per APPNOTE 4.4.4; the local header's CRC-32 and sizes are zero or repeat the central directory values, with Zip64 sentinels resolved from the local extra field); archive comments; unknown extra fields (ignored unless central fields require ZIP64); UTF-8 entry names without NUL bytes.</p>
+<p>Refused explicitly instead of being misparsed:</p>
+<ul><li>Encryption flags (bit 0, strong encryption bit 6, central-directory encryption bit 13): <code>Unsupported { feature: Encrypted }</code>.</li><li>Enhanced DEFLATE (bit 4), compressed patched data (bit 5) and any unknown flag bit: <code>Unsupported { feature: EnhancedDeflate | PatchedData | UnsupportedFlags { bits } }</code>.</li><li>Split or multi-disk archives and non-zero disk numbers: <code>Unsupported { feature: SplitArchive }</code>.</li><li>Compression methods other than 0 and 8: <code>Unsupported { feature: CompressionMethod { method } }</code>.</li><li>Names that are empty, contain a NUL byte, are longer than 65,535 bytes, or not valid UTF-8 (raw CP437 names are not decoded): <code>InvalidName</code>; duplicate names: <code>DuplicateEntry</code>.</li><li>Overlapping local-header/payload regions: <code>Overlap</code>; inconsistent headers (including a local header CRC-32 or size that disagrees with the central directory), a gap between the central directory and EOCD, trailing directory bytes, trailing compressed bytes inside a deflated stream, or missing EOCD: <code>Malformed</code>; buffers too short for the EOCD: <code>Truncated</code>.</li><li>Payload length or CRC-32 mismatch on access: <code>SizeMismatch</code>, <code>CrcMismatch</code>.</li></ul>
+<p>Foreign local/central metadata (timestamps, internal attributes, extra fields, comments) is not preserved by <code>to_bytes</code>; entry order, names, methods, CRC-32, declared sizes, <code>version_made_by</code>, <code>external_attrs</code> and exact compressed payload bytes are preserved, so rewriting an unchanged archive read back from <code>to_bytes</code> is byte-identical (with <code>version_made_by == 0</code> serialized as version-needed <code>20</code> or <code>45</code>). Header comments, archive comments and data-descriptor records are removed on rewrite.</p>
+<h2 id="verification">Verification</h2>
+<p><code>pkg/zip/zip_tests.blood</code> covers deterministic stored/deflated roundtrips, untouched compressed bytes, consuming <code>into_entries</code> and precompressed <code>put_entry</code> insertion/replacement (including shape refusal and CRC verification on access), a ZIP64 + data-descriptor + archive-comment fixture, malformed/truncated/local header/overlap cases, unsupported flags/methods/split archives, every configurable budget, and a real Office-like archive produced by Info-ZIP 3.0 (<code>pkg/zip/testdata/office-like.zip</code>) whose contents, methods, CRCs, raw compressed bytes and deterministic rewrite are always checked built-in. When <code>unzip</code> is found on <code>PATH</code> via <code>std.sys.which("unzip", BinaryOnly)</code>, the original and rewritten fixtures, the precompressed <code>put_entry</code> output and the 65,535-entry ZIP64 archive are also checked by <code>unzip -t</code>; hosts without <code>unzip</code> skip only that external subprocess, and a present but failing <code>unzip</code> fails the test.</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/zip/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/zip/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add zip</code><button type="button" data-copy="blood pkg add zip" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/zip" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Compression and archives</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/zip" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Compression and archives</h2></div><div class="grid g4"><article class="card pcard" data-name="brotli" data-desc="RFC 7932 Brotli decoder." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/brotli/">brotli</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/brotli/">RFC 7932 Brotli decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add brotli</code><button type="button" data-copy="blood pkg add brotli" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="lz4" data-desc="LZ4 block and frame compression." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/lz4/">lz4</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/lz4/">LZ4 block and frame compression.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add lz4</code><button type="button" data-copy="blood pkg add lz4" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="snappy" data-desc="Snappy compression." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/snappy/">snappy</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/snappy/">Snappy compression.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add snappy</code><button type="button" data-copy="blood pkg add snappy" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="tar" data-desc="USTAR, GNU and PAX tar reader and writer." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/tar/">tar</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/tar/">USTAR, GNU and PAX tar reader and writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add tar</code><button type="button" data-copy="blood pkg add tar" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

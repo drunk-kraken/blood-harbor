@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>toml · Blood Harbor</title>
+<meta name="description" content="toml: TOML 1.1 parser, editor and formatter. Install with blood pkg add toml.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/toml/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="toml · Blood Harbor">
+<meta property="og:description" content="toml: TOML 1.1 parser, editor and formatter. Install with blood pkg add toml.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/toml/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="toml · Blood Harbor">
+<meta name="twitter:description" content="toml: TOML 1.1 parser, editor and formatter. Install with blood pkg add toml.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / toml</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">toml</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">TOML 1.1 parser, editor and formatter.</p></div>
+<div class="panel readme"><h1 id="toml">toml</h1>
+<p>Parse, validate, edit (comment-preserving), and format TOML 1.1 (and strict TOML 1.0 via <code>toml.Spec.V1_0</code>) in pure Blood. The package requires no capabilities or foreign libraries. It keeps table entries in document order, including when a later header fills in an implicit parent.</p>
+<pre><code class="language-blood">let doc = toml.parse("title = 'build'\n[[job]]\nsteps = ['test', 'ship']")?
+let title = doc.get_str("title") ?? "untitled"
+let step = toml.Value.query(move doc, "job[0].steps[-1]")?
+if step is .Some(v) { assert toml.encode_json(v, false) == "\"ship\"" }
+
+let edited = toml.set_value("# header\ntitle = 'build' # keep\n", "title", "'ship'")?
+let formatted = toml.format("a=1 # keep\n[b]\nc=[1,2]\n")?</code></pre>
+<h2 id="reading-a-document">Reading a document</h2>
+<ul><li><code>toml.parse(text)</code> returns a <code>Value.Table</code>. <code>toml.parse_bytes(bytes: [u8])</code> validates UTF-8 and reads the slice directly. <code>toml.decode_utf8(bytes: [u8])</code> returns an owned string when you need one.</li><li><code>toml.check(text)</code> and <code>toml.check_bytes(bytes: [u8])</code> validate the whole document. They still check escapes, collisions, calendars and numeric range. They validate string payloads and array elements without retaining their values. Ordinary keys refer to the source; escaped keys are decoded for duplicate checks. Later <code>[[array]]</code> headers can reuse the previous item’s storage.</li><li>These functions fail with <code>Error { line, col, offset, msg }</code>. Lines and Unicode scalar columns start at 1. A tab counts as one scalar. <code>offset</code> is a <strong>zero-based byte position in the original input</strong>, including both bytes of CRLF. Invalid UTF-8 also carries coordinates. Duplicate keys point at the conflicting key segment, even when its value spans lines.</li></ul>
+<h2 id="looking-up-values">Looking up values</h2>
+<p><code>doc.get(key)</code> returns <code>Option&lt;Value&gt;</code>. <code>get_str</code>, <code>get_int</code>, <code>get_float</code>, <code>get_bool</code>, <code>get_datetime</code>, <code>get_table</code> and <code>get_array</code> also check the type. The result is owned; missing and mismatched members both return <code>None</code>. Keys are literal: <code>get("a.b")</code> looks for one member named <code>a.b</code>. To iterate by borrow, match <code>.Table(entries)</code> or <code>.Array(items)</code> on the document.</p>
+<p><code>Value.query(move doc, path)</code> consumes a document and moves out the selected subtree. A malformed path fails with <code>Error</code> in the path. An absent member, a non-canonical index or an out-of-bounds index returns <code>None</code>. To reuse a path, parse it once with <code>toml.parse_segments(path)?</code> (for <code>PathSeg</code>, supporting bracket and negative indices) or <code>toml.parse_path(path)?</code> (for dotted keys).</p>
+<p>For a one-shot lookup, <code>toml.select_bytes(bytes, parts)</code> validates the entire document but skips unrelated branches. The query follows logical array indices even when earlier items have been recycled. An invalid statement after the requested key still fails the read. An empty segment list returns the root.</p>
+<table><thead><tr><th>Path</th><th>Meaning</th></tr></thead><tbody><tr><td><code>server.host</code></td><td>Two nested keys</td></tr><tr><td><code>server."a.b".0</code></td><td>First element of the array named <code>a.b</code></td></tr><tr><td><code>arr[0].name</code></td><td><code>name</code> key of the first element of <code>arr</code></td></tr><tr><td><code>items[-1]</code></td><td>Last element of <code>items</code></td></tr><tr><td><code>""</code></td><td>An empty key</td></tr><tr><td><code>01</code></td><td>Literal key in a table; never an array index</td></tr></tbody></table>
+<p>Path segments support the same basic and literal quotes, escapes and surrounding spaces as dotted keys. Arrays accept canonical unsigned decimal indices (<code>.0</code>, <code>[0]</code>) and negative bracket indices (<code>[-1]</code>).</p>
+<h2 id="comment-preserving-editing-cstblood-editblood">Comment-preserving editing (<code>cst.blood</code>, <code>edit.blood</code>)</h2>
+<ul><li><code>toml.set_value(text, path, raw_value)</code> / <code>toml.set_value_with(text, path, raw_value, spec)</code> updates an existing key, array element, or inline-table entry in place by replacing only its value byte span — keeping key formatting, indentation, line endings (<code>\n</code> or <code>\r\n</code>), and every inline and standalone comment byte-for-byte intact. Missing keys are inserted cleanly into the matching <code>[table]</code> / inline table / dotted table or into a newly appended <code>[table]</code>.</li><li><code>toml.set_string_with(text, path, text_val, spec)</code> encodes <code>text_val</code> as a TOML basic string.</li><li><code>toml.delete_path(text, path)</code> / <code>toml.delete_path_with(text, path, if_exists, spec)</code> removes a key, <code>[table]</code> section (and its subtables), <code>[[array_of_tables]]</code> item, inline-table entry, or array element while fixing commas and preserving comments on untouched entries.</li><li><code>toml.edit(text, ops)</code> / <code>toml.edit_bytes_with(bytes, ops, spec)</code> applies a sequence of <code>EditOp</code>s and re-validates the final output against <code>spec</code> so invalid TOML is never emitted.</li></ul>
+<h2 id="comment-preserving-canonical-formatting-fmtblood">Comment-preserving canonical formatting (<code>fmt.blood</code>)</h2>
+<ul><li><code>toml.format(text)</code> / <code>toml.format_with(text, FmtOptions { indent, sort_keys, spec })</code> / <code>toml.format_bytes_with(bytes, opts)</code> canonically formats TOML 1.0 and 1.1 documents while preserving every comment (header, standalone, section, inline, array, multiline inline-table, and footer) and exact scalar representation.</li><li>Guaranteed semantically invariant (<code>parse(format(x)) == parse(x)</code>) and strictly idempotent on the first pass (<code>format(format(x)) == format(x)</code>).</li></ul>
+<h2 id="json">JSON</h2>
+<p><code>toml.encode_json(v, false)</code> produces compact JSON. <code>toml.encode_json(v, true)</code> produces <a href="https://github.com/toml-lang/toml-test" rel="noopener noreferrer">toml-test</a> JSON, e.g. <code>{"count":{"type":"integer","value":"12"}}</code>. <code>toml.encode_json_into(v, tagged, mut out)</code> appends to <code>std.bytes.Bytes</code> without a newline.</p>
+<p>For incremental output, use <code>toml.JsonCursor.new(tagged)</code>. Call <code>cursor.fill(v, threshold, mut out)</code> with the <strong>same</strong> value until it returns <code>true</code>. Write and clear the buffer after every call, including the last. The positive byte threshold is a flush target; one long key or scalar can exceed it. The <a href="https://github.com/anomalyco/blood/blob/v0.0.25/apps/btoml/README.md" rel="noopener noreferrer">CLI</a> uses this API for queries and tagged JSON.</p>
+<p>For plain JSON directly from TOML, <code>toml.json_into(bytes, mut out)</code> appends a compact document without a newline, and <code>toml.select_json_into(bytes, segs, mut out)</code> returns <code>SelectResult.Found</code> or <code>SelectResult.Missing</code> (leaving <code>out</code> intact when absent or invalid). It encodes sealed values as it reads them. A table keeps space for children that later headers can reopen. Adjacent completed leaf items of an array of tables share a buffer. The parser only appends to <code>out</code> after it has validated the whole document.</p>
+<ul><li>Finite floats use shortest round-trip decimal text, preserving negative zero. In plain JSON non-finite floats become <code>"nan"</code>, <code>"inf"</code> or <code>"-inf"</code>.</li><li><code>get_datetime</code> returns <code>(raw, DateKind)</code> with the exact source spelling, including fractional precision, offset and separator. Plain JSON preserves this text. Tagged JSON distinguishes <code>datetime</code>, <code>datetime-local</code>, <code>date-local</code> and <code>time-local</code>.</li></ul>
+<h2 id="boundaries">Boundaries</h2>
+<ul><li><a href="https://toml.io/en/v1.1.0" rel="noopener noreferrer">TOML 1.1</a> (default, <code>Spec.V1_1</code>): supports multiline inline tables with comments and trailing commas, omitted seconds in times/datetimes (normalized to <code>:00</code>), and <code>\e</code> / <code>\xHH</code> escapes. Pass <code>Spec.V1_0</code> to <code>parse_with</code>, <code>parse_bytes_with</code>, <code>check_with</code>, <code>check_bytes_with</code>, <code>select_bytes_with</code>, <code>select_segments_bytes_with</code>, <code>select_json_into_with</code>, <code>json_into_with</code>, <code>parse_path_with</code>, <code>parse_segments_with</code>, <code>edit_bytes_with</code>, or <code>format_bytes_with</code> for strict <a href="https://toml.io/en/v1.0.0" rel="noopener noreferrer">TOML 1.0</a> validation.</li><li>Integers are signed 64-bit, including hexadecimal, octal and binary literals. Out-of-range integers fail. Floats use binary64, including overflow to infinity and underflow to signed zero.</li><li>Four-digit years include <code>0000</code>. Second <code>60</code> is allowed at a possible UTC month boundary, accounting for the offset. Without an offset, the local date can be the last or first day of the month. A time alone has no date to check. The parser does not consult a historical leap-second list.</li><li>Up to 64 containers below the root and 64 segments per document key. An array of tables contributes two levels (array and item). A path may have 65 segments to reach a scalar in the deepest table.</li><li>Parsing reads the whole input. Validation retains the keys and structure that later headers may address. It is not a constant-space stream parser.</li></ul>
+<p>Run <code>blood test pkg/toml/ apps/btoml/</code> for the library and CLI regression suites.</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/toml/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/toml/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add toml</code><button type="button" data-copy="blood pkg add toml" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/toml" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Data formats</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/toml" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Data formats</h2></div><div class="grid g4"><article class="card pcard" data-name="arrow" data-desc="Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/arrow/">arrow</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/arrow/">Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add arrow</code><button type="button" data-copy="blood pkg add arrow" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cbor" data-desc="RFC 8949 CBOR encoder and bounded decoder." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cbor/">cbor</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cbor/">RFC 8949 CBOR encoder and bounded decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add cbor</code><button type="button" data-copy="blood pkg add cbor" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="config" data-desc=".env and TOML configuration with provenance and layered merging." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/config/">config</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/config/">.env and TOML configuration with provenance and layered merging.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add config</code><button type="button" data-copy="blood pkg add config" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="csv" data-desc="Byte-oriented CSV and TSV reader and writer." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/csv/">csv</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/csv/">Byte-oriented CSV and TSV reader and writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add csv</code><button type="button" data-copy="blood pkg add csv" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

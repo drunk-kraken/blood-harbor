@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>bitmap · Blood Harbor</title>
+<meta name="description" content="bitmap: Dense and Roaring bitmaps with SIMD set operations. Install with blood pkg add bitmap.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/bitmap/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="bitmap · Blood Harbor">
+<meta property="og:description" content="bitmap: Dense and Roaring bitmaps with SIMD set operations. Install with blood pkg add bitmap.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/bitmap/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="bitmap · Blood Harbor">
+<meta name="twitter:description" content="bitmap: Dense and Roaring bitmaps with SIMD set operations. Install with blood pkg add bitmap.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / bitmap</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">bitmap</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Dense and Roaring bitmaps with SIMD set operations.</p></div>
+<div class="panel readme"><h1 id="bitmap">bitmap</h1>
+<p>Pure-Blood dense and Roaring (32-bit and 64-bit) bitmaps with SIMD-accelerated set operations and portable Roaring Format Specification wire interoperability. <code>caps: []</code>, zero FFI, zero <code>unsafe</code>, no dependencies beyond <code>std</code>.</p>
+<h2 id="types">Types</h2>
+<table><thead><tr><th>Type</th><th>Domain</th><th>Representation</th><th>Wire format</th></tr></thead><tbody><tr><td><code>Dense</code></td><td><code>0..Dense.MAX_BITS</code> (<code>2^30</code>)</td><td>Canonical trimmed <code>Vec&lt;u64&gt;</code> (no trailing zero words)</td><td>Portable little-endian <code>"BDNS"</code> v1</td></tr><tr><td><code>Roaring</code></td><td><code>0..=u32.MAX</code></td><td>Sorted <code>keys: Vec&lt;u16&gt;</code> + inline <code>Container</code> (<code>Array</code>, <code>Bitset</code>, <code>Run</code>); bitsets canonical little-endian (<code>bit i</code> at <code>bytes[i &gt;&gt; 3] &amp; (1 &lt;&lt; (i &amp; 7))</code>)</td><td>Standard 32-bit Roaring Portable Spec (<code>12346</code> / <code>12347</code>)</td></tr><tr><td><code>Roaring64</code></td><td><code>0..=u64.MAX</code></td><td>Sorted <code>highs: Vec&lt;u32&gt;</code> + <code>buckets: Vec&lt;Roaring&gt;</code></td><td>Standard 64-bit Roaring Portable Spec</td></tr></tbody></table>
+<h2 id="api">API</h2>
+<h3 id="dense"><code>Dense</code></h3>
+<ul><li>Construction: <code>Dense.new</code>, <code>with_capacity</code>, <code>from_words</code>, <code>from_range</code>, <code>from_slice</code></li><li>Mutation: <code>insert</code>, <code>remove</code>, <code>toggle</code>, <code>insert_range</code>, <code>remove_range</code>, <code>flip_range</code>, <code>clear</code>, <code>shrink_to_fit</code></li><li>Queries: <code>contains</code>, <code>len</code>, <code>word_len</code>, <code>is_empty</code>, <code>words</code>, <code>min</code>, <code>max</code>, <code>next_set</code>, <code>rank</code>, <code>select</code>, <code>range_cardinality</code>, <code>contains_range</code></li><li>Set ops: <code>union</code>, <code>intersection</code>, <code>difference</code>, <code>symmetric_difference</code>, <code>*_with</code>, <code>*_count</code>, <code>is_disjoint</code>, <code>is_subset</code>, <code>is_superset</code></li><li>Iteration &amp; codec: <code>for_each</code>, <code>to_vec</code>, <code>iter</code> (<code>Dense.Iter.next</code>), <code>encoded_size</code>, <code>encode</code>, <code>encode_into</code>, <code>decode</code>, <code>decode_prefix</code></li><li>Traits: <code>std.Eq</code>, <code>std.Hash</code>, <code>std.Default</code>, <code>std.Show</code></li></ul>
+<h3 id="roaring"><code>Roaring</code></h3>
+<ul><li>Construction: <code>Roaring.new</code>, <code>with_capacity</code>, <code>from_sorted</code>, <code>from_slice</code>, <code>from_range</code>, <code>from_dense</code>, <code>to_dense</code></li><li>Mutation: <code>insert</code>, <code>insert_many</code>, <code>remove</code>, <code>insert_range</code>, <code>remove_range</code>, <code>flip_range</code>, <code>clear</code>, <code>run_optimize</code>, <code>remove_run_compression</code></li><li>Queries: <code>contains</code>, <code>contains_range</code>, <code>len</code>, <code>is_empty</code>, <code>container_count</code>, <code>stats</code> (<code>Roaring.Stats</code>), <code>min</code>, <code>max</code>, <code>next_set</code>, <code>rank</code>, <code>select</code>, <code>range_cardinality</code></li><li>Set ops: <code>union</code>, <code>intersection</code>, <code>difference</code>, <code>symmetric_difference</code>, <code>*_with</code>, <code>union_many</code>, <code>intersection_many</code>, <code>*_count</code>, <code>is_disjoint</code>, <code>is_subset</code>, <code>is_superset</code></li><li>Iteration: <code>for_each</code>, <code>to_vec</code>, <code>iter</code> (<code>Roaring.Iter.next</code>)</li><li>Portable wire interop: <code>portable_size</code>, <code>encode_portable</code>, <code>encode_portable_into</code>, <code>decode_portable</code>, <code>decode_portable_prefix</code><ul><li>Strict decoding rejects truncated streams, invalid cookies, unsorted/duplicate keys, mismatched offset tables, unsorted/duplicate array elements, overlapping/adjacent/out-of-bounds runs, header/payload cardinality mismatches, and trailing bytes.</li></ul></li></ul>
+<h3 id="roaring64"><code>Roaring64</code></h3>
+<ul><li><code>new</code>, <code>from_sorted</code>, <code>is_empty</code>, <code>len</code>, <code>contains</code>, <code>insert</code>, <code>remove</code>, <code>run_optimize</code>, <code>min</code>, <code>max</code>, <code>rank</code>, <code>select</code>, <code>union</code>, <code>intersection</code>, <code>difference</code>, <code>symmetric_difference</code>, <code>for_each</code>, <code>to_vec</code>, <code>portable_size</code>, <code>encode_portable</code>, <code>encode_portable_into</code>, <code>decode_portable</code>, <code>decode_portable_prefix</code></li></ul>
+<h3 id="traits--allocation">Traits &amp; allocation</h3>
+<ul><li><code>Roaring</code> and <code>Roaring64</code>: <code>std.Eq</code>, <code>std.Hash</code> (representation-independent across <code>Array</code>/<code>Bitset</code>/<code>Run</code>), <code>std.Default</code>, <code>std.Show</code>.</li><li>Zero heap allocation (on <code>Dense</code>/<code>Roaring</code>, and where supported on <code>Roaring64</code>): <code>contains</code>, <code>len</code>, <code>min</code>, <code>max</code>, <code>next_set</code>, <code>rank</code>, <code>select</code>, <code>range_cardinality</code>, <code>contains_range</code>, <code>intersection_count</code>, <code>union_count</code>, <code>difference_count</code>, <code>symmetric_difference_count</code>, <code>is_disjoint</code>, <code>is_subset</code>, <code>is_superset</code>.</li></ul>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">let a = bitmap.Roaring.from_sorted([1u32, 2u32, 3u32, 100000u32])
+let b = bitmap.Roaring.from_range(2u64, 50000u64)?
+let inter = bitmap.Roaring.intersection(a, b)
+let _ = b.run_optimize()
+let wire = b.encode_portable()
+let decoded = bitmap.Roaring.decode_portable(wire.view_of())?
+assert decoded == b &amp;&amp; inter.len() == 2u64</code></pre>
+<h2 id="limitations">Limitations</h2>
+<ul><li><code>Dense</code> caps backing storage at <code>Dense.MAX_WORDS = 16_777_216</code> (<code>128 MiB</code>, matching <code>std.BitSet</code>); bits must be <code>&lt; 2^30</code> (<code>&gt;= Dense.MAX_BITS</code> rejected), bounding memory on untrusted indices.</li><li><code>Roaring.decode_portable</code> recomputes and validates exact popcount for every bitset container, strict monotonicity for every array container, and exact offset table parity on untrusted wire bytes.</li><li><code>Roaring64</code> stores distinct high-32 buckets in a sorted <code>Vec&lt;u32&gt;</code>. Lookups and set merges are <code>O(log B)</code> / <code>O(B)</code>, and <code>from_sorted</code> is <code>O(n)</code>, but random single-element insertions across very large numbers of distinct high-32 prefixes incur <code>O(B)</code> array shifts.</li><li>No frozen/mmap zero-copy views or copy-on-write sharing: bitmaps are single-owner values with explicit <code>.clone()</code>; frozen zero-copy deserialization is not implemented.</li><li>Blood's zero-<code>unsafe</code> <code>Vec.filled</code> zero-initializes newly allocated 8 KiB bitset buffers before SIMD writes overwrite them.</li></ul><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/bitmap/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/bitmap/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add bitmap</code><button type="button" data-copy="blood pkg add bitmap" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/bitmap" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Collections and numbers</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/bitmap" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Collections and numbers</h2></div><div class="grid g4"><article class="card pcard" data-name="blas" data-desc="BLAS level 1, 2 and 3 linear algebra." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/blas/">blas</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/blas/">BLAS level 1, 2 and 3 linear algebra.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add blas</code><button type="button" data-copy="blood pkg add blas" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cache" data-desc="Bounded generic caches: LRU, sharded LRU and loading caches." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cache/">cache</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cache/">Bounded generic caches: LRU, sharded LRU and loading caches.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add cache</code><button type="button" data-copy="blood pkg add cache" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="decimal" data-desc="Exact base-10 decimal arithmetic for money." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/decimal/">decimal</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/decimal/">Exact base-10 decimal arithmetic for money.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add decimal</code><button type="button" data-copy="blood pkg add decimal" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="graph" data-desc="Directed and undirected graphs and core graph algorithms." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/graph/">graph</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/graph/">Directed and undirected graphs and core graph algorithms.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add graph</code><button type="button" data-copy="blood pkg add graph" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

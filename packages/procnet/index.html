@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>procnet · Blood Harbor</title>
+<meta name="description" content="procnet: Process and TCP socket introspection on macOS and Linux. Install with blood pkg add github:ebastos/blood-procnet@v0.2.1 --name procnet.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/procnet/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="procnet · Blood Harbor">
+<meta property="og:description" content="procnet: Process and TCP socket introspection on macOS and Linux. Install with blood pkg add github:ebastos/blood-procnet@v0.2.1 --name procnet.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/procnet/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="procnet · Blood Harbor">
+<meta name="twitter:description" content="procnet: Process and TCP socket introspection on macOS and Linux. Install with blood pkg add github:ebastos/blood-procnet@v0.2.1 --name procnet.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / procnet</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">procnet</h1><span class="pill com">Community</span></div><p class="lead" style="margin:6px 0 0">Process and TCP socket introspection on macOS and Linux.</p></div>
+<div class="panel readme"><h1 id="procnet">procnet</h1>
+<p>Process and TCP socket introspection for <a href="https://blood-lang.org/" rel="noopener noreferrer">Blood</a> on macOS and Linux, in the spirit of Go's gopsutil <code>net</code> and <code>process</code> packages. It reads the kernel directly (libproc on macOS, <code>/proc</code> on Linux); no <code>lsof</code>, <code>ps</code> or <code>ss</code>.</p>
+<h2 id="use">Use</h2>
+<pre><code class="language-sh">blood pkg add github:ebastos/blood-procnet@v0.2.1 --name=procnet --caps=Fs --allow-ffi</code></pre>
+<pre><code class="language-blood">let listeners = provide { std.sys.Host } {
+    provide { procnet.Sys } {
+        procnet.connections().filter { c =&gt; c.status == "LISTEN" }
+    }
+}</code></pre>
+<p>The same code builds and runs on both systems. Each function checks <code>std.os.target()</code>, which the compiler resolves at build time, so a build only contains the code and C symbols for its own OS.</p>
+<h2 id="api">API</h2>
+<p>All functions need <code>procnet.Sys</code> (the package's C calls) and <code>std.sys.Fs</code> (part of <code>std.sys.Host</code>); <code>exe</code> needs only <code>procnet.Sys</code>.</p>
+<ul><li><code>connections() -&gt; Vec&lt;Connection&gt;</code>: TCP sockets with PID, fd, local IP/port and state</li><li><code>pids() -&gt; Vec&lt;i32&gt;</code></li><li><code>name(pid)</code>, <code>exe(pid)</code>, <code>username(pid)</code>, <code>uid(pid)</code>, <code>user_name(uid)</code></li><li><code>format_ipv4</code>, <code>format_ipv6</code> (RFC 5952, matches Go's <code>net.IP.String</code>)</li></ul>
+<p><code>Connection</code> has <code>pid</code>, <code>fd</code>, <code>ipv6</code>, <code>ip</code>, <code>port</code> and <code>status</code>, with gopsutil status names such as <code>LISTEN</code> and <code>ESTABLISHED</code>. Without root, only the caller's own processes are visible.</p>
+<p>Pure decoders, useful for tests or offline data:</p>
+<ul><li>macOS: <code>decode_socket</code> (a <code>socket_fdinfo</code> buffer)</li><li>Linux: <code>parse_proc_net</code>, <code>parse_proc_net_line</code>, <code>decode_proc_addr</code>, <code>socket_inode</code>, <code>status_uid</code>, <code>passwd_name</code>, <code>strip_deleted</code></li></ul>
+<h2 id="how-it-works">How it works</h2>
+<ul><li>macOS (<code>darwin.blood</code>): <code>proc_listallpids</code>, <code>proc_pidinfo</code> and <code>proc_pidfdinfo</code> from libproc. Struct offsets come from the SDK headers.</li><li>Linux (<code>linux.blood</code>): sockets from <code>/proc/net/tcp</code> and <code>/proc/net/tcp6</code>, matched to processes through the <code>socket:[inode]</code> links in <code>/proc/&lt;pid&gt;/fd</code>. Names come from <code>/proc/&lt;pid&gt;/comm</code>, UIDs from <code>/proc/&lt;pid&gt;/status</code> and user names from <code>/etc/passwd</code>. Only <code>readlink</code> goes through C.</li><li><code>procnet.Sys</code> tags every C function with <code>@target(os = ...)</code>, so a Linux build never links a libproc symbol.</li></ul>
+<h2 id="status">Status</h2>
+<ul><li>macOS: arm64 and x86_64.</li><li>Linux: tested on Debian arm64; x86_64 uses no struct offsets and should behave the same. Users that exist only in LDAP or other NSS sources show as their UID.</li></ul>
+<h2 id="test">Test</h2>
+<pre><code class="language-sh">blood test &amp;&amp; blood check &amp;&amp; blood lint</code></pre>
+<p>Tests live next to the code they cover:</p>
+<ul><li><code>procnet_tests.blood</code>: IP formatting, a random round-trip check for IPv6, and live tests (tagged <code>live</code>) that open a real listening socket and find it with <code>connections()</code>.</li><li><code>darwin_tests.blood</code>: the macOS <code>socket_fdinfo</code> decoder, with hand-built buffers.</li><li><code>linux_tests.blood</code>: the <code>/proc</code> parsers, plus <code>pids</code>, names and users read from a fake <code>/proc</code> in memory.</li></ul>
+<p>Everything runs on both systems. Use <code>blood test --skip-tag live</code> to leave out the tests that touch the real system.</p>
+<h2 id="changes">Changes</h2>
+<p>See <a href="https://github.com/ebastos/blood-procnet/blob/v0.2.1/CHANGELOG.md" rel="noopener noreferrer">CHANGELOG.md</a>.</p>
+<h2 id="license">License</h2>
+<p>MIT</p><p class="note">README from <a href="https://github.com/ebastos/blood-procnet/blob/v0.2.1/README.md" rel="noopener noreferrer">ebastos/blood-procnet/blob/v0.2.1/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add github:ebastos/blood-procnet@v0.2.1 --name procnet</code><button type="button" data-copy="blood pkg add github:ebastos/blood-procnet@v0.2.1 --name procnet" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>Community</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/ebastos/blood-procnet" rel="noopener noreferrer">ebastos/blood-procnet</a></span></div><div class="kv"><span>Pin</span><span><code>v0.2.1</code></span></div><div class="kv"><span>GitHub stars</span><span>0</span></div><div class="kv"><span>Last push</span><span>2026-12-26</span></div><div class="kv"><span>Category</span><span>Community</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/ebastos/blood-procnet" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Community</h2></div><div class="grid g4"><article class="card pcard" data-name="humanize" data-desc="Numbers, byte sizes, durations and times as readable text." data-kind="community" data-cat="Community" data-repo="infinitytmbots/humanize.blood" data-stars="7" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/humanize/">humanize</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/humanize/">Numbers, byte sizes, durations and times as readable text.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/humanize.blood">★ 7</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize</code><button type="button" data-copy="blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="amqp" data-desc="RabbitMQ and AMQP 0-9-1 client." data-kind="community" data-cat="Community" data-repo="infinitytmbots/amqp.blood" data-stars="2" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/amqp/">amqp</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/amqp/">RabbitMQ and AMQP 0-9-1 client.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/amqp.blood">★ 2</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp</code><button type="button" data-copy="blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="aorte" data-desc="CLI layer: man pages, completions, config provenance and argv scanning." data-kind="community" data-cat="Community" data-repo="elcoosp/aorte" data-stars="1" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/aorte/">aorte</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/aorte/">CLI layer: man pages, completions, config provenance and argv scanning.</a></p>
+<div class="meta"><span>Apache-2.0 OR MIT</span><span title="GitHub stars on elcoosp/aorte">★ 1</span></div>
+<div class="cmd"><code>blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte</code><button type="button" data-copy="blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="batatui" data-desc="Terminal UI library, a rewrite of Ratatui." data-kind="community" data-cat="Community" data-repo="orhun/batatui" data-stars="101" data-updated="2026-12-23">
+<div class="row1"><h3><a href="../../packages/batatui/">batatui</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/batatui/">Terminal UI library, a rewrite of Ratatui.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on orhun/batatui">★ 101</span></div>
+<div class="cmd"><code>blood pkg add github:orhun/batatui@v0.1.0</code><button type="button" data-copy="blood pkg add github:orhun/batatui@v0.1.0" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

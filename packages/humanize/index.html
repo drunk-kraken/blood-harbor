@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>humanize · Blood Harbor</title>
+<meta name="description" content="humanize: Numbers, byte sizes, durations and times as readable text. Install with blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/humanize/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="humanize · Blood Harbor">
+<meta property="og:description" content="humanize: Numbers, byte sizes, durations and times as readable text. Install with blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/humanize/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="humanize · Blood Harbor">
+<meta name="twitter:description" content="humanize: Numbers, byte sizes, durations and times as readable text. Install with blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / humanize</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">humanize</h1><span class="pill com">Community</span></div><p class="lead" style="margin:6px 0 0">Numbers, byte sizes, durations and times as readable text.</p></div>
+<div class="panel readme"><h1 id="humanize">humanize</h1>
+<p>Format sizes, counts and times in English with <a href="https://blood-lang.org/" rel="noopener noreferrer">Blood</a>. You can also parse settings like <code>1.5 GiB</code>, <code>1h30m</code> and <code>10k</code>.</p>
+<table><thead><tr><th>Expression</th><th>Output</th></tr></thead><tbody><tr><td><code>humanize.bytes(999_950)</code></td><td><code>1 MB</code></td></tr><tr><td><code>humanize.clock(std.time.seconds(7509))</code></td><td><code>2:05:09</code></td></tr><tr><td><code>humanize.duration(std.time.seconds(7509))</code></td><td><code>2 hours, 5 minutes</code></td></tr></tbody></table>
+<p><a href="#reference" rel="noopener noreferrer">Function reference</a> · <a href="#parsing-errors" rel="noopener noreferrer">Parsing errors</a> · <a href="#reading-formatted-values-back" rel="noopener noreferrer">Round trips</a></p>
+<h2 id="get-started">Get started</h2>
+<p>Run these commands in your app's directory with Blood 0.0.25. Blood is in pre-alpha and can break compatibility between releases.</p>
+<pre><code class="language-sh">blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize
+blood pkg lock</code></pre>
+<p>The library has no dependencies and needs no capabilities. You supply the current time, so you can use a fixed timestamp in tests. For an app named <code>app</code>, put this in <code>main.blood</code>.</p>
+<pre><code class="language-rust">namespace app
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let now = std.sys.Clock.wall()
+        let saved = std.time.Timestamp { ns: now.ns - 180_000_000_000 }
+        std.sys.Stdio.write_out("${humanize.bytes(1536)}, saved ${humanize.relative(saved, now)}\n")?
+    }
+}</code></pre>
+<p>Run <code>blood run</code> to print <code>1.5 KB, saved 3 minutes ago</code>.</p>
+<h2 id="examples">Examples</h2>
+<h3 id="short-durations-and-binary-units">Short durations and binary units</h3>
+<p>By default, a duration stops after two units. To show the remaining nine seconds, set <code>max_units</code> to 3.</p>
+<pre><code class="language-rust">test "options" {
+    let took = std.time.seconds(7_509)
+    assert humanize.duration(took) == "2 hours, 5 minutes"
+    assert humanize.duration_with(took, humanize.DurationOptions { style: .Short, max_units: 3 }) == "2h 5m 9s"
+    assert humanize.bytes_with(1536, humanize.ByteOptions { decimals: 2, units: .Binary }) == "1.5 KiB"
+}</code></pre>
+<h3 id="parsing-errors">Parsing errors</h3>
+<p>The comma in <code>1,5 GB</code> is an error at byte 1. Parsers report a zero-based byte offset in <code>Malformed { at }</code> and return <code>std.Overflow</code> when the value is too large.</p>
+<pre><code class="language-rust">fn read_limit(text: str) -&gt; str {
+    try {
+        "limit is ${humanize.bytes(humanize.parse_bytes(text)?)}"
+    } catch {
+        Malformed { at } =&gt; "can't read the size at position $at",
+        std.Overflow {} =&gt; "that size is too large",
+    }
+}
+
+test "a decimal comma is refused" {
+    assert read_limit("1.5 GB") == "limit is 1.5 GB"
+    assert read_limit("1,5 GB") == "can't read the size at position 1"
+}</code></pre>
+<h2 id="reference">Reference</h2>
+<table><thead><tr><th>Call</th><th>Result</th></tr></thead><tbody><tr><td><code>bytes(1536)</code></td><td><code>1.5 KB</code></td></tr><tr><td><code>bytes_binary(1536)</code></td><td><code>1.5 KiB</code></td></tr><tr><td><code>parse_bytes("1.5 GiB")?</code></td><td><code>1610612736</code></td></tr><tr><td><code>duration(std.time.seconds(7509))</code></td><td><code>2 hours, 5 minutes</code></td></tr><tr><td><code>clock(std.time.seconds(7509))</code></td><td><code>2:05:09</code></td></tr><tr><td><code>parse_duration("1h30m")?</code></td><td>5,400 seconds, as a <code>std.time.Duration</code></td></tr><tr><td><code>relative(then, now)</code></td><td><code>3 minutes ago</code>, <code>in 2 weeks</code>, <code>just now</code></td></tr><tr><td><code>day(date, today)</code></td><td><code>yesterday</code>, <code>Jun 5</code>, <code>Jun 5, 2007</code></td></tr><tr><td><code>comma(1234567)</code></td><td><code>1,234,567</code></td></tr><tr><td><code>comma_u64(1234567)</code></td><td><code>1,234,567</code></td></tr><tr><td><code>comma_f64(1234.5, 2)</code></td><td><code>1,234.50</code></td></tr><tr><td><code>ordinal(22)</code></td><td><code>22nd</code></td></tr><tr><td><code>compact(3400000)</code></td><td><code>3.4M</code></td></tr><tr><td><code>parse_compact("10k")?</code></td><td><code>10000</code></td></tr><tr><td><code>metric(0.0047, "A")</code></td><td><code>4.7 mA</code></td></tr><tr><td><code>plural(3, "file")</code></td><td><code>3 files</code></td></tr><tr><td><code>plural_with(3, "child", "children")</code></td><td><code>3 children</code></td></tr><tr><td><code>list(["Ada", "Bo", "Cam"])</code></td><td><code>Ada, Bo and Cam</code></td></tr></tbody></table>
+<p>Most <code>_with</code> functions accept an options struct. Set only the fields you need. <code>plural_with</code> takes the singular and plural words directly.</p>
+<table><thead><tr><th>Options</th><th>Fields and defaults</th></tr></thead><tbody><tr><td><code>ByteOptions</code></td><td><code>units: .Decimal</code>, <code>decimals: 1</code>, <code>keep_zeros: false</code>, <code>space: true</code></td></tr><tr><td><code>CompactOptions</code></td><td><code>style: .Short</code>, <code>decimals: 1</code>, <code>keep_zeros: false</code></td></tr><tr><td><code>DurationOptions</code></td><td><code>style: .Long</code>, <code>max_units: 2</code>, <code>smallest: .Nanosecond</code></td></tr><tr><td><code>ListOptions</code></td><td><code>word: "and"</code>, <code>final_comma: false</code></td></tr><tr><td><code>MetricOptions</code></td><td><code>digits: 3</code>, <code>keep_zeros: false</code></td></tr><tr><td><code>RelativeOptions</code></td><td><code>style: .Long</code></td></tr></tbody></table>
+<ul><li><code>KB</code> is 1,000 bytes and <code>KiB</code> is 1,024, both when writing and when reading. <code>parse_bytes</code> also reads words such as <code>5 bytes</code> and <code>1.5 gigabytes</code>.</li><li>For sizes and compact numbers, <code>keep_zeros</code> pads scaled values such as <code>1.0 MB</code>. Counts below the first unit stay whole, as in <code>42 B</code> and <code>42</code>.</li><li>Durations truncate omitted units and stop at days. In <code>parse_duration</code>, <code>m</code> means minutes. Each part drops fractions of a nanosecond before addition, so <code>0.5ns 0.5ns</code> gives zero.</li><li><code>relative</code> counts 30 days per month, capped at 11 months until the first 365-day year.</li><li><code>decimals</code> goes up to 18, <code>digits</code> from 1 to 17, and <code>max_units</code> starts at 1. Other values trap, so check them first if they come from a user.</li><li>Names, units and list items are copied as they are. Escape them yourself for HTML or a terminal.</li></ul>
+<h3 id="reading-formatted-values-back">Reading formatted values back</h3>
+<p>Keep the original value for storage. Sizes and counts use integer arithmetic, but rounding can still lose precision or exceed the parser's range. The largest <code>u64</code> displays as <code>16 EiB</code> in binary units, one byte above the limit. Even with 18 places, 1,048,577 bytes in MiB parses back as 1,048,576 bytes.</p>
+<p>For an exact round trip, use these settings.</p>
+<table><thead><tr><th>Value</th><th>Format</th><th>Parse</th></tr></thead><tbody><tr><td>Bytes</td><td><code>comma_u64(n)</code> or <code>bytes_with</code> with decimal units and <code>decimals: 18</code></td><td><code>parse_bytes</code></td></tr><tr><td>Signed count</td><td><code>comma(n)</code> or <code>compact_with</code> with <code>decimals: 18</code> in either style</td><td><code>parse_compact</code></td></tr><tr><td>Duration</td><td><code>duration_with</code> with <code>max_units: 7</code> and <code>smallest: .Nanosecond</code></td><td><code>parse_duration</code></td></tr></tbody></table>
+<details>
+<summary>Go and Python equivalents</summary>
+<table><thead><tr><th><a href="https://github.com/dustin/go-humanize" rel="noopener noreferrer">go-humanize</a></th><th><a href="https://github.com/python-humanize/humanize" rel="noopener noreferrer">Python humanize</a></th><th>This library</th></tr></thead><tbody><tr><td><code>Bytes</code>, <code>IBytes</code></td><td><code>naturalsize</code></td><td><code>bytes</code>, <code>bytes_binary</code></td></tr><tr><td><code>ParseBytes</code></td><td></td><td><code>parse_bytes</code></td></tr><tr><td><code>Comma</code></td><td><code>intcomma</code></td><td><code>comma</code></td></tr><tr><td></td><td><code>intword</code></td><td><code>compact</code></td></tr><tr><td><code>Ordinal</code></td><td><code>ordinal</code></td><td><code>ordinal</code></td></tr><tr><td><code>Time</code>, <code>RelTime</code></td><td><code>naturaltime</code></td><td><code>relative</code></td></tr><tr><td></td><td><code>precisedelta</code></td><td><code>duration</code></td></tr><tr><td></td><td><code>naturalday</code></td><td><code>day</code></td></tr><tr><td><code>SI</code></td><td><code>metric</code></td><td><code>metric</code></td></tr></tbody></table>
+<p>This package spells kilobytes <code>KB</code> and drops trailing zeros. Set <code>keep_zeros</code> for output like <code>1.0 MB</code>.</p>
+</details>
+<h2 id="from-a-checkout">From a checkout</h2>
+<p>Run <code>blood test</code> in this directory. The <a href="https://github.com/infinitytmbots/humanize.blood/blob/v0.1.3/readme_tests.blood" rel="noopener noreferrer">README tests</a> check the examples and the <a href="https://github.com/infinitytmbots/humanize.blood/blob/v0.1.3/property_tests.blood" rel="noopener noreferrer">property tests</a> exercise round trips. If you add the source to a workspace, move the <code>toolchain</code> pin from <code>package.blood</code> to the root <code>workspace.blood</code>.</p>
+<p><a href="https://github.com/infinitytmbots/humanize.blood/blob/v0.1.3/CHANGELOG.md" rel="noopener noreferrer">Changelog</a> · <a href="https://github.com/infinitytmbots/humanize.blood/issues" rel="noopener noreferrer">Report an issue</a> · <a href="https://github.com/infinitytmbots/humanize.blood/blob/v0.1.3/LICENSE" rel="noopener noreferrer">MIT license</a> · Independent of the Blood team.</p><p class="note">README from <a href="https://github.com/infinitytmbots/humanize.blood/blob/v0.1.3/README.md" rel="noopener noreferrer">infinitytmbots/humanize.blood/blob/v0.1.3/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize</code><button type="button" data-copy="blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>Community</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/infinitytmbots/humanize.blood" rel="noopener noreferrer">infinitytmbots/humanize.blood</a></span></div><div class="kv"><span>Pin</span><span><code>v0.1.3</code></span></div><div class="kv"><span>GitHub stars</span><span>7</span></div><div class="kv"><span>Last push</span><span>2026-12-27</span></div><div class="kv"><span>Category</span><span>Community</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/infinitytmbots/humanize.blood" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Community</h2></div><div class="grid g4"><article class="card pcard" data-name="amqp" data-desc="RabbitMQ and AMQP 0-9-1 client." data-kind="community" data-cat="Community" data-repo="infinitytmbots/amqp.blood" data-stars="2" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/amqp/">amqp</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/amqp/">RabbitMQ and AMQP 0-9-1 client.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/amqp.blood">★ 2</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp</code><button type="button" data-copy="blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="aorte" data-desc="CLI layer: man pages, completions, config provenance and argv scanning." data-kind="community" data-cat="Community" data-repo="elcoosp/aorte" data-stars="1" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/aorte/">aorte</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/aorte/">CLI layer: man pages, completions, config provenance and argv scanning.</a></p>
+<div class="meta"><span>Apache-2.0 OR MIT</span><span title="GitHub stars on elcoosp/aorte">★ 1</span></div>
+<div class="cmd"><code>blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte</code><button type="button" data-copy="blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="batatui" data-desc="Terminal UI library, a rewrite of Ratatui." data-kind="community" data-cat="Community" data-repo="orhun/batatui" data-stars="101" data-updated="2026-12-23">
+<div class="row1"><h3><a href="../../packages/batatui/">batatui</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/batatui/">Terminal UI library, a rewrite of Ratatui.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on orhun/batatui">★ 101</span></div>
+<div class="cmd"><code>blood pkg add github:orhun/batatui@v0.1.0</code><button type="button" data-copy="blood pkg add github:orhun/batatui@v0.1.0" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="mail" data-desc="Email over SMTP or 11 provider APIs, with HTML templates." data-kind="community" data-cat="Community" data-repo="simciudev/blood-mail" data-stars="6" data-updated="2026-12-28">
+<div class="row1"><h3><a href="../../packages/mail/">mail</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/mail/">Email over SMTP or 11 provider APIs, with HTML templates.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on simciudev/blood-mail">★ 6</span></div>
+<div class="cmd"><code>blood pkg add github:simciudev/blood-mail@v0.2.0 --name mail --path mail</code><button type="button" data-copy="blood pkg add github:simciudev/blood-mail@v0.2.0 --name mail --path mail" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

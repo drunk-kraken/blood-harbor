@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>clot · Blood Harbor</title>
+<meta name="description" content="clot: Struct-first ORM with typed SQLite entities and migrations. Install with blood pkg add github:elcoosp/clot@v0.15.0 --path pkg/clot.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/clot/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="clot · Blood Harbor">
+<meta property="og:description" content="clot: Struct-first ORM with typed SQLite entities and migrations. Install with blood pkg add github:elcoosp/clot@v0.15.0 --path pkg/clot.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/clot/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="clot · Blood Harbor">
+<meta name="twitter:description" content="clot: Struct-first ORM with typed SQLite entities and migrations. Install with blood pkg add github:elcoosp/clot@v0.15.0 --path pkg/clot.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / clot</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">clot</h1><span class="pill com">Community</span></div><p class="lead" style="margin:6px 0 0">Struct-first ORM with typed SQLite entities and migrations.</p></div>
+<div class="panel readme"><div align="center">
+  <img src="https://cdn.jsdelivr.net/gh/elcoosp/clot@main/docs/logo.png" loading="lazy" alt="">
+  <p>
+    A struct-first ORM for Blood with typed SQLite entities, batched relations, and never-drop migrations.<br>
+    One Blood struct defines the table, the typed query surface, and the migration DDL, because clot wraps spatter and the sql package instead of replacing them. Relations load in one query each, every write can use optimistic versioning, and the migration planner turns anything it cannot do safely into a blocking problem instead of a destructive statement. SQLite is the supported runtime; PostgreSQL is available behind an experimental, dev-only dialect.
+  </p>
+  <p>
+    <img src="https://img.shields.io/github/actions/workflow/status/elcoosp/clot/ci.yml?style=flat-square&amp;label=ci" loading="lazy" alt="">
+    <img src="https://img.shields.io/github/v/release/elcoosp/clot?style=flat-square" loading="lazy" alt="">
+    <img src="https://img.shields.io/github/license/elcoosp/clot?style=flat-square" loading="lazy" alt="">
+    <img src="https://img.shields.io/badge/Blood-0.0.25-blue?style=flat-square" loading="lazy" alt="">
+    <img src="https://img.shields.io/badge/SQL-SQLite%20%7C%20PostgreSQL%20(dev)-blue?style=flat-square" loading="lazy" alt="">
+  </p>
+  <p>
+    Quickstart •
+    Features •
+    Usage •
+    Benchmarks •
+    Status •
+    Docs
+  </p>
+</div>
+<h2 id="quickstart">Quickstart</h2>
+<p>Requires the <strong>Blood 0.0.25</strong> toolchain and <code>git</code>.</p>
+<pre><code class="language-bash">curl -fsSLO https://github.com/anomalyco/blood/raw/v0.0.25/tools/install/install.sh
+sh install.sh --version 0.0.25
+export PATH="$HOME/.blood/bin:$PATH"
+
+git clone https://github.com/elcoosp/clot &amp;&amp; cd clot
+blood pkg fetch
+blood test examples/blog</code></pre>
+<pre><code class="language-text">ok listed=0 picked=7 executed=7 passed=7 failed=0 skipped=0 refused=0</code></pre>
+<p>The blog example is a complete app: entities, relations, generated migrations, an embedded CLI and in-memory SQLite tests. To drive its CLI:</p>
+<pre><code class="language-bash">cd examples/blog
+blood run blog.main -- plan</code></pre>
+<pre><code class="language-text">no changes</code></pre>
+<h2 id="features">Features</h2>
+<ul><li><strong>The struct is the schema</strong>: <code>@derive(spatter.sqlite.Table, clot.Entity)</code> generates <code>create</code>, <code>create_many</code>, <code>find</code>, <code>find_or_fail</code>, <code>exists</code>, <code>patch</code>, <code>patch_at</code>, <code>save</code>, <code>upsert</code>, <code>destroy</code>, <code>page</code> and the <code>_in(tx, …)</code> variants from the fields you already wrote.</li><li><strong>Never-drop migrations</strong>: <code>clot plan</code> / <code>generate</code> / <code>check</code> diff the model against the target; anything needing <code>DROP</code>, <code>RENAME</code> or a table rewrite becomes a blocking problem. A destructive step is only written with an explicit <code>-- clot: destructive</code> marker and applied with <code>--allow-destructive</code>.</li><li><strong>No N+1</strong>: <code>R.load(parents)</code> batches <code>has_many</code>, <code>has_one</code>, <code>belongs_to</code> and <code>many_to_many</code> in chunked <code>IN</code> queries (one query per relation, two for <code>many_to_many</code>); per-parent limits run in SQL through <code>ROW_NUMBER() OVER (PARTITION BY …)</code>.</li><li><strong>Optimistic locking and soft delete</strong>: <code>version: true</code> turns <code>save</code>/<code>patch_at</code> into compare-and-swap returning <code>Conflict { expected, actual }</code>; <code>@derive(clot.SoftDelete)</code> adds <code>alive</code>, <code>soft_delete</code> and <code>restore</code> without hiding rows implicitly.</li><li><strong>SQLite first, PostgreSQL opt-in</strong>: the same derivations compile for the <code>sqlite</code> (default) or <code>pg</code> dialect, with introspection for both (<code>clot introspect --db PATH</code> or <code>--pg URL</code>) and a matching portable window SQL for relations.</li><li><strong>Safety checked in tests</strong>: values are bound, identifiers are quoted at query and derive time, CLI errors escape control characters. 241 tests, 50 byte-for-byte migration golden plans, 12 compile-fail refusal cases, and differential fuzzing against <code>sqlite3</code> (4 000 ORM operations and thousands of DDL cases, 0 divergences).</li><li><strong>Small runtime surface</strong>: <code>fails { sql.Error }</code> errors are never wrapped, <code>clot.test</code> provides an in-memory harness and <code>sql.QueryBudget</code>, and <code>clot.LogQueries</code> / <code>clot.Observer</code> expose per-query observability without reading the clock.</li></ul>
+<h2 id="how-it-works">How it works</h2>
+<p><code>@derive(clot.Entity)</code> expands into plain functions that build spatter queries and run them through <code>sql.Db</code> or <code>sql.Tx</code>. The migration side parses the DDL produced by the same structs (<code>model_catalog_direct</code>) and diffs two catalogs into a <code>Plan</code> of steps and problems; <code>clot.cli</code> renders that plan, writes numbered <code>.sql</code> files and applies them through <code>sql.migrate</code>.</p>
+<pre><code class="language-mermaid">flowchart LR
+  S[Blood struct + @derive] --&gt; E[clot.Entity / SoftDelete / Relations]
+  E --&gt; G[generated typed API]
+  G --&gt; SP[spatter query builder]
+  SP --&gt; SQL[sql.Db / sql.Tx]
+  SQL --&gt; DB[(SQLite / PostgreSQL dev-only)]
+  S --&gt; M[clot.migrate model catalog]
+  M --&gt; D[diff → Plan of steps + problems]
+  D --&gt; CLI[clot.cli plan / generate / migrate / check]
+  CLI --&gt; SQL</code></pre>
+<h2 id="usage">Usage</h2>
+<p>Define entities, relations, then call the generated functions:</p>
+<pre><code class="language-blood">@derive(spatter.sqlite.Table, clot.Entity, clot.SoftDelete, Eq, Show)
+@spatter.sqlite.Table(name: "users", strict: true)
+@clot.Entity(timestamps: true, version: true, conflict: "email")
+@clot.SoftDelete()
+pub struct User {
+    @spatter.sqlite.Table(pk: true, auto_increment: true)
+    pub id: i64,
+    @spatter.sqlite.Table(unique: true)
+    pub email: str,
+    pub name: str,
+    @spatter.sqlite.Table(default_sql: "0")
+    pub created_at: i64,
+    @spatter.sqlite.Table(default_sql: "0")
+    pub updated_at: i64,
+    @spatter.sqlite.Table(default_sql: "0")
+    pub version: i64,
+    pub deleted_at: Option&lt;i64&gt;,
+}
+
+@derive(clot.Relations)
+@clot.Relations(parent: "User")
+pub struct UserRels {
+    @clot.Relations(kind: "has_many", fk: "author_id", order: "id", limit: 5)
+    pub posts: Vec&lt;Post&gt;,
+    pub _parent: Option&lt;User&gt; = .None,
+}</code></pre>
+<pre><code class="language-blood">let u = User.create(.{ email: "ada@acme.dev", name: "Ada" })?        // stamps + version = 0
+let u = User.patch_at(u.id, 0i64, .{ name: .Set("Ada L.") })?         // CAS, version = 1
+let u = User.save(u)?                                                 // CAS on the current version
+let page = User.page(.None, 20u64)?                                   // keyset on the PK
+let up = User.upsert(.{ email: "ada@acme.dev", name: "Ada" })?        // conflict target: email
+User.soft_delete(u.id)?
+let alive = User.query().filter(User.alive()).all()?
+let with_posts = UserRels.load([u.clone()])?                          // batched, limit pushed to SQL</code></pre>
+<p>Write payloads are <code>User.ClotNew</code> / <code>User.ClotPatch</code>. <code>@derive(clot.Relations)</code> needs the <code>_parent</code> sentinel field, and <code>clot.SoftDelete</code> never filters automatically: add <code>.filter(User.alive())</code>.</p>
+<h3 id="cli">CLI</h3>
+<table><thead><tr><th>Command</th><th>Effect</th></tr></thead><tbody><tr><td><code>plan [--json] [--dir DIR] [--rename SPEC]...</code></td><td>diff the model against the migration replay</td></tr><tr><td><code>generate NAME [--allow-destructive] ...</code></td><td>write <code>NNNN_NAME.sql</code> and regenerate <code>migrations.gen.blood</code></td></tr><tr><td><code>migrate [--db PATH] [--dry-run] [--allow-destructive]</code></td><td>apply migrations through <code>sql.migrate</code></td></tr><tr><td><code>check [--db PATH] [--json]</code></td><td>compare model, replay and live database</td></tr><tr><td><code>verify [--dir DIR] [--json]</code></td><td>validate migration files (order, names, marker)</td></tr><tr><td><code>snapshot [--dir DIR]</code></td><td>write <code>schema.lock.json</code> (global and per-table hashes)</td></tr><tr><td><code>introspect --db PATH</code> or <code>--pg URL</code></td><td>scaffold Blood entities from an existing database</td></tr><tr><td><code>doctor</code></td><td>print version, toolchain, dialect and paths</td></tr></tbody></table>
+<p>Exit codes: <strong>0</strong> ok, <strong>1</strong> blocked / drift / problem, <strong>2</strong> usage. The CLI is a library, <code>clot.cli.run(tables, argv) -&gt; u8</code>, wired from your app's <code>main</code>.</p>
+<h2 id="benchmarks">Benchmarks</h2>
+<p>Release build, Blood 0.0.25, single-threaded SQLite, Mac mini (Apple M4), 100 iterations. Full tables, p95, baselines, caveats and methodology live in <a href="https://github.com/elcoosp/clot/blob/v0.15.0/docs/benchmarks.md" rel="noopener noreferrer"><code>docs/benchmarks.md</code></a>; the reproduction script is <a href="https://github.com/elcoosp/clot/blob/v0.15.0/bench/README.md" rel="noopener noreferrer"><code>./bench/run.sh</code></a>.</p>
+<table><thead><tr><th>Scenario</th><th>ORM p50</th><th>Baseline</th><th>Ratio</th></tr></thead><tbody><tr><td><code>crud.create</code> (1 row)</td><td>7.8 µs</td><td>spatter <code>insert … returning_one</code></td><td>1.01×</td></tr><tr><td><code>crud.find</code> (by pk)</td><td>4.6 µs</td><td>spatter <code>select … opt</code></td><td>0.96×</td></tr><tr><td><code>crud.patch</code> (1 column)</td><td>7.5 µs</td><td>spatter <code>update … returning_one</code></td><td>0.99×</td></tr><tr><td><code>crud.page25</code> (keyset)</td><td>25.3 µs</td><td>spatter <code>select order limit 26</code></td><td>1.00×</td></tr><tr><td><code>relations.load1000</code> (2 000 children)</td><td>81.2 ms</td><td>naive N+1 (1 000 SELECTs)</td><td>0.17×</td></tr><tr><td><code>migrate.diff_100</code> (equal catalogs)</td><td>2.3 µs</td><td>—</td><td>—</td></tr><tr><td><code>migrate.catalog_direct_100</code></td><td>0.21 ms</td><td>SQLite replay of the same catalog</td><td>0.001×</td></tr><tr><td><code>workload.blog_memory</code> (9-step app loop)</td><td>1.06 ms/iter, 4 300 ops/s</td><td>hand-written spatter/SQL loop</td><td>0.96×</td></tr><tr><td><code>workload.blog_file_wal</code> (same loop on disk)</td><td>0.64 ms/iter, 4 196 ops/s</td><td>same baseline</td><td>0.87×</td></tr></tbody></table>
+<blockquote><p><strong>Note:</strong> The host was shared and loaded (load average ≈ 37–55) during the 2026-12-25 run, so p50 values are indicative; <code>min</code> is the stable lower bound and sits at or below the original 0.0.21 release (<code>crud.create</code> min 7.5 µs vs 9.1 µs). The <code>N+1</code> baseline is a naive per-parent query, included to show batching, not a rival ORM.</p></blockquote>
+<h2 id="fuzzing">Fuzzing</h2>
+<p>clot runs its own fuzzing campaigns with <a href="https://github.com/elcoosp/coag" rel="noopener noreferrer">coag</a> (pinned by SHA in <code>pkg/clot.fuzz/package.blood</code>). The <code>pkg/clot.fuzz</code> package defines three targets, each a property family driven by coag's deterministic tape, shrinker and <code>bt1_</code> witnesses:</p>
+<table><thead><tr><th>Target</th><th>Property</th></tr></thead><tbody><tr><td><code>clot.scaffold_sqlite</code></td><td>any catalog (hostile <code>$</code>, quotes, backslashes, newlines, UTF-8 names) scaffolds deterministically, doubles every <code>$</code>, and emits one struct/field per table/column</td></tr><tr><td><code>clot.migrate.diff</code></td><td>no destructive step escapes while a problem exists, no table gets two <code>CREATE TABLE</code> steps, a valid <code>--rename</code> emits exactly one step with no stale FK/index problem, and different catalogs never diff to an empty plan</td></tr><tr><td><code>clot.migrate.verify_files</code></td><td>strictly increasing, valid, marked migrations pass <code>verify_files</code>; duplicate versions, empty <code>up</code>, unmarked <code>DROP</code> and bad names are rejected; <code>next_version</code> stays above the max</td></tr></tbody></table>
+<pre><code class="language-sh"># CI gate (512 execs per campaign) with the coverage ratchet against ledger/clot.jsonl
+blood test pkg/clot.fuzz -k "coag gate"
+
+# longer soak: 50 000 execs per campaign, another seed, no ratchet
+CLOT_FUZZ_SOAK=1 CLOT_FUZZ_EXECS=50000 CLOT_FUZZ_SEED=7 blood test pkg/clot.fuzz -k "coag gate"
+
+# refresh the reference ledger after a deliberate coverage change
+CLOT_FUZZ_BASELINE=1 blood test pkg/clot.fuzz -k "coag baseline"</code></pre>
+<p>The reference ledger is <a href="https://github.com/elcoosp/clot/blob/v0.15.0/ledger/clot.jsonl" rel="noopener noreferrer"><code>ledger/clot.jsonl</code></a>; the corpora live under <code>.coag/</code> (ignored). The first campaign found a real defect: <code>attr_escape</code> sliced a UTF-8 name in the middle of a character (<code>utf8_boundary</code> trap on a <code>café</code>-style identifier), fixed in <code>scaffold.blood</code> with a regression test. The suites from <code>fuzz/</code> (Python <code>differential.py</code> and <code>orm_differential.py</code>) still cover SQL generation and the ORM runtime.</p>
+<h2 id="status">Status</h2>
+<blockquote><p><strong>Warning:</strong> <strong>Pre-alpha (v0.13.0) on the Blood 0.0.25 toolchain.</strong> Blood itself promises no backward compatibility before 1.0 and its crypto/TLS packages are unaudited, so treat clot as a hardened technical preview rather than a production guarantee.</p></blockquote>
+<ul><li><strong>Runtime targets</strong>: SQLite (<code>sql.sqlite</code>) is the supported path. The <code>pg</code> dialect, <code>clot introspect --pg</code> and PostgreSQL migrations are experimental and dev-only until the toolchain's crypto/TLS stack is audited.</li><li><strong>Tested in CI</strong>: Ubuntu (<code>ubuntu-latest</code>) with 7 blocking jobs — <code>check</code>, <code>test</code>, <code>pbt</code>, <code>refusals</code>, <code>pg</code> (PostgreSQL 18 service), <code>bench --quick</code>, <code>docs</code>. Development is verified on macOS arm64. Windows is not tested.</li><li><strong>Known limits</strong>: SQLite is single-writer, transactions have no down-migrations, <code>ALTER COLUMN</code>/table rebuilds are blocked as problems, retries have no automatic backoff unless you call <code>clot.retry_write_backoff</code>, and there is no prepared-statement cache yet. The rest of the honest list is in <a href="https://github.com/elcoosp/clot/blob/v0.15.0/docs/production-readiness.md" rel="noopener noreferrer"><code>docs/production-readiness.md</code></a>.</li><li><strong>Support</strong>: open an issue on <a href="https://github.com/elcoosp/clot/issues" rel="noopener noreferrer">GitHub</a>; API stability tiers are defined in <a href="https://github.com/elcoosp/clot/blob/v0.15.0/docs/contracts.md" rel="noopener noreferrer"><code>docs/contracts.md</code></a>.</li></ul>
+<h2 id="learn-more">Learn more</h2>
+<ul><li><a href="https://github.com/elcoosp/clot/blob/v0.15.0/docs/usage.md" rel="noopener noreferrer">Usage guide</a> and <a href="https://github.com/elcoosp/clot/blob/v0.15.0/docs/cookbook.md" rel="noopener noreferrer">cookbook</a> (verified recipes)</li><li><a href="https://github.com/elcoosp/clot/blob/v0.15.0/docs/spec.md" rel="noopener noreferrer">Specification</a>, <a href="https://github.com/elcoosp/clot/blob/v0.15.0/docs/contracts.md" rel="noopener noreferrer">contracts and API tiers</a>, <a href="https://github.com/elcoosp/clot/blob/v0.15.0/docs/architecture.md" rel="noopener noreferrer">architecture</a></li><li><a href="https://github.com/elcoosp/clot/blob/v0.15.0/docs/benchmarks.md" rel="noopener noreferrer">Benchmarks</a>, <a href="https://github.com/elcoosp/clot/blob/v0.15.0/docs/security.md" rel="noopener noreferrer">security</a>, <a href="https://github.com/elcoosp/clot/blob/v0.15.0/docs/concurrency.md" rel="noopener noreferrer">concurrency</a>, <a href="https://github.com/elcoosp/clot/blob/v0.15.0/docs/observability.md" rel="noopener noreferrer">observability</a></li><li><a href="https://github.com/elcoosp/clot/blob/v0.15.0/examples/README.md" rel="noopener noreferrer">Examples</a>: <code>blog</code>, <code>inventory</code>, <code>ci</code>, and the <a href="https://github.com/elcoosp/clot/blob/v0.15.0/examples/bloodbank/README.md" rel="noopener noreferrer">Blood Bank demo</a> (bloodyapi + hyper-blood + shared BloodX UI) · <a href="https://github.com/elcoosp/clot/blob/v0.15.0/skills/clot/SKILL.md" rel="noopener noreferrer">agent skill</a></li><li><a href="https://github.com/elcoosp/clot/blob/v0.15.0/CHANGELOG.md" rel="noopener noreferrer">Changelog</a> · <a href="https://github.com/elcoosp/clot/blob/v0.15.0/docs/contributing.md" rel="noopener noreferrer">Contributing</a> · <a href="https://github.com/elcoosp/clot/blob/v0.15.0/docs/production-readiness.md" rel="noopener noreferrer">Production readiness audit</a></li></ul><p class="note">README from <a href="https://github.com/elcoosp/clot/blob/v0.15.0/README.md" rel="noopener noreferrer">elcoosp/clot/blob/v0.15.0/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add github:elcoosp/clot@v0.15.0 --path pkg/clot</code><button type="button" data-copy="blood pkg add github:elcoosp/clot@v0.15.0 --path pkg/clot" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>Community</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/elcoosp/clot" rel="noopener noreferrer">elcoosp/clot</a></span></div><div class="kv"><span>Pin</span><span><code>v0.15.0</code></span></div><div class="kv"><span>Folder</span><span><code>pkg/clot</code></span></div><div class="kv"><span>GitHub stars</span><span>1</span></div><div class="kv"><span>Last push</span><span>2026-12-27</span></div><div class="kv"><span>Category</span><span>Community</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/elcoosp/clot" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Community</h2></div><div class="grid g4"><article class="card pcard" data-name="humanize" data-desc="Numbers, byte sizes, durations and times as readable text." data-kind="community" data-cat="Community" data-repo="infinitytmbots/humanize.blood" data-stars="7" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/humanize/">humanize</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/humanize/">Numbers, byte sizes, durations and times as readable text.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/humanize.blood">★ 7</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize</code><button type="button" data-copy="blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="amqp" data-desc="RabbitMQ and AMQP 0-9-1 client." data-kind="community" data-cat="Community" data-repo="infinitytmbots/amqp.blood" data-stars="2" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/amqp/">amqp</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/amqp/">RabbitMQ and AMQP 0-9-1 client.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/amqp.blood">★ 2</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp</code><button type="button" data-copy="blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="aorte" data-desc="CLI layer: man pages, completions, config provenance and argv scanning." data-kind="community" data-cat="Community" data-repo="elcoosp/aorte" data-stars="1" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/aorte/">aorte</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/aorte/">CLI layer: man pages, completions, config provenance and argv scanning.</a></p>
+<div class="meta"><span>Apache-2.0 OR MIT</span><span title="GitHub stars on elcoosp/aorte">★ 1</span></div>
+<div class="cmd"><code>blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte</code><button type="button" data-copy="blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="batatui" data-desc="Terminal UI library, a rewrite of Ratatui." data-kind="community" data-cat="Community" data-repo="orhun/batatui" data-stars="101" data-updated="2026-12-23">
+<div class="row1"><h3><a href="../../packages/batatui/">batatui</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/batatui/">Terminal UI library, a rewrite of Ratatui.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on orhun/batatui">★ 101</span></div>
+<div class="cmd"><code>blood pkg add github:orhun/batatui@v0.1.0</code><button type="button" data-copy="blood pkg add github:orhun/batatui@v0.1.0" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

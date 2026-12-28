@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>trie · Blood Harbor</title>
+<meta name="description" content="trie: Radix tries and CIDR routing tables. Install with blood pkg add trie.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/trie/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="trie · Blood Harbor">
+<meta property="og:description" content="trie: Radix tries and CIDR routing tables. Install with blood pkg add trie.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/trie/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="trie · Blood Harbor">
+<meta name="twitter:description" content="trie: Radix tries and CIDR routing tables. Install with blood pkg add trie.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / trie</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">trie</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Radix tries and CIDR routing tables.</p></div>
+<div class="panel readme"><h1 id="trie">trie</h1>
+<p>Arena-backed adaptive compressed radix/Patricia tries (<code>RadixMap&lt;V&gt;</code>, <code>RadixSet</code>) and 8-bit-stride IPv4/IPv6 CIDR routing tables (<code>Ipv4Table&lt;V&gt;</code>, <code>Ipv6Table&lt;V&gt;</code>, <code>IpTable&lt;V&gt;</code>) with exact, prefix, and longest-prefix lookup. Pure Blood: <code>caps: []</code>, no FFI, zero <code>unsafe</code>.</p>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">let routes: trie.RadixMap&lt;str&gt; = trie.RadixMap.new()
+routes.insert_str("/api/v1/", "v1-default")
+routes.insert_str("/api/v1/users/", "users-service")
+if routes.longest_prefix_str("/api/v1/users/42/profile") is .Some((matched_len, svc)) {
+    // matched_len == 14, svc == "users-service"
+}
+
+let fib: trie.IpTable&lt;u32&gt; = trie.IpTable.new()
+fib.insert(trie.IpNet.parse("0.0.0.0/0")?, 1u32)
+fib.insert(trie.IpNet.parse("10.0.0.0/8")?, 10u32)
+fib.insert(trie.IpNet.parse("2001:db8::/32")?, 60u32)
+let next_hop: Option&lt;view u32&gt; = fib.longest_prefix_view(.V4(std.sys.Ipv4Addr.parse("10.42.0.1")?))</code></pre>
+<h2 id="api">API</h2>
+<h3 id="radix-trie">Radix trie</h3>
+<p><code>RadixMap&lt;V&gt;</code>: <code>new</code>, <code>with_capacity</code>, <code>len</code>, <code>is_empty</code>, <code>clear</code>, <code>compact</code>; mutation <code>insert</code>, <code>insert_str</code>, <code>replace</code>, <code>replace_str</code>, <code>remove</code>, <code>remove_str</code>, <code>remove_prefix -&gt; u64</code>; lookup <code>get_view</code>, <code>get_str</code>, <code>get_cloned</code>, <code>contains</code>, <code>contains_str</code>, <code>longest_prefix</code>, <code>longest_prefix_str</code>, <code>longest_prefix_cloned</code>, <code>for_each_prefixes_of</code>, <code>has_prefix</code>, <code>count_prefix</code>; scans <code>for_each</code>, <code>for_each_prefix</code>, <code>keys_with_prefix</code>, <code>entries_with_prefix_cloned</code>, <code>min_cloned</code>, <code>max_cloned</code>.</p>
+<p><code>RadixSet</code> wraps <code>RadixMap&lt;()&gt;</code>: <code>insert</code>, <code>insert_str</code>, <code>contains</code>, <code>contains_str</code>, <code>remove</code>, <code>remove_prefix</code>, <code>longest_prefix_len</code>, <code>has_prefix</code>, <code>count_prefix</code>, <code>for_each</code>, <code>for_each_prefix</code>.</p>
+<p>Callback shapes: <code>RadixMap.for_each_prefixes_of</code> takes <code>(u64, V) -&gt; () fails E</code>; <code>RadixMap.for_each</code> and <code>for_each_prefix</code> take <code>([u8], V) -&gt; () fails E</code>; <code>RadixSet.for_each</code> and <code>for_each_prefix</code> take <code>([u8]) -&gt; () fails E</code>; callbacks propagate <code>fails E</code>. <code>get_view</code> and <code>get_str</code> return <code>Option&lt;view V&gt;</code>, while <code>longest_prefix</code> and <code>longest_prefix_str</code> return <code>Option&lt;(u64, view V)&gt;</code> (matched byte length plus value view), without requiring <code>Clone</code>, <code>Default</code>, or <code>Storable</code> on <code>V</code>; cloned variants require <code>V: std.Clone</code>.</p>
+<h3 id="cidr-and-ip-routing">CIDR and IP routing</h3>
+<p><code>Error</code> variants: <code>InvalidPrefixLen { len: u8, max: u8 }</code>, <code>NonZeroHostBits</code>, <code>MalformedCidr { at: u64 }</code>.</p>
+<p><code>Ipv4Net</code> and <code>Ipv6Net</code> are canonical CIDR prefix types built on <code>std.sys.Ipv4Addr</code> / <code>Ipv6Addr</code>; <code>IpNet</code> wraps <code>.V4</code> / <code>.V6</code>. Constructors guarantee <code>prefix_len &lt;= 32</code> / <code>&lt;= 128</code> with masked host bits; <code>new_strict</code> / <code>parse_strict</code> reject non-zero host bits. Shared methods: <code>parse</code>, <code>parse_strict</code>, <code>prefix_len</code>, <code>contains</code>, <code>contains_net</code>, <code>overlaps</code>; <code>Ipv4Net</code> and <code>Ipv6Net</code> also provide <code>new</code>, <code>new_strict</code>, and <code>supernet</code>; <code>Ipv4Net</code> additionally provides <code>from_bits(bits, prefix_len)</code> and <code>mask</code>.</p>
+<p><code>Ipv4Table&lt;V&gt;</code>, <code>Ipv6Table&lt;V&gt;</code>, and <code>IpTable&lt;V&gt;</code>: <code>new</code>, <code>insert</code>, <code>replace</code>, <code>remove</code>, <code>get_view</code>, <code>contains</code>, <code>longest_prefix</code>, <code>longest_prefix_view</code>, <code>for_each</code>, <code>overlaps</code> (<code>Ipv4Table</code> and <code>Ipv6Table</code> also provide <code>for_each_matching</code>, <code>for_each_supernet</code>, and <code>for_each_subnet</code>). Table callbacks use <code>(Ipv4Net, V) -&gt; () fails E</code> (or the matching IPv6/<code>IpNet</code> type). <code>longest_prefix</code> returns <code>Option&lt;(Net, view V)&gt;</code>; <code>longest_prefix_view</code> returns <code>Option&lt;view V&gt;</code>.</p>
+<h2 id="properties-and-limits">Properties and limits</h2>
+<ul><li><code>RadixMap</code> uses a flat arena of 32-byte <code>RadixNode</code> entries indexed by <code>u32</code> IDs with free-list recycling and no per-node heap allocations. Adaptive fanout uses <code>NodeLeaf</code>, <code>NodeOne</code>, inline <code>NodeTwo</code> / <code>NodeThree</code> (for <code>&lt;= 8</code>-byte edge prefixes), <code>Node4</code>, SIMD <code>Node16</code> (<code>std.simd.u8x16</code>), <code>Node48</code>, and <code>Node256</code>, with shrink hysteresis (<code>36 / 12 / 3</code>).</li><li>Edge prefixes up to 16 bytes are inline (<code>prefix_lo</code>, <code>prefix_hi</code>); longer prefixes live in <code>prefix_pool: buf&lt;u8&gt;</code> with disjoint ownership and compaction via <code>compact</code>. Values live in <code>values: buf&lt;V&gt;</code> with O(1) swap-remove via <code>val_owner</code>. Deletes re-compress Patricia chains by merging single-child non-value internal nodes without temporary heap buffers for <code>&lt;= 256</code>-byte merges.</li><li><code>get_view</code>, <code>get_str</code>, <code>contains</code>, <code>longest_prefix</code>, <code>longest_prefix_str</code>, <code>has_prefix</code>, and <code>for_each_prefixes_of</code> allocate zero heap memory. <code>for_each</code> / <code>for_each_prefix</code> use a stack-only fast path for keys up to 128 bytes and depth up to 24, spilling transparently for deeper or longer keys.</li><li>IP tables use 8-bit-stride compressed nodes. Sub-stride prefixes <code>/0..=/7</code> use a 256-bit <code>[u64; 4]</code> bitset with <code>[u8; 4]</code> popcount offsets and a 32-entry ancestor mask table; exact <code>/8</code> entries without a child node are parent-slot <code>fringe</code> entries (otherwise stored at the child node's root prefix bit) and lone deeper routes are path-compressed <code>leaf</code> entries. <code>Ipv6Table</code> stores multi-octet skips in <code>skips: buf&lt;V6Key&gt;</code> and jumps to the first diverging byte; non-skipping hops compute the next octet speculatively. Depth 0 uses a 256-entry <code>root_children</code> array. Prefix/child lists share a bucketed <code>U32Slab</code> arena (<code>2..=256</code>, free-bucket reuse). <code>remove</code> collapses empty and single-child stride nodes.</li><li>Tables are mutable single-owner structures, not persistent copy-on-write tries.</li><li>Arena capacity is bounded to <code>2^24 - 1</code> skipped IPv6 internal nodes, <code>2^30 - 1</code> entries/nodes for <code>Ipv4Table</code> / <code>Ipv6Table</code>, and <code>2^32 - 1</code> for <code>RadixMap</code>.</li><li>IPv6 path compression adds mutation overhead during splits and bottom-up delete promotion, trading churn cost for faster lookups on deep shared IPv6 host chains. <code>RadixMap</code>'s 32-byte arena and inline-prefix storage trade some memory for lookup speed.</li></ul>
+<h2 id="verification">Verification</h2>
+<pre><code class="language-sh">blood test pkg/trie/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/trie/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/trie/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add trie</code><button type="button" data-copy="blood pkg add trie" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/trie" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Collections and numbers</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/trie" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Collections and numbers</h2></div><div class="grid g4"><article class="card pcard" data-name="bitmap" data-desc="Dense and Roaring bitmaps with SIMD set operations." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/bitmap/">bitmap</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/bitmap/">Dense and Roaring bitmaps with SIMD set operations.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add bitmap</code><button type="button" data-copy="blood pkg add bitmap" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="blas" data-desc="BLAS level 1, 2 and 3 linear algebra." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/blas/">blas</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/blas/">BLAS level 1, 2 and 3 linear algebra.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add blas</code><button type="button" data-copy="blood pkg add blas" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cache" data-desc="Bounded generic caches: LRU, sharded LRU and loading caches." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cache/">cache</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cache/">Bounded generic caches: LRU, sharded LRU and loading caches.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add cache</code><button type="button" data-copy="blood pkg add cache" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="decimal" data-desc="Exact base-10 decimal arithmetic for money." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/decimal/">decimal</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/decimal/">Exact base-10 decimal arithmetic for money.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add decimal</code><button type="button" data-copy="blood pkg add decimal" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

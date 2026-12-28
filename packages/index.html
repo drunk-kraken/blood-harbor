@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Packages · Blood Harbor</title>
+<meta name="description" content="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Packages · Blood Harbor">
+<meta property="og:description" content="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Packages · Blood Harbor">
+<meta name="twitter:description" content="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../packages/" class="on">Packages</a><a href="../spaces/">Spaces</a><a href="../examples/">Examples</a><a href="../kits/">Kits</a><a href="../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<h1>Packages</h1>
+<p class="lead">Blood has no central registry. First-party packages ship with the compiler (<code>blood pkg add csv</code>); community packages come straight from Git. Every card has the exact install command, ready to copy.</p>
+<div class="toolbar">
+<div class="search"><span class="ico" aria-hidden="true"></span><input id="pkg-search" type="search" placeholder="Filter packages by name, description or category" autocomplete="off" aria-label="Filter packages"></div>
+<div class="chips"><button class="chip on" data-filter-kind="all">All</button><button class="chip" data-filter-kind="first-party">First-party</button><button class="chip" data-filter-kind="community">Community</button></div>
+<select class="sel" id="pkg-cat" aria-label="Category"><option value="all">All categories</option><option value="Collections and numbers">Collections and numbers</option><option value="Compression and archives">Compression and archives</option><option value="Cryptography">Cryptography</option><option value="Data formats">Data formats</option><option value="Databases">Databases</option><option value="Graphics, audio and time">Graphics, audio and time</option><option value="Interfaces">Interfaces</option><option value="Networking">Networking</option><option value="Systems and testing">Systems and testing</option><option value="Text and search">Text and search</option></select>
+<select class="sel" id="pkg-sort" aria-label="Sort"><option value="name">Sort: name</option><option value="stars">Sort: stars</option><option value="updated">Sort: recently updated</option></select>
+</div>
+<p class="count" id="pkg-count"></p>
+<div class="grid g3" id="pkg-list"><article class="card pcard" data-name="abi" data-desc="Layout calculation and header generation for C11, Metal, WGSL and HLSL." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/abi/">abi</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/abi/">Layout calculation and header generation for C11, Metal, WGSL and HLSL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add abi</code><button type="button" data-copy="blood pkg add abi" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="amqp" data-desc="RabbitMQ and AMQP 0-9-1 client." data-kind="community" data-cat="Community" data-repo="infinitytmbots/amqp.blood" data-stars="2" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../packages/amqp/">amqp</a></h3><span class="pill com">Community</span></div>
+<p><a href="../packages/amqp/">RabbitMQ and AMQP 0-9-1 client.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/amqp.blood">★ 2</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp</code><button type="button" data-copy="blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="ansi" data-desc="Terminal control sequence scanner shared by renderers and the TTY host." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/ansi/">ansi</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/ansi/">Terminal control sequence scanner shared by renderers and the TTY host.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add ansi</code><button type="button" data-copy="blood pkg add ansi" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="aorte" data-desc="CLI layer: man pages, completions, config provenance and argv scanning." data-kind="community" data-cat="Community" data-repo="elcoosp/aorte" data-stars="1" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../packages/aorte/">aorte</a></h3><span class="pill com">Community</span></div>
+<p><a href="../packages/aorte/">CLI layer: man pages, completions, config provenance and argv scanning.</a></p>
+<div class="meta"><span>Apache-2.0 OR MIT</span><span title="GitHub stars on elcoosp/aorte">★ 1</span></div>
+<div class="cmd"><code>blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte</code><button type="button" data-copy="blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="arrow" data-desc="Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/arrow/">arrow</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/arrow/">Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add arrow</code><button type="button" data-copy="blood pkg add arrow" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="audio" data-desc="Zero-allocation studio DSP, synthesizer racks and a score DSL." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/audio/">audio</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/audio/">Zero-allocation studio DSP, synthesizer racks and a score DSL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add audio</code><button type="button" data-copy="blood pkg add audio" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="batatui" data-desc="Terminal UI library, a rewrite of Ratatui." data-kind="community" data-cat="Community" data-repo="orhun/batatui" data-stars="101" data-updated="2026-12-23">
+<div class="row1"><h3><a href="../packages/batatui/">batatui</a></h3><span class="pill com">Community</span></div>
+<p><a href="../packages/batatui/">Terminal UI library, a rewrite of Ratatui.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on orhun/batatui">★ 101</span></div>
+<div class="cmd"><code>blood pkg add github:orhun/batatui@v0.1.0</code><button type="button" data-copy="blood pkg add github:orhun/batatui@v0.1.0" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="binfmt" data-desc="Readers and writers for native toolchain binary formats." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/binfmt/">binfmt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/binfmt/">Readers and writers for native toolchain binary formats.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add binfmt</code><button type="button" data-copy="blood pkg add binfmt" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="bitmap" data-desc="Dense and Roaring bitmaps with SIMD set operations." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/bitmap/">bitmap</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/bitmap/">Dense and Roaring bitmaps with SIMD set operations.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add bitmap</code><button type="button" data-copy="blood pkg add bitmap" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="blas" data-desc="BLAS level 1, 2 and 3 linear algebra." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/blas/">blas</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/blas/">BLAS level 1, 2 and 3 linear algebra.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add blas</code><button type="button" data-copy="blood pkg add blas" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="bls" data-desc="BLS signatures (cryptography, unaudited)." data-kind="first-party" data-cat="Cryptography" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/bls/">bls</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/bls/">BLS signatures (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Cryptography</span></div>
+<div class="cmd"><code>blood pkg add bls</code><button type="button" data-copy="blood pkg add bls" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="brotli" data-desc="RFC 7932 Brotli decoder." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/brotli/">brotli</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/brotli/">RFC 7932 Brotli decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add brotli</code><button type="button" data-copy="blood pkg add brotli" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="bsoup" data-desc="Beautiful Soup port: parse, search and edit HTML and XML." data-kind="community" data-cat="Community" data-repo="dallas-ng/bsoup" data-stars="3" data-updated="2026-12-28">
+<div class="row1"><h3><a href="../packages/bsoup/">bsoup</a></h3><span class="pill com">Community</span></div>
+<p><a href="../packages/bsoup/">Beautiful Soup port: parse, search and edit HTML and XML.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on dallas-ng/bsoup">★ 3</span></div>
+<div class="cmd"><code>blood pkg add github:dallas-ng/bsoup@v0.3.1 --path pkg/bsoup</code><button type="button" data-copy="blood pkg add github:dallas-ng/bsoup@v0.3.1 --path pkg/bsoup" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="bsqlite" data-desc="SQLite 3 reader, transaction engine and WAL writer." data-kind="first-party" data-cat="Databases" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/bsqlite/">bsqlite</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/bsqlite/">SQLite 3 reader, transaction engine and WAL writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Databases</span></div>
+<div class="cmd"><code>blood pkg add bsqlite</code><button type="button" data-copy="blood pkg add bsqlite" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cache" data-desc="Bounded generic caches: LRU, sharded LRU and loading caches." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/cache/">cache</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/cache/">Bounded generic caches: LRU, sharded LRU and loading caches.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add cache</code><button type="button" data-copy="blood pkg add cache" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cbor" data-desc="RFC 8949 CBOR encoder and bounded decoder." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/cbor/">cbor</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/cbor/">RFC 8949 CBOR encoder and bounded decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add cbor</code><button type="button" data-copy="blood pkg add cbor" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="clot" data-desc="Struct-first ORM with typed SQLite entities and migrations." data-kind="community" data-cat="Community" data-repo="elcoosp/clot" data-stars="1" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../packages/clot/">clot</a></h3><span class="pill com">Community</span></div>
+<p><a href="../packages/clot/">Struct-first ORM with typed SQLite entities and migrations.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on elcoosp/clot">★ 1</span></div>
+<div class="cmd"><code>blood pkg add github:elcoosp/clot@v0.15.0 --path pkg/clot</code><button type="button" data-copy="blood pkg add github:elcoosp/clot@v0.15.0 --path pkg/clot" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="color" data-desc="Color science: spaces, conversions and parsing." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/color/">color</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/color/">Color science: spaces, conversions and parsing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add color</code><button type="button" data-copy="blood pkg add color" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="config" data-desc=".env and TOML configuration with provenance and layered merging." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/config/">config</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/config/">.env and TOML configuration with provenance and layered merging.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add config</code><button type="button" data-copy="blood pkg add config" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="core" data-desc="Shared value types and content-addressed helpers." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/core/">core</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/core/">Shared value types and content-addressed helpers.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add core</code><button type="button" data-copy="blood pkg add core" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="csv" data-desc="Byte-oriented CSV and TSV reader and writer." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/csv/">csv</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/csv/">Byte-oriented CSV and TSV reader and writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add csv</code><button type="button" data-copy="blood pkg add csv" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="decimal" data-desc="Exact base-10 decimal arithmetic for money." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/decimal/">decimal</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/decimal/">Exact base-10 decimal arithmetic for money.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add decimal</code><button type="button" data-copy="blood pkg add decimal" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="diff" data-desc="Compare bytes, write and apply unified patches." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/diff/">diff</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/diff/">Compare bytes, write and apply unified patches.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add diff</code><button type="button" data-copy="blood pkg add diff" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="ffv1" data-desc="Encode or decode one lossless FFV1 video frame in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/ffv1/">ffv1</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/ffv1/">Encode or decode one lossless FFV1 video frame in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add ffv1</code><button type="button" data-copy="blood pkg add ffv1" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="flac" data-desc="Read and write native FLAC streams in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/flac/">flac</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/flac/">Read and write native FLAC streams in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add flac</code><button type="button" data-copy="blood pkg add flac" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="fuzzy" data-desc="Scored Smith-Waterman fuzzy matcher and ranker for pickers." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/fuzzy/">fuzzy</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/fuzzy/">Scored Smith-Waterman fuzzy matcher and ranker for pickers.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add fuzzy</code><button type="button" data-copy="blood pkg add fuzzy" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="gguf" data-desc="GGUF v2/v3 header, metadata and tensor-table reader." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/gguf/">gguf</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/gguf/">GGUF v2/v3 header, metadata and tensor-table reader.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add gguf</code><button type="button" data-copy="blood pkg add gguf" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="git" data-desc="Read-only local Git library." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/git/">git</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/git/">Read-only local Git library.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add git</code><button type="button" data-copy="blood pkg add git" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="gpu" data-desc="Core primitives for GPU hosts." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/gpu/">gpu</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/gpu/">Core primitives for GPU hosts.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add gpu</code><button type="button" data-copy="blood pkg add gpu" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="grammar" data-desc="Constrained decoding with JSON Schema, regex and EBNF grammars." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/grammar/">grammar</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/grammar/">Constrained decoding with JSON Schema, regex and EBNF grammars.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add grammar</code><button type="button" data-copy="blood pkg add grammar" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="graph" data-desc="Directed and undirected graphs and core graph algorithms." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/graph/">graph</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/graph/">Directed and undirected graphs and core graph algorithms.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add graph</code><button type="button" data-copy="blood pkg add graph" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="grpc" data-desc="gRPC support." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/grpc/">grpc</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/grpc/">gRPC support.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add grpc</code><button type="button" data-copy="blood pkg add grpc" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="heme" data-desc="FastAPI-inspired HTTP API framework with OpenAPI schemas." data-kind="community" data-cat="Community" data-repo="carlosxfelipe/heme" data-stars="3" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../packages/heme/">heme</a></h3><span class="pill com">Community</span></div>
+<p><a href="../packages/heme/">FastAPI-inspired HTTP API framework with OpenAPI schemas.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on carlosxfelipe/heme">★ 3</span></div>
+<div class="cmd"><code>blood pkg add github:carlosxfelipe/heme@e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d</code><button type="button" data-copy="blood pkg add github:carlosxfelipe/heme@e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="html" data-desc="HTML character references and sealed Html, Css, Js and Url types." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/html/">html</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/html/">HTML character references and sealed Html, Css, Js and Url types.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add html</code><button type="button" data-copy="blood pkg add html" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="http" data-desc="HTTP client and server, routing, SSE and WebSocket." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/http/">http</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/http/">HTTP client and server, routing, SSE and WebSocket.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add http</code><button type="button" data-copy="blood pkg add http" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="humanize" data-desc="Numbers, byte sizes, durations and times as readable text." data-kind="community" data-cat="Community" data-repo="infinitytmbots/humanize.blood" data-stars="7" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../packages/humanize/">humanize</a></h3><span class="pill com">Community</span></div>
+<p><a href="../packages/humanize/">Numbers, byte sizes, durations and times as readable text.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/humanize.blood">★ 7</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize</code><button type="button" data-copy="blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="image" data-desc="Image decoding to RGBA." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/image/">image</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/image/">Image decoding to RGBA.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add image</code><button type="button" data-copy="blood pkg add image" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="jni" data-desc="JNI 1.6 bindings." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/jni/">jni</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/jni/">JNI 1.6 bindings.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add jni</code><button type="button" data-copy="blood pkg add jni" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="jsonrpc" data-desc="Transport-independent JSON-RPC 2.0." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/jsonrpc/">jsonrpc</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/jsonrpc/">Transport-independent JSON-RPC 2.0.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add jsonrpc</code><button type="button" data-copy="blood pkg add jsonrpc" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="jwt" data-desc="JSON Web Tokens (cryptography, unaudited)." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/jwt/">jwt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/jwt/">JSON Web Tokens (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add jwt</code><button type="button" data-copy="blood pkg add jwt" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="kardio" data-desc="Pre-alpha web framework with scaffolding and contract checks." data-kind="community" data-cat="Community" data-repo="dzmitrys-dev/kardio" data-stars="2" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../packages/kardio/">kardio</a></h3><span class="pill com">Community</span></div>
+<p><a href="../packages/kardio/">Pre-alpha web framework with scaffolding and contract checks.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on dzmitrys-dev/kardio">★ 2</span></div>
+<div class="cmd"><code>blood pkg add github:dzmitrys-dev/kardio@c572361cd84c224e9ec0f18545fe91e33c7ca1a5</code><button type="button" data-copy="blood pkg add github:dzmitrys-dev/kardio@c572361cd84c224e9ec0f18545fe91e33c7ca1a5" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="kmeans" data-desc="k-means clustering over f32 or f64 samples." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/kmeans/">kmeans</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/kmeans/">k-means clustering over f32 or f64 samples.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add kmeans</code><button type="button" data-copy="blood pkg add kmeans" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="kv" data-desc="LSM key/value engine with WAL and sorted tables." data-kind="first-party" data-cat="Databases" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/kv/">kv</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/kv/">LSM key/value engine with WAL and sorted tables.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Databases</span></div>
+<div class="cmd"><code>blood pkg add kv</code><button type="button" data-copy="blood pkg add kv" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="kzg" data-desc="KZG commitments (cryptography, unaudited)." data-kind="first-party" data-cat="Cryptography" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/kzg/">kzg</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/kzg/">KZG commitments (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Cryptography</span></div>
+<div class="cmd"><code>blood pkg add kzg</code><button type="button" data-copy="blood pkg add kzg" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="log" data-desc="Structured logging sinks and combinators." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/log/">log</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/log/">Structured logging sinks and combinators.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add log</code><button type="button" data-copy="blood pkg add log" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="lua" data-desc="Sandboxed Lua 5.1 interpreter (early)." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/lua/">lua</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/lua/">Sandboxed Lua 5.1 interpreter (early).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add lua</code><button type="button" data-copy="blood pkg add lua" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="lz4" data-desc="LZ4 block and frame compression." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/lz4/">lz4</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/lz4/">LZ4 block and frame compression.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add lz4</code><button type="button" data-copy="blood pkg add lz4" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="mail" data-desc="Email over SMTP or 11 provider APIs, with HTML templates." data-kind="community" data-cat="Community" data-repo="simciudev/blood-mail" data-stars="6" data-updated="2026-12-28">
+<div class="row1"><h3><a href="../packages/mail/">mail</a></h3><span class="pill com">Community</span></div>
+<p><a href="../packages/mail/">Email over SMTP or 11 provider APIs, with HTML templates.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on simciudev/blood-mail">★ 6</span></div>
+<div class="cmd"><code>blood pkg add github:simciudev/blood-mail@v0.2.0 --name mail --path mail</code><button type="button" data-copy="blood pkg add github:simciudev/blood-mail@v0.2.0 --name mail --path mail" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="materials" data-desc="OpenPBR material catalog." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/materials/">materials</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/materials/">OpenPBR material catalog.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add materials</code><button type="button" data-copy="blood pkg add materials" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="math" data-desc="2D/3D vectors, matrices, quaternions and geometry." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/math/">math</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/math/">2D/3D vectors, matrices, quaternions and geometry.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add math</code><button type="button" data-copy="blood pkg add math" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="mcp" data-desc="Model Context Protocol server core." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/mcp/">mcp</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/mcp/">Model Context Protocol server core.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add mcp</code><button type="button" data-copy="blood pkg add mcp" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="md" data-desc="Markdown renderer to HTML or a terminal." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/md/">md</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/md/">Markdown renderer to HTML or a terminal.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add md</code><button type="button" data-copy="blood pkg add md" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="merkle" data-desc="Merkle trees." data-kind="first-party" data-cat="Cryptography" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/merkle/">merkle</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/merkle/">Merkle trees.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Cryptography</span></div>
+<div class="cmd"><code>blood pkg add merkle</code><button type="button" data-copy="blood pkg add merkle" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="mermaid" data-desc="Mermaid diagram parser, layout and SVG export." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/mermaid/">mermaid</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/mermaid/">Mermaid diagram parser, layout and SVG export.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add mermaid</code><button type="button" data-copy="blood pkg add mermaid" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="metrics" data-desc="Prometheus-compatible metrics." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/metrics/">metrics</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/metrics/">Prometheus-compatible metrics.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add metrics</code><button type="button" data-copy="blood pkg add metrics" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="motion" data-desc="Motion primitives for UI, terminal apps and games." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/motion/">motion</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/motion/">Motion primitives for UI, terminal apps and games.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add motion</code><button type="button" data-copy="blood pkg add motion" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="msgpack" data-desc="MessagePack encoder, decoder and streaming cursor." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/msgpack/">msgpack</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/msgpack/">MessagePack encoder, decoder and streaming cursor.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add msgpack</code><button type="button" data-copy="blood pkg add msgpack" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="noise" data-desc="Seeded procedural noise." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/noise/">noise</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/noise/">Seeded procedural noise.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add noise</code><button type="button" data-copy="blood pkg add noise" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="objc" data-desc="Objective-C interop." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/objc/">objc</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/objc/">Objective-C interop.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add objc</code><button type="button" data-copy="blood pkg add objc" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="otel" data-desc="OpenTelemetry tracing and OTLP/HTTP exporter." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/otel/">otel</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/otel/">OpenTelemetry tracing and OTLP/HTTP exporter.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add otel</code><button type="button" data-copy="blood pkg add otel" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="parquet" data-desc="Apache Parquet columnar reader." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/parquet/">parquet</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/parquet/">Apache Parquet columnar reader.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add parquet</code><button type="button" data-copy="blood pkg add parquet" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="partial_json" data-desc="Read JSON while it is still arriving." data-kind="community" data-cat="Community" data-repo="satyakwok/partial_json" data-stars="1" data-updated="2026-12-25">
+<div class="row1"><h3><a href="../packages/partial_json/">partial_json</a></h3><span class="pill com">Community</span></div>
+<p><a href="../packages/partial_json/">Read JSON while it is still arriving.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on satyakwok/partial_json">★ 1</span></div>
+<div class="cmd"><code>blood pkg add github:satyakwok/partial_json@v0.1.0</code><button type="button" data-copy="blood pkg add github:satyakwok/partial_json@v0.1.0" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="pdf" data-desc="PDF 1.4-1.7 parsing and text extraction." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/pdf/">pdf</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/pdf/">PDF 1.4-1.7 parsing and text extraction.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add pdf</code><button type="button" data-copy="blood pkg add pdf" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="pg" data-desc="PostgreSQL client." data-kind="first-party" data-cat="Databases" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/pg/">pg</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/pg/">PostgreSQL client.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Databases</span></div>
+<div class="cmd"><code>blood pkg add pg</code><button type="button" data-copy="blood pkg add pg" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="phonenumber" data-desc="Parse, validate and format phone numbers (libphonenumber port)." data-kind="community" data-cat="Community" data-repo="distortriver/libphonenumber.blood" data-stars="0" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../packages/phonenumber/">phonenumber</a></h3><span class="pill com">Community</span></div>
+<p><a href="../packages/phonenumber/">Parse, validate and format phone numbers (libphonenumber port).</a></p>
+<div class="meta"><span>Apache-2.0</span><span title="GitHub stars on distortriver/libphonenumber.blood">★ 0</span></div>
+<div class="cmd"><code>blood pkg add github:distortriver/libphonenumber.blood@v0.1.0 --name phonenumber</code><button type="button" data-copy="blood pkg add github:distortriver/libphonenumber.blood@v0.1.0 --name phonenumber" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="pool" data-desc="Bounded resource pools." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/pool/">pool</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/pool/">Bounded resource pools.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add pool</code><button type="button" data-copy="blood pkg add pool" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="procnet" data-desc="Process and TCP socket introspection on macOS and Linux." data-kind="community" data-cat="Community" data-repo="ebastos/blood-procnet" data-stars="0" data-updated="2026-12-26">
+<div class="row1"><h3><a href="../packages/procnet/">procnet</a></h3><span class="pill com">Community</span></div>
+<p><a href="../packages/procnet/">Process and TCP socket introspection on macOS and Linux.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on ebastos/blood-procnet">★ 0</span></div>
+<div class="cmd"><code>blood pkg add github:ebastos/blood-procnet@v0.2.1 --name procnet</code><button type="button" data-copy="blood pkg add github:ebastos/blood-procnet@v0.2.1 --name procnet" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="progress_bar" data-desc="Progress bars and spinners for the terminal." data-kind="community" data-cat="Community" data-repo="satyakwok/progress_bar" data-stars="1" data-updated="2026-12-25">
+<div class="row1"><h3><a href="../packages/progress_bar/">progress_bar</a></h3><span class="pill com">Community</span></div>
+<p><a href="../packages/progress_bar/">Progress bars and spinners for the terminal.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on satyakwok/progress_bar">★ 1</span></div>
+<div class="cmd"><code>blood pkg add github:satyakwok/progress_bar@v0.1.0</code><button type="button" data-copy="blood pkg add github:satyakwok/progress_bar@v0.1.0" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="proto" data-desc="Protobuf wire codecs." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/proto/">proto</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/proto/">Protobuf wire codecs.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add proto</code><button type="button" data-copy="blood pkg add proto" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="pty" data-desc="Pseudo-terminals for interactive child processes." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/pty/">pty</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/pty/">Pseudo-terminals for interactive child processes.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add pty</code><button type="button" data-copy="blood pkg add pty" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="quic" data-desc="QUIC v1 transport." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/quic/">quic</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/quic/">QUIC v1 transport.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add quic</code><button type="button" data-copy="blood pkg add quic" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="ratelimit" data-desc="Token-bucket and GCRA rate limiting." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/ratelimit/">ratelimit</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/ratelimit/">Token-bucket and GCRA rate limiting.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add ratelimit</code><button type="button" data-copy="blood pkg add ratelimit" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="rational" data-desc="Exact signed fractions." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/rational/">rational</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/rational/">Exact signed fractions.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add rational</code><button type="button" data-copy="blood pkg add rational" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="redis" data-desc="RESP2/RESP3 codec and Redis client." data-kind="first-party" data-cat="Databases" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/redis/">redis</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/redis/">RESP2/RESP3 codec and Redis client.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Databases</span></div>
+<div class="cmd"><code>blood pkg add redis</code><button type="button" data-copy="blood pkg add redis" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="regex" data-desc="Regular expression engine." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/regex/">regex</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/regex/">Regular expression engine.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add regex</code><button type="button" data-copy="blood pkg add regex" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="schedule" data-desc="Composable retry and repeat schedules." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/schedule/">schedule</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/schedule/">Composable retry and repeat schedules.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add schedule</code><button type="button" data-copy="blood pkg add schedule" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="secp256k1" data-desc="secp256k1 (cryptography, unaudited)." data-kind="first-party" data-cat="Cryptography" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/secp256k1/">secp256k1</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/secp256k1/">secp256k1 (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Cryptography</span></div>
+<div class="cmd"><code>blood pkg add secp256k1</code><button type="button" data-copy="blood pkg add secp256k1" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="semver" data-desc="SemVer 2.0.0 parsing and ordering." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/semver/">semver</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/semver/">SemVer 2.0.0 parsing and ordering.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add semver</code><button type="button" data-copy="blood pkg add semver" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="shader" data-desc="WGSL fragment shaders as data." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/shader/">shader</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/shader/">WGSL fragment shaders as data.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add shader</code><button type="button" data-copy="blood pkg add shader" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="sketch" data-desc="Probabilistic data structures and sketches." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/sketch/">sketch</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/sketch/">Probabilistic data structures and sketches.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add sketch</code><button type="button" data-copy="blood pkg add sketch" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="snappy" data-desc="Snappy compression." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/snappy/">snappy</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/snappy/">Snappy compression.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add snappy</code><button type="button" data-copy="blood pkg add snappy" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="spatter" data-desc="Drizzle-like type-safe SQL query builder." data-kind="community" data-cat="Community" data-repo="rvcas/spatter" data-stars="13" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../packages/spatter/">spatter</a></h3><span class="pill com">Community</span></div>
+<p><a href="../packages/spatter/">Drizzle-like type-safe SQL query builder.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on rvcas/spatter">★ 13</span></div>
+<div class="cmd"><code>blood pkg add github:rvcas/spatter@7e1a68dfb01dbce2779e3299ffa947d6d9a753db</code><button type="button" data-copy="blood pkg add github:rvcas/spatter@7e1a68dfb01dbce2779e3299ffa947d6d9a753db" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="sql" data-desc="SQL database interface for SQLite and PostgreSQL." data-kind="first-party" data-cat="Databases" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/sql/">sql</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/sql/">SQL database interface for SQLite and PostgreSQL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Databases</span></div>
+<div class="cmd"><code>blood pkg add sql</code><button type="button" data-copy="blood pkg add sql" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="svg" data-desc="SVG 1.1 parser and CPU renderer." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/svg/">svg</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/svg/">SVG 1.1 parser and CPU renderer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add svg</code><button type="button" data-copy="blood pkg add svg" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="syntax" data-desc="Line-oriented syntax lexer for 13 languages." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/syntax/">syntax</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/syntax/">Line-oriented syntax lexer for 13 languages.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add syntax</code><button type="button" data-copy="blood pkg add syntax" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="tar" data-desc="USTAR, GNU and PAX tar reader and writer." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/tar/">tar</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/tar/">USTAR, GNU and PAX tar reader and writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add tar</code><button type="button" data-copy="blood pkg add tar" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="terminal" data-desc="Terminal cell model, frame encoder and input decoder." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/terminal/">terminal</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/terminal/">Terminal cell model, frame encoder and input decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add terminal</code><button type="button" data-copy="blood pkg add terminal" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="thrombin" data-desc="Structured error handling with terminal, JSON and CI renderers." data-kind="community" data-cat="Community" data-repo="elcoosp/thrombin" data-stars="0" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../packages/thrombin/">thrombin</a></h3><span class="pill com">Community</span></div>
+<p><a href="../packages/thrombin/">Structured error handling with terminal, JSON and CI renderers.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on elcoosp/thrombin">★ 0</span></div>
+<div class="cmd"><code>blood pkg add github:elcoosp/thrombin@v0.1.0 --path thrombin</code><button type="button" data-copy="blood pkg add github:elcoosp/thrombin@v0.1.0 --path thrombin" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="time" data-desc="TZif reader, POSIX TZ and named time zones." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/time/">time</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/time/">TZif reader, POSIX TZ and named time zones.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add time</code><button type="button" data-copy="blood pkg add time" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="timeline" data-desc="Deterministic nanosecond timebase." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/timeline/">timeline</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/timeline/">Deterministic nanosecond timebase.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add timeline</code><button type="button" data-copy="blood pkg add timeline" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="tls" data-desc="TLS (unaudited)." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/tls/">tls</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/tls/">TLS (unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add tls</code><button type="button" data-copy="blood pkg add tls" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="tofu" data-desc="Database-agnostic SQL schema migrations." data-kind="community" data-cat="Community" data-repo="immannino/tofu" data-stars="0" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../packages/tofu/">tofu</a></h3><span class="pill com">Community</span></div>
+<p><a href="../packages/tofu/">Database-agnostic SQL schema migrations.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on immannino/tofu">★ 0</span></div>
+<div class="cmd"><code>blood pkg add github:immannino/tofu@v0.1.1</code><button type="button" data-copy="blood pkg add github:immannino/tofu@v0.1.1" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="toml" data-desc="TOML 1.1 parser, editor and formatter." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/toml/">toml</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/toml/">TOML 1.1 parser, editor and formatter.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add toml</code><button type="button" data-copy="blood pkg add toml" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="tree_sitter" data-desc="Tree-sitter parser runtime." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/tree_sitter/">tree_sitter</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/tree_sitter/">Tree-sitter parser runtime.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add tree_sitter</code><button type="button" data-copy="blood pkg add tree_sitter" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="trie" data-desc="Radix tries and CIDR routing tables." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/trie/">trie</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/trie/">Radix tries and CIDR routing tables.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add trie</code><button type="button" data-copy="blood pkg add trie" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="tui" data-desc="Retained-frame terminal UI toolkit." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/tui/">tui</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/tui/">Retained-frame terminal UI toolkit.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add tui</code><button type="button" data-copy="blood pkg add tui" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="ui" data-desc="Native GPU desktop UI." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/ui/">ui</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/ui/">Native GPU desktop UI.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add ui</code><button type="button" data-copy="blood pkg add ui" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="uint" data-desc="U128, U256 and U512 integers." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/uint/">uint</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/uint/">U128, U256 and U512 integers.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add uint</code><button type="button" data-copy="blood pkg add uint" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="verify" data-desc="Property testing, simulation and model checking." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/verify/">verify</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/verify/">Property testing, simulation and model checking.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add verify</code><button type="button" data-copy="blood pkg add verify" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="vt" data-desc="VT500/xterm terminal emulator." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/vt/">vt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/vt/">VT500/xterm terminal emulator.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add vt</code><button type="button" data-copy="blood pkg add vt" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="walk" data-desc="Directory walking." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/walk/">walk</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/walk/">Directory walking.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add walk</code><button type="button" data-copy="blood pkg add walk" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="watch" data-desc="Recursive filesystem watcher." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/watch/">watch</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/watch/">Recursive filesystem watcher.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add watch</code><button type="button" data-copy="blood pkg add watch" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="xml" data-desc="Incremental XML 1.0 token scanner." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/xml/">xml</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/xml/">Incremental XML 1.0 token scanner.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add xml</code><button type="button" data-copy="blood pkg add xml" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="xz" data-desc="XZ stream codec." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/xz/">xz</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/xz/">XZ stream codec.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add xz</code><button type="button" data-copy="blood pkg add xz" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="yaml" data-desc="YAML 1.2 parser and emitter." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/yaml/">yaml</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/yaml/">YAML 1.2 parser and emitter.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add yaml</code><button type="button" data-copy="blood pkg add yaml" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="zip" data-desc="ZIP reader and writer." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../packages/zip/">zip</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../packages/zip/">ZIP reader and writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add zip</code><button type="button" data-copy="blood pkg add zip" aria-label="Copy install command">Copy</button></div>
+</article></div>
+<div class="empty hidden" id="pkg-empty">Nothing in the harbor by that name. <a href="../submit/">Know a package we missed? Add it.</a></div>
+<p class="note" style="margin-top:18px">Stars are GitHub stars of the package repository, refreshed daily. A listing is not an audit or an endorsement.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

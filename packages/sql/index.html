@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sql · Blood Harbor</title>
+<meta name="description" content="sql: SQL database interface for SQLite and PostgreSQL. Install with blood pkg add sql.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/sql/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="sql · Blood Harbor">
+<meta property="og:description" content="sql: SQL database interface for SQLite and PostgreSQL. Install with blood pkg add sql.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/sql/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="sql · Blood Harbor">
+<meta name="twitter:description" content="sql: SQL database interface for SQLite and PostgreSQL. Install with blood pkg add sql.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / sql</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">sql</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">SQL database interface for SQLite and PostgreSQL.</p></div>
+<div class="panel readme"><h1 id="sql">sql</h1>
+<p><code>sql</code> is Blood's interface for SQL databases. You write a query once, decode the rows into your own structs, and run it on SQLite or PostgreSQL by choosing which database layer to provide.</p>
+<pre><code class="language-blood">@derive(sql.Row)
+pub struct Item {
+    pub id: i64,
+    pub name: str,
+}
+
+provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+    sql.exec_script("CREATE TABLE items(id INTEGER PRIMARY KEY, name TEXT NOT NULL)")?
+    let name = "alpha"
+    let created = sql"INSERT INTO items(name) VALUES($name) RETURNING id, name".returning_one&lt;Item&gt;()?
+    let found = sql"SELECT id, name FROM items WHERE id = ${created.id}".query_one&lt;Item&gt;()?
+    assert found.name == "alpha"
+}</code></pre>
+<p>Strings, numbers and other values written as <code>$name</code> or <code>${expr}</code> inside <code>sql"..."</code> are sent to the database as bound parameters. They are never pasted into the SQL text.</p>
+<h2 id="add-it">Add it</h2>
+<p><code>sql</code> holds the interface. The adapters are separate packages: <code>sql.sqlite</code> for SQLite and <code>sql.pg</code> for PostgreSQL.</p>
+<pre><code class="language-sh">blood pkg add sql
+blood pkg add sql.sqlite</code></pre>
+<p>Use <code>sql.pg</code> instead of <code>sql.sqlite</code> for PostgreSQL. These packages ask for capabilities such as the clock and file access, so each command changes nothing at first and prints the <code>Dep</code> and <code>Grant</code> lines they need. Paste the first command's lines into <code>package.blood</code> (in a workspace, <code>grants</code> go in <code>workspace.blood</code>), run the second and paste its lines too, then run <code>blood pkg lock</code>. <a href="https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/packages.md" rel="noopener noreferrer">Packages</a> explains capabilities and grants.</p>
+<h2 id="pick-a-database">Pick a database</h2>
+<p>Any function that declares <code>needs { sql.Db }</code> runs against whichever layer is in scope.</p>
+<pre><code class="language-blood">pub fn count_items() -&gt; i64 needs { sql.Db } fails { sql.Error } {
+    sql"SELECT count(*) FROM items".scalar&lt;i64&gt;()?
+}</code></pre>
+<table><thead><tr><th>Layer</th><th>Database</th></tr></thead><tbody><tr><td><code>sql.sqlite.Memory</code></td><td>A fresh in-memory SQLite database</td></tr><tr><td><code>sql.sqlite.MemoryWith(...)</code></td><td>In-memory, with options such as <code>migrations</code></td></tr><tr><td><code>sql.sqlite.Open(path, options)</code></td><td>A SQLite file</td></tr><tr><td><code>sql.pg.Open(config)</code>, <code>sql.pg.Pooled(pool)</code></td><td>A PostgreSQL connection pool</td></tr><tr><td><code>sql.Recorder(dialect)</code></td><td>A test double that records every call</td></tr></tbody></table>
+<p>A single <code>sql.sqlite.Open</code>, <code>sql.sqlite.Memory</code>, or <code>sql.sqlite.MemoryWith</code> layer can be shared across scoped <code>fork</code> tasks instead of opening one per task; see <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/sql/sqlite/README.md#transactions-and-pooling" rel="noopener noreferrer">sql.sqlite</a> for writer serialization and WAL reader pooling.</p>
+<h2 id="run-queries">Run queries</h2>
+<p>A <code>sql"..."</code> string builds a query, and these methods run it. The same names exist as functions that take SQL text and a list of values, such as <code>sql.query_one&lt;Item&gt;("SELECT id, name FROM items WHERE id = ?", [sql.int(1)])</code>. In plain SQL text, write <code>?</code> for each value, or <code>?1</code>, <code>?2</code> to use one value twice.</p>
+<table><thead><tr><th>Method</th><th>Result</th></tr></thead><tbody><tr><td><code>exec()</code></td><td>Number of rows changed</td></tr><tr><td><code>query_as&lt;T&gt;()</code></td><td>Every row, as <code>Vec&lt;T&gt;</code></td></tr><tr><td><code>query_one&lt;T&gt;()</code></td><td>Exactly one row. Fails with <code>NotFound</code> on zero rows and <code>Decode</code> on more than one</td></tr><tr><td><code>query_opt&lt;T&gt;()</code></td><td><code>Option&lt;T&gt;</code>. <code>None</code> on zero rows, <code>Decode</code> on more than one</td></tr><tr><td><code>scalar&lt;T&gt;()</code></td><td>The value of a row with one column. <code>NotFound</code> on zero rows, <code>Decode</code> on more rows or columns</td></tr><tr><td><code>scalar_opt&lt;T&gt;()</code></td><td>Like <code>scalar</code>, but <code>None</code> on zero rows or <code>NULL</code></td></tr><tr><td><code>returning_one&lt;T&gt;()</code>, <code>returning_opt&lt;T&gt;()</code>, <code>returning_all&lt;T&gt;()</code></td><td>Rows from <code>INSERT</code>, <code>UPDATE</code> or <code>DELETE ... RETURNING</code>. <code>_one</code> and <code>_opt</code> count rows like <code>query_one</code> and <code>query_opt</code></td></tr></tbody></table>
+<p><code>sql.exec_script(text)</code> runs several statements with no parameters.</p>
+<p>Pieces you can put inside <code>sql"..."</code>:</p>
+<table><thead><tr><th>Piece</th><th>Becomes</th></tr></thead><tbody><tr><td><code>$x</code>, <code>${expr}</code></td><td>One bound value</td></tr><tr><td><code>sql.list(xs)</code></td><td><code>(?, ?, ...)</code> for <code>IN</code>. An empty list is an error</td></tr><tr><td><code>sql.ident(name)</code></td><td>A checked, quoted table or column name</td></tr><tr><td><code>sql.frag(text)</code></td><td>Fixed SQL text you wrote</td></tr><tr><td><code>sql.unsafe_raw(text)</code></td><td>SQL text you chose from a fixed set, such as <code>"ASC"</code> or <code>"DESC"</code></td></tr><tr><td>Another query</td><td>Its SQL and its values</td></tr></tbody></table>
+<p>Building a query never fails. A mistake such as an empty list is returned when you run it.</p>
+<h2 id="decode-rows">Decode rows</h2>
+<p><code>@derive(sql.Row)</code> matches columns to fields by name. Fields can be <code>bool</code>, <code>i8</code> to <code>i64</code>, <code>u8</code> to <code>u64</code>, <code>f32</code>, <code>f64</code>, <code>str</code>, <code>Vec&lt;u8&gt;</code>, your own struct or enum that implements <code>sql.FromVal</code>, or an <code>Option</code> of one of these for a nullable column. Rename a column with <code>@sql.Row(column: "ord")</code>. Extra columns are ignored. A missing column fails with <code>Decode</code>.</p>
+<h2 id="transactions">Transactions</h2>
+<pre><code class="language-blood">let total = sql.tx_write(|mut tx: sql.Tx| -&gt; i64 {
+    let _ = tx.exec(sql"INSERT INTO items(name) VALUES(${"beta"})")?
+    tx.scalar&lt;i64&gt;(sql"SELECT count(*) FROM items")?
+})?</code></pre>
+<p>The transaction commits when the block returns and rolls back when it fails. <code>sql.tx</code> starts a deferred transaction, <code>sql.tx_write</code> takes the write lock up front on SQLite, and <code>sql.tx_with(mode, ...)</code> takes any <code>sql.TxMode</code>. To call your existing <code>needs { sql.Db }</code> functions inside the transaction, wrap them in <code>provide { sql.InTx(tx.id()) } { ... }</code>. Nested transactions there become savepoints, and <code>sql.exec_script</code> fails with <code>Usage</code>.</p>
+<p><code>sql.tx_retry</code> and <code>sql.tx_retry_write</code> take the total number of attempts. They run the block again, with no delay, when the database reports <code>Busy</code> or <code>Timeout</code>.</p>
+<pre><code class="language-blood">let renamed = sql.tx_retry(3, |mut tx: sql.Tx| -&gt; Result&lt;i64, sql.Error&gt; {
+    try tx.exec(sql"UPDATE items SET name = ${"delta"} WHERE name = ${"alpha"}")
+})?</code></pre>
+<p>The block must return a <code>Result</code>, so wrap its body in <code>try</code>. A bare <code>?</code> in the block fails at once without retrying. A <code>Timeout</code> during commit also retries, even if the commit went through, so keep the block safe to repeat.</p>
+<h2 id="tables">Tables</h2>
+<p><code>@derive(sql.Table)</code> adds table helpers to a struct. It also derives <code>sql.Row</code>.</p>
+<pre><code class="language-blood">@derive(sql.Table, Eq, Show)
+@sql.Table(name: "users")
+pub struct User {
+    pub id: i64,
+    @sql.Table(unique: true) pub email: str,
+    pub bio: Option&lt;str&gt;,
+}
+
+sql.exec_script(User.create_table_sql(.Sqlite))?
+let _ = User.insert(User { id: 1, email: "ada@example.com", bio: .None })?
+let found: Option&lt;User&gt; = User.find(1)?
+let email = "ada@example.com"
+let u = sql"SELECT ${User.cols()} FROM ${User.table()} WHERE ${User.c().email} = $email".query_one&lt;User&gt;()?</code></pre>
+<p>You also get <code>User.update(u)</code> and <code>User.delete(id)</code>. The <code>@sql.Table(name: ...)</code> line is required. The primary key is <code>id</code> unless a field has <code>@sql.Table(pk: true)</code>, and the struct must have one or the other. Fields also take <code>column</code>, <code>unique</code>, <code>sql_type</code> and <code>default_expr</code>.</p>
+<h2 id="filters-and-updates">Filters and updates</h2>
+<p>Optional filters drop out when they are <code>None</code>:</p>
+<pre><code class="language-blood">pub fn find_items(name: Option&lt;str&gt;, min_id: Option&lt;i64&gt;) -&gt; Vec&lt;Item&gt; needs { sql.Db } fails { sql.Error } {
+    let filter = sql.where_all([
+        sql.opt(name, |n| sql.eq(sql.ident("name"), n)),
+        sql.opt(min_id, |n| sql.ge(sql.ident("id"), n)),
+    ])
+    sql"SELECT id, name FROM items $filter ORDER BY id".query_as&lt;Item&gt;()?
+}</code></pre>
+<p>Other helpers: <code>ne</code>, <code>lt</code>, <code>le</code>, <code>gt</code>, <code>like</code>, <code>is_null</code>, <code>is_not_null</code>, <code>in_list</code>, <code>not_in_list</code>, <code>and_all</code>, <code>or_all</code>, <code>where_any</code>, <code>order_by</code>, <code>asc</code> and <code>desc</code>.</p>
+<p><code>sql.Update</code> builds an <code>UPDATE</code>. It refuses to run without a <code>WHERE</code> unless you call <code>allow_unbounded()</code>.</p>
+<pre><code class="language-blood">let u = sql.Update.new("items")?
+u.set("name", sql.text("gamma"))?
+u.where_eq("id", sql.int(1))?
+let changed = u.exec()?</code></pre>
+<p>For partial updates from a request body, derive <code>sql.Patch</code> on a struct of <code>std.FieldPatch</code> fields and call <code>sql.patch_one</code>.</p>
+<h2 id="migrations">Migrations</h2>
+<pre><code class="language-blood">let migrations: Vec&lt;sql.Migration&gt; = [
+    sql.Migration { version: 1, name: "create_notes", up: "CREATE TABLE notes(id INTEGER PRIMARY KEY, body TEXT NOT NULL)" },
+    sql.Migration { version: 2, name: "seed_note", up: "INSERT INTO notes(body) VALUES('boot')" },
+]
+let applied = sql.migrate(migrations)?</code></pre>
+<p><code>sql.migrate</code> runs each new version in its own transaction and returns how many it applied. It records each version with a checksum in <code>schema_migrations</code>. Changing an applied migration fails with <code>MigrationMismatch</code>.</p>
+<h2 id="batches-and-middleware">Batches and middleware</h2>
+<p><code>sql.batch()</code> queues several queries and runs them in order with one call to the database layer. You must run or discard a batch; the compiler rejects code that drops one. On SQLite a batch isn't atomic, so if one query fails, earlier writes stay. Use <code>b.run_in(tx)</code> inside a transaction when it must be all or nothing.</p>
+<pre><code class="language-blood">let id: i64 = 1
+let b = sql.batch()
+let ins = b.exec(sql"INSERT INTO items(id, name) VALUES($id, ${"alpha"})")
+let one = b.query_one&lt;Item&gt;(sql"SELECT id, name FROM items WHERE id = $id")
+let out = b.run()?
+let inserted = out.exec(ins)?
+let item = out.one(one)?</code></pre>
+<p>Layers you can stack on any database:</p>
+<table><thead><tr><th>Layer</th><th>Effect</th></tr></thead><tbody><tr><td><code>sql.ReadOnly</code></td><td>Allows query calls and <code>TxMode.ReadOnly</code> transactions. Fails <code>exec</code>, <code>returning_*</code>, <code>exec_script</code> and other transactions with <code>Usage</code>. It doesn't read the SQL, so a write sent through <code>query_as</code> still runs</td></tr><tr><td><code>sql.QueryBudget(max)</code></td><td>Caps the number of queries in its scope</td></tr><tr><td><code>sql.SlowLog(threshold_ms)</code></td><td>Logs queries that take at least <code>threshold_ms</code> to <code>std.Log</code> under <code>sql.slow</code></td></tr></tbody></table>
+<h2 id="limits">Limits</h2>
+<ul><li><code>sql.pg</code> uses Blood's cryptography and TLS, which are early pre-alpha and unaudited. Don't use them in production. See <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/sql/pg/README.md" rel="noopener noreferrer">sql.pg</a>.</li><li><code>sql.sqlite.Open</code> can lose the last few commits if the machine loses power. To flush every commit, run <code>sql.sqlite.Sqlite.pragma_exec("synchronous = FULL")</code> after opening. It is slower.</li><li><code>sql.sqlite</code> groups and joins with a fixed hash key, so crafted data can make queries slow. Take care with values from untrusted users.</li><li>Adapters exist for SQLite and PostgreSQL only. <code>Mysql</code> and <code>Duckdb</code> are dialects that queries can render for, with no adapter. <code>sql.migrate</code> can't apply migrations on MySQL.</li><li><code>sql.frag</code> and <code>sql.unsafe_raw</code> paste text into SQL. Never pass user input to them.</li><li>Migrations only go forward, and only one migrator may run at a time. Versions must be positive and ascending. A new version lower than one already applied fails with <code>Usage</code>, and so does a script with its own <code>BEGIN</code>, <code>COMMIT</code> or other transaction statement.</li><li>Run a nested <code>sql.tx</code>, <code>sql.tx_write</code> or <code>sql.tx_retry</code> inside <code>provide { sql.InTx(tx.id()) }</code>, from a separate <code>needs { sql.Db }</code> function, not directly in that block. Without <code>InTx</code> it starts a second transaction. SQLite then fails with <code>Busy</code>, and PostgreSQL runs it on another connection.</li><li>If a savepoint inside <code>sql.InTx</code> fails to roll back, the transaction is marked broken and later calls fail with <code>Transaction</code>. Don't catch that error and carry on, because the outer commit can still succeed.</li><li><code>u64</code> values above <code>std.i64.MAX</code> fail with <code>Usage</code>.</li><li><code>sql.load_many</code> and <code>sql.load_many_chunked</code> load child rows for a list of parent ids and group them in a map that crafted keys can slow down. When the ids come from users, use <code>sql.load_many_with_key</code> or <code>sql.load_many_chunked_with_key</code> with a secret key from <code>std.crypto.SipKey.random()</code>.</li><li>PostgreSQL behind PgBouncer transaction or statement pooling needs <code>stmt_cache: sql.StmtCache.Off</code> in its pool config.</li></ul>
+<h2 id="errors">Errors</h2>
+<table><thead><tr><th><code>sql.Error</code></th><th>Meaning</th></tr></thead><tbody><tr><td><code>Connection</code></td><td>The connection or its I/O failed</td></tr><tr><td><code>Busy</code></td><td>The database is locked; worth retrying</td></tr><tr><td><code>Timeout</code></td><td>The operation timed out; worth retrying</td></tr><tr><td><code>UniqueViolation</code></td><td>A unique constraint failed</td></tr><tr><td><code>ForeignKeyViolation</code></td><td>A foreign key constraint failed</td></tr><tr><td><code>Constraint</code></td><td>Another constraint failed</td></tr><tr><td><code>Syntax { at }</code></td><td>Malformed SQL. <code>at</code> is the position the database or builder reported, or <code>0</code> when it gave none</td></tr><tr><td><code>NotFound</code></td><td>No row where one was required</td></tr><tr><td><code>Decode</code></td><td>A value or row didn't match the target type</td></tr><tr><td><code>Transaction</code></td><td>The transaction is closed, unknown or broken</td></tr><tr><td><code>MigrationMismatch { version }</code></td><td>An applied migration changed</td></tr><tr><td><code>Usage</code></td><td>The call was used wrongly</td></tr><tr><td><code>Internal</code></td><td>An unexpected failure, such as a corrupt SQLite file or a full disk</td></tr></tbody></table>
+<h2 id="more">More</h2>
+<ul><li><a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/sql/sqlite/README.md" rel="noopener noreferrer">sql.sqlite</a>: SQLite layers, pooling and options</li><li><a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/sql/pg/README.md" rel="noopener noreferrer">sql.pg</a>: PostgreSQL pool and configuration</li><li><a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/bsqlite/README.md" rel="noopener noreferrer">bsqlite</a>: the SQLite engine under <code>sql.sqlite</code></li><li><a href="https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/packages.md" rel="noopener noreferrer">Packages</a>: adding dependencies and capabilities</li></ul><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/sql/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/sql/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add sql</code><button type="button" data-copy="blood pkg add sql" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/sql" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Databases</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/sql" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Databases</h2></div><div class="grid g4"><article class="card pcard" data-name="bsqlite" data-desc="SQLite 3 reader, transaction engine and WAL writer." data-kind="first-party" data-cat="Databases" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/bsqlite/">bsqlite</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/bsqlite/">SQLite 3 reader, transaction engine and WAL writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Databases</span></div>
+<div class="cmd"><code>blood pkg add bsqlite</code><button type="button" data-copy="blood pkg add bsqlite" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="kv" data-desc="LSM key/value engine with WAL and sorted tables." data-kind="first-party" data-cat="Databases" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/kv/">kv</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/kv/">LSM key/value engine with WAL and sorted tables.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Databases</span></div>
+<div class="cmd"><code>blood pkg add kv</code><button type="button" data-copy="blood pkg add kv" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="pg" data-desc="PostgreSQL client." data-kind="first-party" data-cat="Databases" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/pg/">pg</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/pg/">PostgreSQL client.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Databases</span></div>
+<div class="cmd"><code>blood pkg add pg</code><button type="button" data-copy="blood pkg add pg" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="redis" data-desc="RESP2/RESP3 codec and Redis client." data-kind="first-party" data-cat="Databases" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/redis/">redis</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/redis/">RESP2/RESP3 codec and Redis client.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Databases</span></div>
+<div class="cmd"><code>blood pkg add redis</code><button type="button" data-copy="blood pkg add redis" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

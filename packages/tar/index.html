@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tar · Blood Harbor</title>
+<meta name="description" content="tar: USTAR, GNU and PAX tar reader and writer. Install with blood pkg add tar.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/tar/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="tar · Blood Harbor">
+<meta property="og:description" content="tar: USTAR, GNU and PAX tar reader and writer. Install with blood pkg add tar.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/tar/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="tar · Blood Harbor">
+<meta name="twitter:description" content="tar: USTAR, GNU and PAX tar reader and writer. Install with blood pkg add tar.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / tar</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">tar</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">USTAR, GNU and PAX tar reader and writer.</p></div>
+<div class="panel readme"><h1 id="tar">tar</h1>
+<p><code>tar.Reader</code> accepts arbitrary chunks of USTAR, GNU or PAX. <code>tar.Writer</code> emits those formats into a caller-owned batch. Neither needs filesystem or process access (<code>caps: []</code>).</p>
+<h2 id="write-an-archive">Write an archive</h2>
+<pre><code class="language-blood">let out: Vec&lt;u8&gt; = []
+let w = tar.Writer.new()
+w.write_entry(tar.Header.dir("notes"), b"", mut out)?
+w.write_entry(tar.Header.file("notes/today", 5), b"hello", mut out)?
+w.write_entry(tar.Header.symlink("notes/latest", "today"), b"", mut out)?
+w.finish(mut out)?</code></pre>
+<p>For a large file, call <code>begin_entry</code>, then <code>write_data</code> for each chunk and <code>end_entry</code> for alignment. Send and clear <code>out</code> as you go. <code>pass_data</code> checks and counts a borrowed slice without appending it: flush the preceding batch and send the returned bytes directly. <code>EntryOverrun</code> and <code>EntryUnderrun</code> report the declared and actual counts. <code>finish</code> consumes the writer and appends two zero blocks. Only regular files can carry payloads.</p>
+<p><code>Writer.for_format(format, opts)</code> selects a representation:</p>
+<table><thead><tr><th>Format</th><th>Names and links</th><th>Numbers and time</th></tr></thead><tbody><tr><td><code>.Pax</code> (default)</td><td>USTAR plus UTF-8 <code>path</code> and <code>linkpath</code> records when needed</td><td>Decimal overrides, nanosecond precision</td></tr><tr><td><code>.Ustar</code></td><td>100-byte name with optional 155-byte prefix; 100-byte link</td><td>Octal, nonnegative whole seconds, maximum file size 8 GiB minus 1</td></tr><tr><td><code>.Gnu</code></td><td><code>K</code> and <code>L</code> LongLink records, no prefix</td><td>Octal or base-256, signed whole seconds</td></tr></tbody></table>
+<p>A directory's trailing slash counts toward the limits. The whole-second writers refuse a nonzero <code>mtime_nsec</code>; choose the rounding policy before calling them. <code>Header.mtime</code> is a signed <strong>floor</strong> second. For example, <code>-0.25</code> is <code>mtime: -1, mtime_nsec: 750_000_000</code>. A value outside the chosen format fails before the writer appends any part of the entry.</p>
+<p><code>Writer.with_globals(move globals, opts)</code> emits one PAX <code>g</code> header before the first entry. Member values that differ get local <code>x</code> records. When <code>opts.validate_paths</code> is <code>true</code> (the default), a non-empty <code>Globals.path</code> is normalized before emitting the <code>g</code> header and compared against members in normalized form; with <code>validate_paths: false</code>, it is emitted and compared verbatim (still subject to <code>max_path_bytes</code> and no interior NULs). The reader resolves <code>path</code>, <code>linkpath</code>, <code>size</code>, <code>mtime</code>, <code>uid</code>, <code>gid</code>, <code>uname</code> and <code>gname</code> before checking the effective entry. Local <code>x</code> values override global <code>g</code> records, which override fixed header fields; an empty <code>x</code> value cancels inheritance of <code>g</code> for that key and falls back to the fixed field. GNU <code>L</code>/<code>K</code> records override fixed fields when PAX leaves that key unset (or cleared in <code>g</code>), and must agree with any active <code>x</code> or <code>g</code> value for the same field: a conflicting PAX (including an empty <code>x</code>) and GNU pair is refused as <code>PaxMalformed</code>, because GNU tar and libarchive/bsdtar/Python disagree on which wins. Global path, link and size defaults are GNU extensions; prefer local records for portable archives.</p>
+<h2 id="drain-every-input-chunk">Drain every input chunk</h2>
+<pre><code class="language-blood">let r = tar.Reader.new()
+for chunk in archive_chunks {
+    r.push(chunk)
+    loop {
+        match r.next()? {
+            .Entry(h) =&gt; begin(h)?,
+            .Data { at, len } =&gt; consume(r.buffer()[at..at + len])?,
+            .EntryEnd =&gt; end_member()?,
+            .NeedMore | .End =&gt; break,
+        }
+    }
+}
+r.expect_end()?</code></pre>
+<p>Here <code>begin</code>, <code>consume</code> and <code>end_member</code> are the caller's callbacks. Every member, including an empty file, ends with <code>EntryEnd</code>. Data offsets are valid until the next reader mutation. <code>Reader.fill</code> lets a source append directly to the carry buffer. For a seekable plain stream, after <code>NeedMore</code>, <code>skip_data()</code> returns the unread payload length and advances the reader by that amount. Seek the source forward by exactly that many bytes before feeding it again. The reader still consumes alignment.</p>
+<p>For explicit directories (type <code>5</code>), only the fixed header's <code>size</code> field can describe an allocation limit. The reader validates that field, then ignores it for payload length and <code>max_entry_bytes</code>. A nonzero per-entry (<code>x</code>) or global (<code>g</code>) PAX <code>size</code> fails with <code>UnsupportedType</code>. Accepted directories have zero payload bytes, so the next block is a header or end marker.</p>
+<p><code>End</code> means the reader has seen two complete 512-byte zero blocks. Keep reading the source through physical EOF. Finalize any outer decoder, drain its remaining output, then call <code>expect_end</code>. Extra zero padding is fine. Nonzero trailing bytes, including a concatenated archive, fail with <code>WrongState</code>. A cut inside an entry or metadata record, a missing marker, and a single zero block fail with <code>Truncated</code>. A failed <code>next</code> poisons the reader. Errors identify the block offset or member size mismatch.</p>
+<h2 id="choose-the-namespace-checks">Choose the namespace checks</h2>
+<p>The default rejects absolute paths, drive prefixes, NUL, backslashes and every <code>..</code> component in entry and hardlink names. It normalizes repeated separators and <code>.</code> and skips a root directory entry. A symlink can begin with <code>..</code> components only up to the depth of its parent. A <code>..</code> after descent is refused. Paths and link text must be UTF-8.</p>
+<p>Tracked names fold ASCII case by default (<code>fold_ascii_case</code>), as APFS and NTFS do, on every host. <code>x/A</code> and <code>x/a</code> are one name, so a symlink <code>x/A</code> guards <code>x/a/...</code> and <code>Foo</code> after <code>foo</code> is a duplicate under <code>Options.extract()</code>. Entries keep their stored spelling. Non-ASCII case and NFC/NFD forms are not unified. Set <code>fold_ascii_case: false</code> only when the destination filesystem is known to be case-sensitive.</p>
+<ul><li><code>Options.standard()</code> tracks names and ancestors across entries. It admits regular file updates and forward hardlinks while refusing writes through symlink ancestors. It normalizes hardlink targets and refuses hardlinks whose target is a directory.</li><li><code>Options.extract()</code> additionally rejects duplicates, file/directory conflicts and hardlinks that do not name a previously admitted file. A child may precede its explicit directory. Use descriptor-relative, no-follow filesystem operations too.</li><li><code>Members.DirectoryIndex</code> charges the same path budget but retains only directories and symlinks. An extracting caller <strong>must</strong> enforce exclusive leaf creation and verify each hardlink source is an existing regular file under a pinned root.</li><li><code>Options.raw()</code> preserves stored paths and root entries for inspection. It skips path and link validation. Never use those names directly as extraction paths.</li></ul>
+<p>Defaults cap an entry at <code>2^63 - 1</code> payload bytes, each extension at 64 KiB, global PAX bodies at 1 MiB total, each PAX body at 128 records and each path, link or owner field at 4 KiB. The index admits at most 1,048,576 keys and 64 MiB of key bytes. The caller controls the size of each input chunk and any aggregate payload budget. The reader never allocates a payload from a declared size.</p>
+<p>The reader also accepts V7 headers and historical signed checksums unless disabled. It refuses devices, FIFOs, sparse representations and other unsupported types. Unknown PAX attributes such as extended filesystem attributes are skipped.</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/tar/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/tar/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add tar</code><button type="button" data-copy="blood pkg add tar" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/tar" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Compression and archives</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/tar" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Compression and archives</h2></div><div class="grid g4"><article class="card pcard" data-name="brotli" data-desc="RFC 7932 Brotli decoder." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/brotli/">brotli</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/brotli/">RFC 7932 Brotli decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add brotli</code><button type="button" data-copy="blood pkg add brotli" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="lz4" data-desc="LZ4 block and frame compression." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/lz4/">lz4</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/lz4/">LZ4 block and frame compression.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add lz4</code><button type="button" data-copy="blood pkg add lz4" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="snappy" data-desc="Snappy compression." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/snappy/">snappy</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/snappy/">Snappy compression.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add snappy</code><button type="button" data-copy="blood pkg add snappy" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="xz" data-desc="XZ stream codec." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/xz/">xz</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/xz/">XZ stream codec.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add xz</code><button type="button" data-copy="blood pkg add xz" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

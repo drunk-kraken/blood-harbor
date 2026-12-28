@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cbor · Blood Harbor</title>
+<meta name="description" content="cbor: RFC 8949 CBOR encoder and bounded decoder. Install with blood pkg add cbor.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/cbor/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="cbor · Blood Harbor">
+<meta property="og:description" content="cbor: RFC 8949 CBOR encoder and bounded decoder. Install with blood pkg add cbor.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/cbor/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="cbor · Blood Harbor">
+<meta name="twitter:description" content="cbor: RFC 8949 CBOR encoder and bounded decoder. Install with blood pkg add cbor.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / cbor</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">cbor</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">RFC 8949 CBOR encoder and bounded decoder.</p></div>
+<div class="panel readme"><h1 id="cbor">cbor</h1>
+<p>Pure-Blood, zero-<code>unsafe</code> RFC 8949 Concise Binary Object Representation (CBOR) encoder, bounded decoder, Core Deterministic Encoding (RFC 8949 §4.2) encoder/validator, flat-arena tape DOM (<code>Doc</code>), owned <code>Value</code> tree, and incremental chunked <code>StreamDecoder</code> (<code>namespace cbor</code>, <code>caps: []</code>, zero FFI, zero dependencies beyond <code>std</code>).</p>
+<h2 id="architecture--api">Architecture &amp; API</h2>
+<p>Four layers cover streaming, zero-copy DOM, and ergonomic tree workflows without duplicating wire rules:</p>
+<ul><li><strong>Pull / Zero-Copy Streaming Decoder (<code>decoder.blood</code>):</strong> <code>Decoder</code> (<code>Copy</code>) iterates raw CBOR <code>Event</code>s via <code>next</code> or a block-expanded callback loop (<code>for_each</code>), plus typed readers (<code>u64</code>, <code>neg</code>, <code>i64</code>, <code>bool</code>, <code>null</code>, <code>f64</code>, <code>bytes_slice</code>, <code>bytes</code>, <code>str_slice</code>, <code>text</code>, <code>array</code>, <code>map</code>, <code>tag</code>, <code>break_code</code>, <code>peek_kind</code>, <code>skip</code>, <code>expect_end</code>) and single-pass <code>validate(data, options)</code> with zero heap allocations for depth <code>&lt;= 64</code> unless unsorted duplicate-key tracking (<code>reject_duplicate_keys</code> without both <code>require_sorted_keys</code> and unique wire keys via <code>require_canonical &amp;&amp; !allow_indefinite</code>) is enabled (verified for deterministic depth-1 input via <code>@budget(max_heap_allocs: 0)</code>).</li><li><strong>Flat-Arena Tape DOM (<code>doc.blood</code>):</strong> <code>Doc</code> parses one complete CBOR item into a flat 16-byte <code>TapeNode</code> buffer with zero-copy <code>(offset, len)</code> spans for definite byte/text strings, lazy <code>scratch</code> concatenation only when indefinite-length strings occur, <code>O(1)</code> container skipping (<code>subtree_end</code> / <code>next_sibling</code>), reusable capacity (<code>Doc.parse_into</code>), typed accessors (<code>as_u64</code>, <code>as_neg</code>, <code>as_i64</code>, <code>as_bool</code>, <code>as_f64</code>, <code>as_bytes</code>, <code>as_str_bytes</code>, <code>as_str</code>, <code>tag_number</code>, <code>tag_child</code>, <code>array_iter</code>, <code>map_iter</code>, <code>get_text</code>, <code>get_u64</code>), RFC 8742 sequence progress (<code>consumed_bytes</code>), and direct <code>Doc.encode</code> / <code>Doc.encode_deterministic</code>.</li><li><strong>Incremental Chunked Stream (<code>stream.blood</code>):</strong> <code>StreamDecoder</code> accepts arbitrarily split chunks via <code>push</code> / <code>try_push</code> (with non-poisoning <code>BufferTooLarge</code> backpressure) and <code>finish()</code>, yielding events via <code>next</code> or a register-hoisted block-expanded <code>drain</code> callback (<code>Step.NeedMore</code> / <code>Step.Eof</code>) while enforcing container/tag framing, indefinite chunk rules, UTF-8 validity, exact <code>max_bytes</code>/<code>max_items</code> limits, bounded key memory, semantic duplicate-key rejection, and deterministic key ordering across 1-byte boundaries.</li><li><strong>Encoder &amp; Owned Tree (<code>encoder.blood</code>, <code>value.blood</code>, <code>float16.blood</code>):</strong><ul><li><code>Encoder</code> writes minimal-width headers across all 8 major types, definite and indefinite</li></ul>
+<p>containers/strings, explicit <code>f16_bits</code> / <code>f32</code> / <code>f64</code> or RFC 8949 §4.1/4.2.1 <code>float_preferred</code> (exact binary16/32/64 reduction with canonical NaN <code>0xf9 0x7e 0x00</code>), standard <code>Encoder.value</code>, and deterministic <code>Encoder.value_deterministic</code>.</p>
+<ul><li><code>Value</code> + top-level <code>decode</code>, <code>decode_with</code>, <code>decode_deterministic</code>, <code>encode</code>, and</li></ul>
+<p><code>encode_deterministic</code>.</p>
+<ul><li>Exact integer-bit <code>f16_to_f64</code>, <code>f16_to_f32</code>, <code>f64_to_f16_exact</code>, <code>f64_to_f32_exact</code>, and</li></ul>
+<p><code>f32_fits_f16</code> (exhaustively verified across all 65,536 <code>u16</code> patterns).</p></li></ul>
+<h2 id="bounded-decoding--rfc-8949-compliance">Bounded Decoding &amp; RFC 8949 Compliance</h2>
+<p><code>Options</code> governs decoding and validation policy (<code>Decoder.new</code> checks <code>max_bytes</code>, <code>expect_end</code> checks <code>allow_trailing</code>, and <code>Decoder</code> <code>next</code>/<code>for_each</code>/typed readers enforce <code>max_items</code>, <code>max_string_bytes</code> including assembled indefinite strings in <code>bytes</code>/<code>text</code>, <code>allow_indefinite</code>, and <code>require_canonical</code>, omitting <code>max_depth</code>, map-key ordering/uniqueness, and container framing; <code>bytes_slice</code>/<code>str_slice</code> reject indefinite strings even when <code>allow_indefinite</code> is true; <code>Decoder.skip</code> enforces container and map-key policy on one item; <code>validate</code>, <code>Doc</code>, <code>decode_with</code>, and <code>StreamDecoder</code> enforce the full policy):</p>
+<table><thead><tr><th>Field</th><th>Default (<code>Options.standard()</code>)</th><th><code>Options.deterministic()</code></th></tr></thead><tbody><tr><td><code>max_bytes</code> (slice cap; cumulative decoded cap in <code>StreamDecoder</code> and default <code>try_push</code> <code>max_buffer_bytes</code>, while <code>push</code> does not cap buffered bytes)</td><td><code>16_777_216</code> (16 MiB)</td><td><code>16_777_216</code></td></tr><tr><td><code>max_depth</code></td><td><code>64</code></td><td><code>64</code></td></tr><tr><td><code>max_items</code></td><td><code>1_048_576</code></td><td><code>1_048_576</code></td></tr><tr><td><code>max_string_bytes</code></td><td><code>16_777_216</code> (16 MiB)</td><td><code>16_777_216</code></td></tr><tr><td><code>allow_indefinite</code></td><td><code>true</code></td><td><code>false</code></td></tr><tr><td><code>require_canonical</code></td><td><code>false</code></td><td><code>true</code></td></tr><tr><td><code>require_sorted_keys</code></td><td><code>false</code></td><td><code>true</code></td></tr><tr><td><code>reject_duplicate_keys</code></td><td><code>false</code></td><td><code>true</code></td></tr><tr><td><code>allow_trailing</code></td><td><code>false</code> (<code>true</code> in <code>Options.sequence()</code>)</td><td><code>false</code></td></tr></tbody></table>
+<ul><li>Rejects hostile length/count allocation bombs (<code>9a ff ff ff ff</code>, <code>ba ff ff ff ff</code>, etc.) in <code>O(1)</code> before reserving memory.</li><li>Enforces RFC 8949 well-formedness: rejects reserved additional info <code>28..=30</code>, indefinite major types <code>0</code>/<code>1</code>/<code>6</code>, simple values <code>0xf8 0x00..0x1f</code>, unexpected breaks, odd-length indefinite maps, invalid/nested chunks inside indefinite byte/text strings, and invalid RFC 3629 UTF-8 (including multi-byte scalars split across indefinite text chunks).</li><li>Enforces RFC 8949 §4.2.1 deterministic map key sorting (bytewise lexicographic order of deterministic key encodings) and duplicate-key rejection.</li></ul>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">let enc = cbor.Encoder.new()
+enc.map(2)
+enc.text("id")
+enc.u64(42)
+enc.text("score")
+enc.float_preferred(1.5)
+let wire = enc.finish()
+
+let doc = cbor.Doc.parse_deterministic(wire.view_of())?
+let score_id = doc.get_text(doc.root(), wire.view_of(), "score")
+if score_id is .Some(id) {
+    assert doc.as_f64(id) == .Some(1.5)
+}</code></pre>
+<h2 id="verification">Verification</h2>
+<pre><code class="language-sh">blood check pkg/cbor/
+blood lint pkg/cbor/
+blood test pkg/cbor/
+blood test --release pkg/cbor/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/cbor/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/cbor/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add cbor</code><button type="button" data-copy="blood pkg add cbor" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/cbor" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Data formats</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/cbor" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Data formats</h2></div><div class="grid g4"><article class="card pcard" data-name="arrow" data-desc="Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/arrow/">arrow</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/arrow/">Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add arrow</code><button type="button" data-copy="blood pkg add arrow" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="config" data-desc=".env and TOML configuration with provenance and layered merging." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/config/">config</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/config/">.env and TOML configuration with provenance and layered merging.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add config</code><button type="button" data-copy="blood pkg add config" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="csv" data-desc="Byte-oriented CSV and TSV reader and writer." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/csv/">csv</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/csv/">Byte-oriented CSV and TSV reader and writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add csv</code><button type="button" data-copy="blood pkg add csv" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="gguf" data-desc="GGUF v2/v3 header, metadata and tensor-table reader." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/gguf/">gguf</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/gguf/">GGUF v2/v3 header, metadata and tensor-table reader.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add gguf</code><button type="button" data-copy="blood pkg add gguf" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

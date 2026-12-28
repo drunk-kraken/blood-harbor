@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>log · Blood Harbor</title>
+<meta name="description" content="log: Structured logging sinks and combinators. Install with blood pkg add log.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/log/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="log · Blood Harbor">
+<meta property="og:description" content="log: Structured logging sinks and combinators. Install with blood pkg add log.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/log/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="log · Blood Harbor">
+<meta name="twitter:description" content="log: Structured logging sinks and combinators. Install with blood pkg add log.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / log</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">log</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Structured logging sinks and combinators.</p></div>
+<div class="panel readme"><h1 id="log">log</h1>
+<p>Standard-library-only structured logging and tracing sinks and combinators for <code>std.Log</code> (<code>Ring</code>, <code>Stderr</code>, <code>File</code>, <code>Filter</code>, <code>Filter.By</code>, <code>With</code>), with no external dependencies or FFI. The package declares <code>caps: [.Clock, .Env, .Fs, .Stdio]</code>: every sink needs <code>.Clock</code>, <code>File</code> also needs <code>.Fs</code>, <code>Stderr</code> needs <code>.Stdio</code>, and <code>Filter.Spec.from_env</code> needs <code>.Env</code>.</p>
+<p>The optional async-batched OTLP/HTTP Protobuf exporter lives in the separate <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/log/otlp/" rel="noopener noreferrer"><code>pkg/log/otlp</code></a> child package (<code>log.otlp</code>), which needs <code>.Net</code> and more for its <code>http</code> dependency (alongside <code>log</code>, <code>proto</code>, and <code>schedule</code>), so this root package stays dependency-free and never needs <code>.Net</code>.</p>
+<h2 id="public-types-and-layers">Public types and layers</h2>
+<ul><li><code>Ring</code> / <code>Ring.Buffer</code> — bounded in-memory sink and its embeddable buffer handle (<code>new</code>, <code>with_min_level</code>, <code>len</code>, <code>cap</code>, <code>dropped</code>, <code>clear</code>, <code>snapshot</code>, <code>drain</code>, <code>close</code>)</li><li><code>Stderr</code> / <code>Stderr.Config</code> / <code>Stderr.Format</code> / <code>Stderr.Control</code> — stderr sink, its configuration, line format, and <code>Stderr.dropped()</code> control surface</li><li><code>File</code> / <code>File.Config</code> / <code>File.Control</code> — append-mode JSONL file sink with rotation, <code>create_parent_dir</code>, <code>File.dropped()</code>, and <code>File.clear()</code></li><li><code>Filter</code>, <code>Filter.Spec</code>, <code>Filter.Rule</code>, <code>Filter.By</code> — minimum-level and prefix filtering layers plus <code>Filter.Spec.with_rule</code> / <code>Filter.Spec.from_env</code></li><li><code>With</code> — prepends static contextual fields to inner events and spans</li><li><code>Record.Kind</code>, <code>OwnedRecord</code>, <code>OwnedField</code>, <code>OwnedValue</code> — owned record model</li></ul>
+<h2 id="files">Files</h2>
+<ul><li><code>record.blood</code>, <code>format.blood</code> — structured log records and formatting</li><li><code>ring.blood</code>, <code>stderr.blood</code>, <code>file.blood</code> — in-memory ring, stderr, and JSONL file sinks</li><li><code>filter.blood</code>, <code>with.blood</code> — filtering and contextual field combinators</li></ul>
+<h2 id="tests">Tests</h2>
+<pre><code class="language-sh">blood check pkg/log/
+blood test pkg/log/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/log/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/log/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add log</code><button type="button" data-copy="blood pkg add log" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/log" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Systems and testing</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/log" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Systems and testing</h2></div><div class="grid g4"><article class="card pcard" data-name="abi" data-desc="Layout calculation and header generation for C11, Metal, WGSL and HLSL." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/abi/">abi</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/abi/">Layout calculation and header generation for C11, Metal, WGSL and HLSL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add abi</code><button type="button" data-copy="blood pkg add abi" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="binfmt" data-desc="Readers and writers for native toolchain binary formats." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/binfmt/">binfmt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/binfmt/">Readers and writers for native toolchain binary formats.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add binfmt</code><button type="button" data-copy="blood pkg add binfmt" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="core" data-desc="Shared value types and content-addressed helpers." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/core/">core</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/core/">Shared value types and content-addressed helpers.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add core</code><button type="button" data-copy="blood pkg add core" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="git" data-desc="Read-only local Git library." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/git/">git</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/git/">Read-only local Git library.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add git</code><button type="button" data-copy="blood pkg add git" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

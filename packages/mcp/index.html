@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mcp · Blood Harbor</title>
+<meta name="description" content="mcp: Model Context Protocol server core. Install with blood pkg add mcp.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/mcp/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="mcp · Blood Harbor">
+<meta property="og:description" content="mcp: Model Context Protocol server core. Install with blood pkg add mcp.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/mcp/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="mcp · Blood Harbor">
+<meta name="twitter:description" content="mcp: Model Context Protocol server core. Install with blood pkg add mcp.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / mcp</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">mcp</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Model Context Protocol server core.</p></div>
+<div class="panel readme"><h1 id="pkgmcp-and-pkgmcpstdio"><code>pkg/mcp</code> and <code>pkg/mcp/stdio</code></h1>
+<p>Pure-Blood, zero-<code>unsafe</code>, sans-I/O Model Context Protocol (MCP) server core (<code>namespace mcp</code>, <code>caps: []</code>) layered on <code>pkg/jsonrpc</code>, paired with a thin newline-delimited JSON-RPC transport (<code>pkg/mcp/stdio</code>, <code>namespace mcp.stdio</code>, <code>caps: [.Stdio]</code>).</p>
+<p>Instead of storing callbacks or erasing effects behind a trait, <code>mcp.Session</code> answers protocol requests (<code>server/discover</code>, <code>initialize</code>, <code>ping</code>, cached <code>*/list</code>, <code>logging/setLevel</code>) directly and yields typed <code>mcp.Event</code> values to your own loop. Handlers run with arbitrary <code>needs</code>, <code>fails</code>, mutable local state, and <code>std.mem.Arena</code>.</p>
+<h2 id="supported-protocol-surface">Supported protocol surface</h2>
+<ul><li><strong>Versions (dual-era):</strong> <code>2025-06-18</code>, <code>2025-11-25</code>, and <code>2026-07-28</code> (default/latest).<ul><li><em>Modern era (<code>2026-07-28</code>, <code>Version.Era.Modern</code>):</em> stateless and handshake-free. Every request</li></ul>
+<p>carries <code>params._meta["io.modelcontextprotocol/protocolVersion"]</code> and required <code>params._meta["io.modelcontextprotocol/clientCapabilities"]</code> (plus optional <code>clientInfo</code> and <code>logLevel</code>, surfaced on <code>RequestMetadata</code>). Discovery uses <code>server/discover</code>; removed methods (<code>initialize</code>, <code>ping</code>, <code>logging/setLevel</code>) return <code>-32601</code>. Unknown or handshake-era versions sent in <code>_meta</code> return <code>ERROR_UNSUPPORTED_PROTOCOL_VERSION</code> (<code>-32022</code>) with <code>data: {"supported":[...],"requested":"..."}</code> (newest to oldest).</p>
+<ul><li><em>Handshake era (<code>2025-06-18</code>, <code>2025-11-25</code>, <code>Version.Era.Handshake</code>):</em> legacy <code>initialize</code></li></ul>
+<p>negotiates up to <code>Version.latest_handshake()</code> (<code>2025-11-25</code>). Clients requesting older, unknown, or modern versions (such as <code>2024-11-05</code>, <code>2026-07-28</code>, or <code>2099-01-01</code>) via <code>initialize</code> negotiate to <code>2025-11-25</code>.</p></li><li><strong>Lifecycle:</strong> legacy handshake sessions follow <code>Uninitialized -&gt; Initializing -&gt; Ready</code>; <code>ping</code> works in every phase; pipelined requests are accepted in <code>Initializing</code> and <code>Ready</code>; capabilities are snapshotted at <code>initialize</code>; unsolicited notifications (<code>log</code>, <code>*/list_changed</code>) queue only in <code>Ready</code>. Modern <code>2026-07-28</code> requests never require <code>initialize</code>, do not mutate <code>Session.phase()</code>, and compute capabilities live from the current <code>Catalog</code> and <code>Session.Config</code>.</li><li><strong>Modern result envelope &amp; caching:</strong> every <code>2026-07-28</code> result includes <code>"resultType":"complete"</code> and <code>_meta["io.modelcontextprotocol/serverInfo"]</code>. <code>CacheableResult</code> methods (<code>server/discover</code>, <code>tools/list</code>, <code>resources/list</code>, <code>resources/templates/list</code>, <code>resources/read</code>, <code>prompts/list</code>) also include <code>ttlMs</code> and <code>cacheScope</code> configured session-wide via <code>Session.Config.cache</code> (<code>CachePolicy</code> and <code>CachePolicy.Scope</code>, defaulting to <code>ttl: .None</code> / <code>"ttlMs":0</code> and <code>.Private</code>). Negative durations fail <code>Session.new</code> with <code>Error.Kind.InvalidConfig</code>; sub-millisecond durations truncate toward zero. Because this setting covers dynamic <code>resources/read</code> contents as well as discovery and lists, set <code>.Public</code> only when no cacheable response is user-specific (it allows shared caches to reuse responses across authorization contexts). <code>tools/call</code> and <code>prompts/get</code> are uncached.</li><li><strong>Primitives:</strong> tools (<code>inputSchema</code>, <code>outputSchema</code>, <code>structuredContent</code>, <code>Tool.Annotations</code>, <code>isError</code>), resources (static or dynamic), static URI templates, prompts (static or dynamic, with <code>Vec&lt;(str, str)&gt;</code> arguments to avoid unseeded map HashDoS), and cursor-based <code>Page&lt;T&gt;</code>. On modern <code>resources/read</code> calls, <code>ERROR_RESOURCE_NOT_FOUND</code> (<code>-32002</code>) is translated automatically to <code>-32602</code> (<code>jsonrpc.ERR_INVALID_PARAMS</code>) per SEP-2164 while preserving <code>message</code> and <code>data</code>.</li><li><strong>Notifications &amp; hooks:</strong> inbound <code>notifications/cancelled</code> (with bounded FIFO recent-cancellation tracking), request <code>_meta.progressToken</code> (string or integer <code>i64</code>; notification <code>_meta</code> stays an open JSON object), outbound <code>notifications/progress</code> via <code>Session.notify_progress(call, Progress { progress, total, message })</code> (using the token stored for <code>call</code> and requiring strictly increasing finite <code>progress</code>), legacy <code>logging/setLevel</code> + <code>Session.log</code>, per-request <code>Session.log_call</code> (emits <code>Outbound.Kind.CallNotification(call)</code>; modern calls require <code>_meta["io.modelcontextprotocol/logLevel"]</code> and are suppressed when absent), automatic <code>*/list_changed</code> on <code>Session.set_catalog</code>, and manual <code>Session.notify_list_changed(ListKind)</code> for dynamic lists. <code>server/discover</code> omits <code>listChanged</code> in <code>2026-07-28</code> until <code>subscriptions/listen</code> is implemented.</li><li><strong>Out of scope for <code>2026-07-28</code>:</strong> <code>subscriptions/listen</code>, <code>input_required</code> multi-round-trip results, <code>io.modelcontextprotocol/tasks</code>, and non-object <code>structuredContent</code> (and non-object <code>outputSchema</code>).</li><li><strong>Framing &amp; safety:</strong> <code>id: null</code> and JSON-RPC batches are rejected with <code>-32600</code> (malformed batches such as <code>[1, bad</code> return <code>-32700</code>). Invalid UTF-8 and lone UTF-16 surrogates return <code>-32700</code>. Error responses with an unreadable <code>id</code> omit <code>"id"</code> once <code>2025-11-25</code> is negotiated or a modern <code>_meta["io.modelcontextprotocol/protocolVersion"]</code> string has been seen (and emit <code>"id":null</code> otherwise, such as while <code>Uninitialized</code> or on <code>2025-06-18</code>). <code>Schema</code> and <code>JsonObject</code> are sealed, validated, and compacted with no <code>\r</code> or <code>\n</code> while preserving exact number lexemes. <code>Schema</code> validates strict JSON syntax (UTF-8, no lone surrogates) and top-level <code>"type": "object"</code> only; callers own full JSON Schema dialect validation, input validation, and output conformance. <code>LineFramer</code> strips a trailing <code>\r</code>, skips blank lines, flushes a non-empty final line at EOF, and discards overlong lines in O(1) memory until <code>\n</code>.</li><li><strong>Single size limit:</strong> <code>mcp.stdio.Runner</code> reads <code>session.max_message_bytes()</code> (default 4 MiB) as the single source of truth for inbound line length. <code>mcp.stdio.Config</code> only sets <code>read_chunk_bytes</code> (default 64 KiB).</li></ul>
+<h2 id="broken-pipes-and-stderr">Broken pipes and stderr</h2>
+<p><code>mcp.stdio.Runner</code> writes outbound frames through <code>std.sys.Stdio.write_out_no_sigpipe</code>, so a closed stdout pipe yields <code>StopReason.BrokenPipe</code> instead of terminating the process with <code>SIGPIPE</code> on POSIX. Callers do not need <code>std.sys.Process</code> or <code>ignore_sigpipe()</code>. <code>Runner</code> never writes to stderr.</p>
+<h2 id="minimal-stdio-example">Minimal stdio example</h2>
+<pre><code class="language-blood">namespace greet
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+pub struct GreetArgs {
+    pub name: str
+}
+
+pub fn main() -&gt; u8 needs { std.sys.Stdio } {
+    try {
+        let schema = mcp.Schema.parse(
+            r#"{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}"#,
+        )?
+        let catalog = mcp.Catalog.new(
+            tools: [mcp.Tool.new("greet", "Say hello.", move schema)],
+        )?
+        let session = mcp.Session.new(mcp.Session.Config.new("greet", "0.1.0"), move catalog)?
+        let runner = mcp.stdio.Runner.new()
+        while runner.next(mut session)? is .Some(event) {
+            match move event {
+                .CallTool(call) =&gt; {
+                    let out = match try call.decode&lt;GreetArgs&gt;() {
+                        .Ok(args) =&gt; mcp.Tool.Result.text("Hello, ${args.name}!"),
+                        .Err(bad) =&gt; mcp.Tool.Result.error(bad.format()),
+                    }
+                    let _ = session.reply_tool(call.id, move out)
+                }
+                _ =&gt; ()
+            }
+        }
+        0
+    } catch {
+        mcp.Error { message, .. } =&gt; { std.sys.Stdio.eprintln("greet: $message"); 1 }
+        mcp.stdio.Error { message, .. } =&gt; { std.sys.Stdio.eprintln("greet: $message"); 1 }
+    }
+}</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/mcp/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/mcp/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add mcp</code><button type="button" data-copy="blood pkg add mcp" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/mcp" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Networking</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/mcp" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Networking</h2></div><div class="grid g4"><article class="card pcard" data-name="grpc" data-desc="gRPC support." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/grpc/">grpc</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/grpc/">gRPC support.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add grpc</code><button type="button" data-copy="blood pkg add grpc" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="http" data-desc="HTTP client and server, routing, SSE and WebSocket." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/http/">http</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/http/">HTTP client and server, routing, SSE and WebSocket.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add http</code><button type="button" data-copy="blood pkg add http" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="jsonrpc" data-desc="Transport-independent JSON-RPC 2.0." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/jsonrpc/">jsonrpc</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/jsonrpc/">Transport-independent JSON-RPC 2.0.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add jsonrpc</code><button type="button" data-copy="blood pkg add jsonrpc" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="jwt" data-desc="JSON Web Tokens (cryptography, unaudited)." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/jwt/">jwt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/jwt/">JSON Web Tokens (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add jwt</code><button type="button" data-copy="blood pkg add jwt" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

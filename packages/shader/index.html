@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>shader · Blood Harbor</title>
+<meta name="description" content="shader: WGSL fragment shaders as data. Install with blood pkg add shader.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/shader/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="shader · Blood Harbor">
+<meta property="og:description" content="shader: WGSL fragment shaders as data. Install with blood pkg add shader.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/shader/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="shader · Blood Harbor">
+<meta name="twitter:description" content="shader: WGSL fragment shaders as data. Install with blood pkg add shader.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / shader</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">shader</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">WGSL fragment shaders as data.</p></div>
+<div class="panel readme"><h1 id="shader">shader</h1>
+<p>WGSL fragment shaders as data, in pure Blood with no FFI. A shader is one WGSL file. Its annotated <code>struct Params</code> is its control schema. The package reflects the schema into typed controls and a packed uniform buffer, checks the body against a WGSL subset, and renders it deterministically on the CPU with a reference interpreter. No GPU is needed for headless images, golden tests or previews.</p>
+<p>wgpu and WebGPU hosts compile <code>Shader.wgsl()</code>. They bind <code>pack_frame</code> at <code>@binding(0)</code> and <code>pack_params</code> at <code>@binding(1)</code>, then draw the <code>shader_vs</code>/<code>shader_fs</code> fullscreen triangle. Metal hosts can compile <code>Shader.msl()</code> directly (see <code>## Metal (MSL 3.x)</code> below) using the same <code>pack_frame</code>/<code>pack_params</code> buffers. This package contains no GPU code.</p>
+<pre><code class="language-blood">let sh = shader.load("mesh_gradient")?                 // or shader.load_source(id, wgsl)
+let vals = shader.default_values(sh.schema())
+let rgba: Vec&lt;u8&gt; = []
+sh.render_cpu(vals.clone(), 320, 200, 1.5, mut rgba)?  // straight-alpha RGBA8 at t = 1.5 s
+let uniforms = shader.pack_params(sh.schema(), vals)   // little-endian, WGSL uniform layout
+let texts: Vec&lt;str&gt; = [p.default.clone() for p in sh.schema().params()]
+let panel = shader.controls_json(sh, vals, texts)      // params, knobs descriptors, leva schema</code></pre>
+<h2 id="writing-a-shader">Writing a shader</h2>
+<pre><code class="language-wgsl">// @shader name("Aurora") tags(animated, gradient)
+// @about("Curtains of light drifting over a night sky.")
+struct Params {
+  // @folder("Sky")
+  // @color default(#0b1026) label("Night") token(--color-bg)
+  night: vec3f,
+  // @range(0, 2) step(0.01) default(0.6)
+  speed: f32,
+  // @xy default(0.5, 0.3)
+  center: vec2f,
+  // @enum(soft, hard, ribbon) default(ribbon)
+  style: u32,
+  // @bool default(true)
+  stars: u32,
+  waves: f32,            // unannotated: inferred (see below)
+}
+
+fn shade(uv: vec2f, px: vec2f) -&gt; vec4f {
+  let p = aspect_uv(px);         // centred, aspect-correct, y up, |y| &lt;= 0.5
+  return vec4f(params.night, 1.0); // straight alpha, gamma-encoded sRGB, 0..1
+}</code></pre>
+<ul><li><code>shade</code> is required. <code>Params</code> is optional: without it the shader has no controls.</li><li><code>uv</code> is the pixel centre divided by the resolution (0..1, y down). <code>px</code> is the pixel centre in device pixels.</li><li>Host uniforms are read as <code>frame.</code>: <code>resolution: vec2f</code>, <code>time: f32</code> (seconds), <code>dpr: f32</code>, <code>pointer: vec2f</code> (0..1), and <code>seed: f32</code>.</li><li>Colours arrive as gamma-encoded sRGB 0..1 (<code>vec3f</code>, or <code>vec4f</code> with alpha).</li><li>Limits: source up to 64 KiB, and <code>Params</code> up to 1,024 fields and 4,096 bytes including padding. Several fields may share a line; a trailing <code>//</code> annotation applies to the last of them.</li><li>The GPU module guards every loop with one shared budget of 256 iterations per fragment, and reserves the name <code>shaderIterationBudget</code> for it. The interpreter shares the same 256-iteration budget per pixel (breaking out of a loop when it runs out) and stops a pixel after 65,536 steps.</li></ul>
+<h3 id="annotations--lines-directly-above-a-field-or-trailing-on-its-line">Annotations (<code>//</code> lines directly above a field, or trailing on its line)</h3>
+<table><thead><tr><th>annotation</th><th>meaning</th></tr></thead><tbody><tr><td><code>@range(min, max)</code> / <code>step(s)</code> / <code>unit("px")</code></td><td>slider (<code>knob</code>)</td></tr><tr><td><code>@color</code></td><td>colour picker; <code>vec3f</code> = RGB, <code>vec4f</code> = RGBA</td></tr><tr><td><code>@xy</code> (also <code>@point</code>, <code>xy-pad</code>)</td><td>2D pad; <code>range(a, b)</code> sets both axes' bounds</td></tr><tr><td><code>@vec</code></td><td>vec2/vec3/vec4 number cells (<code>vec4</code> expands to <code>key.{x,y,z,w}</code> knobs)</td></tr><tr><td><code>@enum(a, b, c)</code></td><td>choice; <code>u32</code> or <code>f32</code> field, value = index; labels unique</td></tr><tr><td><code>@bool</code></td><td>toggle; <code>u32</code>/<code>f32</code> 0 or 1</td></tr><tr><td><code>@angle</code></td><td>dial in radians (default range 0..TAU)</td></tr><tr><td><code>@seed</code></td><td>integer seed</td></tr><tr><td><code>@monitor</code></td><td>read-only readout written by the host (such as <code>time</code>)</td></tr><tr><td><code>@int</code></td><td>integer slider (step 1)</td></tr><tr><td><code>@hidden</code></td><td>no control</td></tr><tr><td><code>default(v, ...)</code></td><td>numbers, <code>#hex</code>, <code>oklch(L C H [/ A])</code>, an enum label, <code>true</code>/<code>false</code>, <code>var(--token)</code></td></tr><tr><td><code>label("..")</code>, <code>hint("..")</code></td><td>row label and one-line description</td></tr><tr><td><code>@folder("..")</code></td><td>starts a folder for this field and the ones after it</td></tr><tr><td><code>token(--x)</code></td><td>without an explicit <code>default</code>, the default is <code>var(--x)</code></td></tr></tbody></table>
+<p>A malformed annotation (<code>@range(1, 1)</code>, <code>@step(0)</code>, <code>@enum(a, a)</code>, a <code>@color</code> on an <code>f32</code>, a default that does not parse) refuses the shader with the field's line.</p>
+<p>Unannotated fields are inferred from name and type:</p>
+<ul><li><code>*color*</code>, <code>*colour*</code>, <code>*tint*</code>, <code>*ink*</code>, <code>bg</code> and <code>fg</code> vec3/vec4 fields become colours.</li><li><code>*speed*</code> gets a 0..2 slider.</li><li>vec2 <code>*center*</code>, <code>*origin*</code>, <code>*pos*</code>, <code>*focus*</code> and <code>*light*</code> become XY pads.</li><li><code>time</code> becomes a monitor.</li><li><code>*angle*</code>, <code>*rotation*</code> and <code>*twist*</code> become angles, and <code>*seed*</code> a seed.</li><li>u32/i32 <code>*count*</code>, <code>*octaves*</code>, <code>*steps*</code> and <code>*layers*</code> get an integer slider 1..8.</li><li><code>show_*</code>, <code>use_*</code>, <code>enable*</code>, <code>is_*</code> and <code>has_*</code> integers become toggles.</li><li><code>*scale*</code>, <code>*zoom*</code> and <code>*freq*</code> get a 0.1..10 slider.</li><li>Any other <code>f32</code> gets 0..1, and other vectors get number cells.</li></ul>
+<h3 id="uniform-layout">Uniform layout</h3>
+<p>Fields follow WGSL uniform rules: <code>f32</code>/<code>i32</code>/<code>u32</code> take 4 bytes with 4-byte alignment, <code>vec2</code> 8/8, <code>vec3</code> 12/16 and <code>vec4</code> 16/16. The total is rounded up to 16 bytes and is never empty. An <code>f32</code> after a <code>vec3</code> packs into the vec3's tail.</p>
+<h2 id="wgsl-subset-what-the-cpu-interpreter-runs">WGSL subset (what the CPU interpreter runs)</h2>
+<ul><li><strong>Types:</strong> <code>f32 i32 u32 bool</code> and <code>vecN{f,i,u}</code> for N = 2..4, also spelled <code>vec3&lt;f32&gt;</code>. No matrices, arrays, pointers, textures, or user structs besides <code>Params</code>.</li><li><strong>Module scope:</strong> <code>const NAME [: T] = expr;</code>, <code>fn</code>, and <code>struct Params</code>.</li><li><strong>Statements:</strong> <code>let</code>, <code>var</code> and <code>const</code>; <code>=</code> and the compound assignments `+= -= *= /= %= &amp;= |= ^= &lt;&lt;= &gt;&gt;=<code>; </code>++<code> and </code>--<code>; </code>if<code>/</code>else if<code>/</code>else<code>; </code>for (init; cond; update)<code>, </code>while<code>, </code>loop<code>, </code>break<code>, </code>continue<code> and </code>return<code>. Assign to a </code>var<code> or a swizzle of it (</code>c.rgb = ..<code>); </code>let<code>, </code>const` and parameters are immutable, as in WGSL.</li><li><strong>Expressions:</strong><ul><li>literals: <code>1.0</code>, <code>2.</code>, <code>1e-3</code>, <code>3</code>, <code>3u</code>, <code>3i</code>, <code>0x9e37u</code>, <code>true</code></li><li><code>+ - * / %</code> with vector/scalar broadcast, comparisons, <code>&amp;&amp; || !</code>, and <code>&amp; | ^ ~ &lt;&lt; &gt;&gt;</code></li><li>swizzles and constructors, such as <code>vec4f(v.xy, 0.0, 1.0)</code></li><li>conversions such as <code>f32(i)</code>, <code>bitcast&lt;u32&gt;(x)</code> and <code>select(f, t, c)</code></li></ul></li><li><strong>Builtins:</strong> `abs sign floor ceil round trunc fract sqrt inverseSqrt exp exp2 log log2 pow sin cos tan asin acos atan atan2 sinh cosh tanh min max clamp saturate mix step smoothstep length distance dot cross normalize reflect faceForward fma degrees radians any all countOneBits reverseBits firstLeadingBit`.</li></ul>
+<p>A body outside the subset fails <code>load_source</code> with its line. <code>load_module</code> falls back to a GPU-only <code>Shader</code> (<code>runs()</code> is <code>.GpuOnly</code>). It keeps the schema and the bounded module for a host, and <code>render_cpu</code> refuses it.</p>
+<p>For CPU/GPU agreement, hash with integers (the prelude's <code>pcg3d</code>), never <code>fract(sin(x) * 43758.5)</code>. GPU and CPU <code>sin</code> differ at large arguments.</p>
+<h2 id="metal-msl-3x">Metal (MSL 3.x)</h2>
+<p><code>Shader.msl()</code> emits a standalone MSL 3.x module for parsed shaders (no <code>.GpuOnly</code> fallback; it fails with <code>Error</code> on <code>.GpuOnly</code> shaders and on emitter-only rejections such as non-finite constants or constant bitcasts, abstract integers outside the target 32-bit range, excessive nesting depth, or unsequenced calls sharing the loop budget).</p>
+<ul><li><strong>Bindings:</strong> bind <code>pack_frame</code> to <code>[[buffer(0)]]</code> (<code>Frame</code>, 32 bytes) and <code>pack_params</code> to <code>[[buffer(1)]]</code> (<code>Params</code>, matching <code>Schema.size()</code> and field offsets, verified with <code>static_assert</code>).</li><li><strong>Entry points:</strong> <code>shader_vs</code> (fullscreen triangle via <code>[[vertex_id]]</code>), <code>shader_fs</code> (straight-alpha <code>float4</code>, clamped to <code>0..1</code>), and <code>shader_fs_pm</code> (premultiplied-alpha <code>float4</code>).</li><li><strong>Required compile option:</strong> compile emitted MSL with <code>MTLMathModeSafe</code> / <code>-fmetal-math-mode=safe</code> (MSL 3.2+, macOS 15.0 / iOS 18.0; with the <code>xcrun metal</code> CLI pair it with <code>-mmacosx-version-min=15.0</code>). On MSL 3.0–3.1 SDKs (prior to macOS 15.0 / iOS 18.0), fall back to <code>opts.fastMathEnabled = NO</code> / <code>-fno-fast-math</code>. <code>MTLMathModeSafe</code> retains the default fast math functions while <code>-fno-fast-math</code> also switches those functions. Either mode disables fast-math assumptions that break the <code>isnan</code>/infinity checks in <code>_s_i32</code>/<code>_s_u32</code> saturation and the IEEE-754 parity of <code>_s_mod</code>, <code>fma</code>, <code>_s_sign</code>, and <code>faceforward</code> (including signed zero).</li></ul>
+<h2 id="prelude">Prelude</h2>
+<p>The prelude provides:</p>
+<ul><li>constants <code>PI</code> and <code>TAU</code></li><li>hashing: <code>pcg3d</code>, plus <code>hash11 hash12 hash13 hash22 hash32 hash33</code> (0..1)</li><li>noise: <code>vnoise</code>, <code>gnoise</code>, <code>gnoise3</code> and <code>fbm(p, octaves)</code></li><li>coordinates: <code>rot2</code> and <code>aspect_uv</code></li><li>colour: <code>srgb_to_linear</code>, <code>linear_to_srgb</code>, <code>srgb_to_oklab</code>, <code>oklab_to_srgb</code>, <code>mix_oklab</code>, <code>palette</code> and <code>luma</code></li><li>dithering and grain: <code>ign</code>, <code>bayer4</code>, <code>bayer8</code> and <code>grain(px, amount)</code></li><li>shapes: <code>sd_round_box</code></li></ul>
+<h2 id="library">Library</h2>
+<p><code>library_ids()</code> lists 12 curated shaders: aurora, chromatic_glass, dithering, god_rays, grain_gradient, halftone, liquid_metal, mesh_gradient, noise_warp, plasma, starfield and voronoi. Each has 7–9 controls in folders.</p>
+<h2 id="design-tokens">Design tokens</h2>
+<p><code>bind_values(schema, given, tokens)</code> resolves each param's text: the <code>Setting</code> given for it, else the schema default (for expanded 4-lane <code>@vec</code> params, <code>key.{x,y,z,w}</code> overrides the matching lane). A <code>var(--name)</code> or <code>var(--name, fallback)</code> resolves through the <code>tokens</code> settings. A colour token feeds a colour param; a number or <code>px</code> token feeds a numeric one. <code>default_values</code> skips tokens and uses each control's inferred default for a <code>var()</code> default.</p>
+<h2 id="json">JSON</h2>
+<ul><li><code>controls_json(sh, vals, texts)</code> describes every param (type, offset, bounds, default, value, lanes, options). It also carries a <code>knobs</code> <code>ControlDescriptor[]</code> array (4-lane <code>@vec</code> params expand to <code>key.x</code>..<code>key.w</code> <code>"knob"</code> descriptors, since <code>knobs</code> supports <code>vec2</code>/<code>vec3</code> only) and a <code>leva</code> <code>useControls</code> schema (which keeps <code>{x, y, z, w}</code>); <code>knobs_json</code> and <code>leva_json</code> return those two alone.</li><li><code>runtime_config(sh, vals, time, play)</code> is what a WebGPU runtime needs to mount the shader.</li><li><code>plays(sh, vals, play)</code> says whether the shader should animate live.</li></ul><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/shader/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/shader/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add shader</code><button type="button" data-copy="blood pkg add shader" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/shader" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Graphics, audio and time</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/shader" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Graphics, audio and time</h2></div><div class="grid g4"><article class="card pcard" data-name="audio" data-desc="Zero-allocation studio DSP, synthesizer racks and a score DSL." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/audio/">audio</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/audio/">Zero-allocation studio DSP, synthesizer racks and a score DSL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add audio</code><button type="button" data-copy="blood pkg add audio" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="color" data-desc="Color science: spaces, conversions and parsing." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/color/">color</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/color/">Color science: spaces, conversions and parsing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add color</code><button type="button" data-copy="blood pkg add color" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="ffv1" data-desc="Encode or decode one lossless FFV1 video frame in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/ffv1/">ffv1</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/ffv1/">Encode or decode one lossless FFV1 video frame in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add ffv1</code><button type="button" data-copy="blood pkg add ffv1" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="flac" data-desc="Read and write native FLAC streams in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/flac/">flac</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/flac/">Read and write native FLAC streams in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add flac</code><button type="button" data-copy="blood pkg add flac" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

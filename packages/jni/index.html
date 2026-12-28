@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jni · Blood Harbor</title>
+<meta name="description" content="jni: JNI 1.6 bindings. Install with blood pkg add jni.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/jni/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="jni · Blood Harbor">
+<meta property="og:description" content="jni: JNI 1.6 bindings. Install with blood pkg add jni.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/jni/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="jni · Blood Harbor">
+<meta name="twitter:description" content="jni: JNI 1.6 bindings. Install with blood pkg add jni.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / jni</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">jni</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">JNI 1.6 bindings.</p></div>
+<div class="panel readme"><h1 id="jni">jni</h1>
+<p>Minimal, opt-in pure-Blood JNI 1.6 <code>JNIEnv*</code> vtable bindings (<code>namespace jni</code>).</p>
+<ul><li><strong>Zero C sources:</strong> declares <code>ffi: Ffi { symbols: ["@indirect"] }</code> and dispatches through <code>priv</code>-op <code>@indirect</code> calls on <code>JniCall</code> (since <code>std.ffi.CFn&lt;F&gt;</code> is held as data).</li><li><strong>Capabilities:</strong> <code>caps: []</code>, <code>deps: []</code> (depend on it with <code>Dep { name: "jni", allow_ffi: true }</code>). Every wrapper requires <code>std.Unsafe</code> (for raw vtable pointer reads) and <code>JniCall</code>, so only a local package declaring <code>ffi</code> can wire them (<code>provide { std.Unsafe } { provide { jni.JniCall } { .. } }</code>).</li><li><strong>Types (64-bit little-endian):</strong> transparent 64-bit handles (<code>JniEnv</code>, <code>JavaVm</code>, <code>JClass</code>, <code>JObject</code>, <code>JString</code>, <code>JByteArray</code>, <code>JMethodId</code>, <code>JFieldId</code>), linear owning refs (<code>LocalRef</code>, <code>GlobalRef</code>), little-endian 8-byte <code>JValue</code>, and <code>JniError</code>.</li><li><strong>Safety boundaries:</strong> checks null <code>JNIEnv*</code>, null required refs, negative/overflowing indices, embedded NUL bytes (<code>JniError.EmbeddedNul</code>), and malformed UTF-8 (<code>JniError.InvalidUtf8</code>) before reading the vtable, and encodes supplementary scalars (<code>U+10000..=U+10FFFF</code>) as 6-byte JNI Modified UTF-8 surrogate pairs. Callers must call <code>exception_check</code> / <code>exception_clear</code> after throwing JNI calls before making further JNI calls.</li></ul><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/jni/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/jni/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add jni</code><button type="button" data-copy="blood pkg add jni" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/jni" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Systems and testing</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/jni" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Systems and testing</h2></div><div class="grid g4"><article class="card pcard" data-name="abi" data-desc="Layout calculation and header generation for C11, Metal, WGSL and HLSL." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/abi/">abi</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/abi/">Layout calculation and header generation for C11, Metal, WGSL and HLSL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add abi</code><button type="button" data-copy="blood pkg add abi" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="binfmt" data-desc="Readers and writers for native toolchain binary formats." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/binfmt/">binfmt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/binfmt/">Readers and writers for native toolchain binary formats.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add binfmt</code><button type="button" data-copy="blood pkg add binfmt" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="core" data-desc="Shared value types and content-addressed helpers." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/core/">core</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/core/">Shared value types and content-addressed helpers.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add core</code><button type="button" data-copy="blood pkg add core" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="git" data-desc="Read-only local Git library." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/git/">git</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/git/">Read-only local Git library.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add git</code><button type="button" data-copy="blood pkg add git" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

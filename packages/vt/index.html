@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vt · Blood Harbor</title>
+<meta name="description" content="vt: VT500/xterm terminal emulator. Install with blood pkg add vt.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/vt/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="vt · Blood Harbor">
+<meta property="og:description" content="vt: VT500/xterm terminal emulator. Install with blood pkg add vt.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/vt/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="vt · Blood Harbor">
+<meta name="twitter:description" content="vt: VT500/xterm terminal emulator. Install with blood pkg add vt.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / vt</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">vt</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">VT500/xterm terminal emulator.</p></div>
+<div class="panel readme"><h1 id="vt">vt</h1>
+<p>A pure-Blood VT500/xterm terminal emulator (<code>namespace vt</code>, <code>caps: []</code>, zero FFI, zero <code>unsafe</code>) that depends only on <code>std</code> and <code>ui.tokens</code>.</p>
+<p>It is kept separate from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/terminal/" rel="noopener noreferrer"><code>pkg/terminal</code></a>, the TUI client and host library, so headless tests and CLI binaries pay no emulator overhead and no FFI capability is granted to untrusted PTY byte streams. It is consumed by <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/ui/terminal/" rel="noopener noreferrer"><code>pkg/ui/terminal</code></a>, which backs the <a href="https://github.com/anomalyco/blood/blob/v0.0.25/apps/bterm/" rel="noopener noreferrer"><code>apps/bterm</code></a> application.</p>
+<h2 id="capabilities">Capabilities</h2>
+<ul><li><strong>Compact cells:</strong> 8-byte <code>Cell</code> values and 16-byte <code>RowMeta</code> headers hold Unicode scalars, wide cells, styles, colors, hyperlinks, and semantic tags.</li><li><strong>Paged scrollback:</strong> fixed 256 KiB cell pages with byte-capped retention and zero-allocation warm page reuse; side tables stay lazy on plain ASCII pages.</li><li><strong>Fast, strict parsing:</strong> a <code>u8x32</code> SIMD printable-ASCII path plus inline CSI fast paths, backed by a Paul Williams VT500 state machine and strict RFC 3629 UTF-8 decoding. Feeds are chunk-boundary invariant.</li><li><strong>Terminal behavior:</strong> SGR (<code>;</code> and <code>:</code>, 16/256/RGB, BCE, underline styles), cursor/erase/insert/delete/scroll operations, margins, tab stops, DEC Special Graphics, alternate screens, <code>DECSC</code>/<code>DECRC</code>, extended modes and replies, soft-wrap resize reflow, and <code>DECSWL</code>/<code>DECDWL</code>/<code>DECDHL</code> line sizes.</li><li><strong>Renderer support:</strong> dirty-row tracking, monotonic wrapping generations, and incremental renderer-ready <code>Snapshot</code> data with merged background, cell, and link runs.</li><li><strong>Protocols and encoding:</strong> extended OSC and <code>OSC 133</code> prompt marks, <code>XTGETTCAP</code>/<code>DECRQSS</code> and streaming <code>tmux -CC</code> DCS, Kitty graphics and Unicode placeholders, custom PUA glyphs (<code>ESC _ 25a1</code>), and outbound key, mouse, paste, focus, resize, and color-scheme encoders.</li><li><strong>Text tools:</strong> character/word/line/block selection with sanitized HTML, budgeted literal search across soft wraps, and replayable VT, plain-text, and HTML export.</li><li><strong>Optional scrollback compression:</strong> incremental idle compression of cold pages using a versioned <code>BVTP</code> v1 layout over <code>std.compress.zstd</code>, exposed through <code>Terminal.compress_cold_scrollback</code>, <code>Terminal.decompress_all_scrollback</code>, and <code>Terminal.scrollback_stats</code>.</li></ul>
+<h2 id="quick-start">Quick start</h2>
+<pre><code class="language-blood">let t = vt.Terminal.new(24u64, 80u64)
+t.feed_str("hello \x1b[1;32mworld\x1b[0m\r\n")
+let line = t.row_text(0u64)
+let bold_green = t.style_at(0u64, 6u64)
+t.clear_dirty()</code></pre>
+<h2 id="limits-and-contract">Limits and contract</h2>
+<ul><li>Scrollback defaults to 10,000 lines (2,000 on <code>wasm32</code>; width multiplier clamped to <code>80..=240</code>, line cap <code>10,000,000</code>), and caps at 1 GiB of cell storage; the cap excludes row metadata and per-page side tables.</li><li>OSC payloads are capped at 16 KiB; queued events are capped at 1,024 entries (256 reserved for replies), plus a separate 65,536-entry bucket for all <code>tmux -CC</code> control-mode frames (whose <code>Enter</code>/<code>Exit</code> lifecycle events are never dropped).</li><li>Plain <code>Terminal.feed</code> rejects external Kitty <code>t=f/t/s</code> transfers with <code>ENOTSUP</code>; hosts handle them through <code>Terminal.feed_until_kitty_transfer</code> and <code>Terminal.complete_kitty_transfer</code>.</li><li>Hosts can call <code>std.mem.trim_heap()</code> after an idle compression pass or when a background tab detaches to return freed heap pages promptly, as <code>pkg/ui/terminal</code> does.</li><li><code>pkg/vt</code> itself has <code>caps: []</code> and no FFI (<code>test_caps: [.Env]</code> is used only for <code>test_deps</code> round-trip checks against <code>pkg/terminal</code>). See <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/vt/INTERFACE.md" rel="noopener noreferrer"><code>INTERFACE.md</code></a> for full invariants, coordinate conventions, and behavioral contracts.</li></ul><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/vt/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/vt/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add vt</code><button type="button" data-copy="blood pkg add vt" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/vt" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Interfaces</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/vt" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Interfaces</h2></div><div class="grid g4"><article class="card pcard" data-name="pty" data-desc="Pseudo-terminals for interactive child processes." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/pty/">pty</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/pty/">Pseudo-terminals for interactive child processes.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add pty</code><button type="button" data-copy="blood pkg add pty" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="terminal" data-desc="Terminal cell model, frame encoder and input decoder." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/terminal/">terminal</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/terminal/">Terminal cell model, frame encoder and input decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add terminal</code><button type="button" data-copy="blood pkg add terminal" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="tui" data-desc="Retained-frame terminal UI toolkit." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/tui/">tui</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/tui/">Retained-frame terminal UI toolkit.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add tui</code><button type="button" data-copy="blood pkg add tui" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="ui" data-desc="Native GPU desktop UI." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/ui/">ui</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/ui/">Native GPU desktop UI.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add ui</code><button type="button" data-copy="blood pkg add ui" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>diff · Blood Harbor</title>
+<meta name="description" content="diff: Compare bytes, write and apply unified patches. Install with blood pkg add diff.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/diff/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="diff · Blood Harbor">
+<meta property="og:description" content="diff: Compare bytes, write and apply unified patches. Install with blood pkg add diff.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/diff/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="diff · Blood Harbor">
+<meta name="twitter:description" content="diff: Compare bytes, write and apply unified patches. Install with blood pkg add diff.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / diff</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">diff</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Compare bytes, write and apply unified patches.</p></div>
+<div class="panel readme"><h1 id="diff">diff</h1>
+<p><code>pkg/diff</code> compares bytes, writes unified patches, applies one file's patch, and matches edits in pure Blood with <code>caps: []</code>. <code>apps/bdiff</code> handles files, directories, and terminal output.</p>
+<pre><code class="language-blood">let old = "port = 8000\n"
+let new = "port = 8080\n"
+let patch = diff.format_unified(old, new, "before", "after", 3)
+let rebuilt = diff.apply_unified(old, patch)?
+assert rebuilt.view_of().eq(new)</code></pre>
+<h2 id="public-api">Public API</h2>
+<table><thead><tr><th>Call</th><th>Result</th></tr></thead><tbody><tr><td><code>diff_lines(a, b)</code></td><td>Maximal <code>Equal</code>, <code>Delete</code>, and <code>Insert</code> runs.</td></tr><tr><td><code>stats(edits)</code>, <code>group_hunks(edits, context)</code></td><td>Counts; owned hunks with ranges.</td></tr><tr><td><code>format_unified</code> / <code>format_unified_raw</code></td><td>Unified patch from UTF-8 or byte labels; zero bytes when identical.</td></tr><tr><td><code>apply_unified(base, patch)</code></td><td>Exact-context single-file applier; fails with <code>PatchError</code>.</td></tr><tr><td><code>patch_rows(patch)</code></td><td>Zero-copy cursor over unified patches.</td></tr><tr><td><code>compare(a, b, options, context)</code></td><td><code>Comparison</code> with script; stream <code>Section</code>s via <code>next</code>, plus <code>changed</code>, <code>visible_stats</code>.</td></tr><tr><td><code>same_lines(a, b, options)</code></td><td>Case/space-folding comparison without a script.</td></tr><tr><td><code>Differ.new(move base)</code></td><td>Reusable base and scratch: <code>update</code>, <code>edits</code>, <code>original</code>.</td></tr><tr><td><code>jsdiff_runs</code>, <code>jsdiff_patch</code></td><td><code>diff@8.0.4</code>-compatible runs and patch formatting.</td></tr><tr><td><code>edit_matches</code>, <code>edit_apply</code></td><td>Exact LF, Unicode, and trailing-whitespace matching; preserves region line endings.</td></tr></tbody></table>
+<p><code>Options</code> selects <code>space</code> (<code>.Exact</code>, <code>.Trailing</code>, <code>.Change</code>, <code>.All</code>), <code>ignore_case</code> (ASCII-only), <code>ignore_blank</code>, and <code>algorithm</code> (<code>.Standard</code>, <code>.Minimal</code>). Zero-based offsets; <code>Edit</code> has <code>op</code>, <code>a_start</code>, <code>a_len</code>, <code>b_start</code>, <code>b_len</code>, covering both inputs in order.</p>
+<h2 id="limits">Limits</h2>
+<p><code>apply_unified</code> checks context and deleted lines byte for byte and never writes partial output. <code>PatchError</code> is <code>NotAPatch</code> (no line field), or <code>BadHunk</code>, <code>Mismatch</code>, or <code>MultiFile</code> (a second <code>--- </code> or <code>diff --git </code> header) with 0-based patch line <code>at</code>. Formatting then applying round trips exactly for differing inputs, including CRLF and missing newlines; identical inputs emit zero bytes, which <code>apply_unified</code> rejects with <code>NotAPatch</code> (skip applying empty patches). Ignore flags describe only visible changes; use exact comparison for round trips and <code>Comparison.changed(a, b)</code> to settle <code>ignore_blank</code>.</p>
+<p>Standard bounds search work and may tie differently from <code>diff_lines</code>; <code>.Minimal</code> searches shortest and can take quadratic time. Large ranges fall back to replacement. <code>patch_rows</code> <code>raw</code> spans include trailing newlines and partition the patch; <code>label</code>, <code>section</code>, and <code>text</code> omit markers and newlines.</p>
+<h2 id="c-abi">C ABI</h2>
+<pre><code class="language-sh">blood build pkg/diff --cdylib --target wasm32-unknown-unknown -o libblood_diff.wasm
+blood build pkg/diff --cdylib -o libblood_diff.so --emit-header blood_diff.h</code></pre>
+<p>Ten exports: <code>blood_diff_abi_version</code>, <code>blood_diff_unified</code>, <code>blood_diff_patch</code>, <code>blood_diff_lines</code>, <code>blood_edit_find</code>, <code>blood_edit_replace</code>, <code>blood_differ_new</code>, <code>blood_differ_lines</code>, <code>blood_differ_unified</code>, <code>blood_differ_free</code>. <code>blood_diff_abi_version()</code> returns <code>1</code>. <code>blood_diff_unified</code> writes jsdiff-compatible unified patches (one-shot header flags are separate from <code>blood_differ_unified</code>); <code>blood_diff_patch</code> prepends a little-endian 16-byte counts header; <code>blood_diff_lines</code> prepends a little-endian 16-byte header before 40-byte runs; <code>blood_edit_find</code> returns spans and matched tier; <code>blood_edit_replace</code> returns the replaced file.</p>
+<p>Writers return the total byte length needed and write <code>min(total, cap)</code>; pass <code>cap == 0</code> to size. Lengths exceeding <code>INT64_MAX</code> (<code>std.i64.MAX</code>), packed-total overflow, or overflowing 32-bit header fields return <code>-1</code> (<code>BDIFF_ERR_OVERFLOW</code>). Malformed UTF-8 is compared as opaque bytes.</p>
+<ul><li><strong>Slices:</strong> <code>(NULL, 0)</code> is the only legal null (sizing probe). <code>(NULL, n)</code> for <code>n &gt; 0</code> or an impossible length is rejected before entering Blood: the native trap firewall returns <code>0</code> (which collides with a valid 0-byte writer length), while freestanding <code>wasm32</code> traps. Nonempty slices must be live and output must be disjoint from inputs.</li><li><strong>JS/Bun callers:</strong> Use <code>BigInt</code> for handles and writer results in Wasm and <code>bun:ffi</code>. JavaScript strings are UTF-16; <code>Buffer.from(text, "utf8")</code> replaces unpaired surrogates (<code>0xD800..0xDFFF</code>) with 3-byte <code>U+FFFD</code>, shifting returned byte offsets and spans. Reject or pass through unpaired surrogates before encoding and convert returned byte offsets back to UTF-16 indices (for example, <code>bytes.subarray(0, offset).toString("utf8").length</code> for valid UTF-8 on a character boundary).</li></ul>
+<p><code>blood_differ_new(base, len)</code> copies the base once and returns an opaque <code>uint64_t</code> handle (0 on failure); the base can be released immediately. Updates, labels, and output are borrowed for the call; reuse retains indexes, scratch, and buffers. Serialize calls. <code>blood_differ_lines</code> and <code>blood_differ_unified</code> take <code>flags = 0</code> or <code>BDIFF_MINIMAL</code> (1); bad flags or an invalid, stale, or busy handle return <code>-2</code> (<code>BDIFF_ERR_INVALID</code>) without writing. <code>blood_differ_free</code> ignores zero, invalid, busy, and freed handles; busy handles still need freeing.</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/diff/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/diff/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add diff</code><button type="button" data-copy="blood pkg add diff" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/diff" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Text and search</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/diff" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Text and search</h2></div><div class="grid g4"><article class="card pcard" data-name="ansi" data-desc="Terminal control sequence scanner shared by renderers and the TTY host." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/ansi/">ansi</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/ansi/">Terminal control sequence scanner shared by renderers and the TTY host.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add ansi</code><button type="button" data-copy="blood pkg add ansi" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="fuzzy" data-desc="Scored Smith-Waterman fuzzy matcher and ranker for pickers." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/fuzzy/">fuzzy</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/fuzzy/">Scored Smith-Waterman fuzzy matcher and ranker for pickers.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add fuzzy</code><button type="button" data-copy="blood pkg add fuzzy" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="grammar" data-desc="Constrained decoding with JSON Schema, regex and EBNF grammars." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/grammar/">grammar</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/grammar/">Constrained decoding with JSON Schema, regex and EBNF grammars.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add grammar</code><button type="button" data-copy="blood pkg add grammar" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="regex" data-desc="Regular expression engine." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/regex/">regex</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/regex/">Regular expression engine.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add regex</code><button type="button" data-copy="blood pkg add regex" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

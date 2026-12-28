@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tui · Blood Harbor</title>
+<meta name="description" content="tui: Retained-frame terminal UI toolkit. Install with blood pkg add tui.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/tui/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="tui · Blood Harbor">
+<meta property="og:description" content="tui: Retained-frame terminal UI toolkit. Install with blood pkg add tui.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/tui/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="tui · Blood Harbor">
+<meta name="twitter:description" content="tui: Retained-frame terminal UI toolkit. Install with blood pkg add tui.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / tui</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">tui</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Retained-frame terminal UI toolkit.</p></div>
+<div class="panel readme"><h1 id="tui">tui</h1>
+<p>Whole-cell integer retained-frame TUI toolkit (<code>tui</code>, <code>tui.kit</code>, and low-level <code>tui.engine</code>; <code>caps: [.Env]</code>, zero C sources, no dependency on <code>pkg/ui</code>). Built on <code>pkg/terminal</code>, <code>pkg/ui/tokens</code>, <code>pkg/ui/doc</code>, and <code>pkg/fuzzy</code>, reusing slab collections across frames with integer-only layout coordinates and direct <code>Copy</code> value types.</p>
+<h2 id="first-program">First program</h2>
+<p>In a project (<code>blood new app</code> makes one), run <code>blood pkg add tui</code>. It changes nothing yet, and prints what you need to approve: paste the <code>Dep { ... }</code> into a <code>deps</code> list and the <code>Grant { ... }</code> into a <code>grants</code> list in <code>package.blood</code> (in a workspace, <code>grants</code> go in <code>workspace.blood</code>). Add <code>ffi: Ffi {}</code> too, because <code>main</code> talks to the terminal through C calls. Then run <code>blood pkg lock</code>. The manifest now looks like this:</p>
+<pre><code class="language-blood">Package {
+    name: "app"
+    version: "0.1.0"
+    entry: "app.main"
+    ffi: Ffi {}
+    deps: [Dep { name: "tui", source: .Blood, caps: [.Env], allow_ffi: true }]
+    grants: [Grant { via: ["tui", "terminal"], caps: [.Env], allow_ffi: true }]
+}</code></pre>
+<p>This <code>main.blood</code> is a counter with one button. Start it with <code>blood run</code>, in a terminal on macOS or Linux:</p>
+<pre><code class="language-blood">namespace app
+
+@derive(Copy)
+enum Msg { Add }
+
+@derive(Copy)
+struct State { count: u64 }
+
+fn draw(s: State, mut v: tui.View&lt;Msg&gt;) {
+    v.col(tui.Box { padding: .all(1) }) { mut v =&gt;
+        v.text("Count: ${s.count}", .{ bold: true })
+        v.button("add", "Add one", .Add)
+        v.text("Enter adds one, q quits", .{ dim: true })
+    }
+}
+
+fn update(mut s: State, msg: Msg) -&gt; tui.Action {
+    match msg {
+        .Add =&gt; {
+            s.count += 1
+            .Redraw
+        }
+    }
+}
+
+fn on_key(ev: terminal.Event) -&gt; tui.Action {
+    if tui.matches_chord(tui.chord('q', 0), ev) { .Quit } else { .None }
+}
+
+pub fn main() -&gt; u8 {
+    provide { std.sys.Host, std.os.Libc, std.os.ExitCleanup, terminal.HostSys, terminal.TermWakeCtlSys } {
+        let config = tui.RunConfig { title: "counter" }
+        let rt = tui.Runtime.new&lt;Msg&gt;(80, 24, ui.tokens.Theme.Dark, terminal.caps_from_env(), config)
+        let wake = terminal.WakeChannel.open()
+        defer terminal.WakeChannel.close(move wake)
+        let inbox = std.sync.Channel.new&lt;Msg&gt;(16)
+        defer std.sync.Channel.release(inbox)
+
+        let state = State { count: 0 }
+        let status = tui.run(
+            mut rt, mut state, config, wake, inbox,
+            { mut s, mut v =&gt; draw(s, mut v) },
+            { mut s, move msg =&gt; update(mut s, msg) },
+            { _, ev, _ =&gt; on_key(ev) },
+        )
+        if status == 0 { 0 } else { 1 }
+    }
+}
+
+test "the button adds one" {
+    let state = State { count: 0 }
+    let app = tui.TestApp.new&lt;Msg&gt;(40, 8)
+    app.draw { mut v =&gt; draw(state, mut v) }
+    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }
+    app.draw { mut v =&gt; draw(state, mut v) }
+    assert app.contains("Count: 1")
+}</code></pre>
+<ul><li><strong>Drawing:</strong> <code>draw</code> describes the whole screen from the state, and <code>tui</code> works out what to send to the terminal.</li><li><strong>Input:</strong> the first control that can take the focus starts with it, and Tab moves it to the next. Enter, Space or a left click presses a button, and its message goes to <code>update</code>. Every event that sent no message goes to <code>on_key</code>. Some terminals also report when a key is released, which <code>tui.matches_chord</code> ignores. Ctrl-C quits if <code>on_key</code> returns <code>.None</code> for it.</li><li><strong>Size:</strong> <code>80, 24</code> is only a starting size. <code>tui.run</code> reads the terminal's real size and follows it when the window changes.</li><li><strong>Updates from a task:</strong> take <code>let waker = wake.waker()</code> before <code>tui.run</code>. The task sends a message to <code>inbox</code>, then calls <code>waker.wake()</code>. Put the <code>fork</code> and <code>tui.run</code> inside a <code>scope</code>. After <code>tui.run</code>, call <code>std.sync.Channel.close(inbox)</code>, then join the task: <code>send</code> now returns an error, which tells a task that loops to stop. <code>main</code> also provides <code>std.tasks.PoolTasks</code> and <code>terminal.TermWakeSys</code>.</li><li><strong>Tests:</strong> <code>tui.TestApp</code> draws into memory, so <code>blood test</code> needs no terminal.</li></ul>
+<h2 id="key-files">Key files</h2>
+<ul><li><code>color.blood</code>, <code>id.blood</code> — 4-byte packed <code>Color</code> and SplitMix64 hierarchical <code>Id</code> (<code>NO_ID</code>, <code>ROOT_ID</code>)</li><li><code>style.blood</code>, <code>theme.blood</code> — typed whole-cell <code>Sizing</code>, <code>Align</code>, <code>Justify</code>, <code>TextAlign</code>, <code>Anchor</code>, <code>Axis</code>, <code>Border</code>, <code>Insets</code>, <code>Style</code>, <code>Box</code>, <code>Scroll</code>, <code>Overlay</code>, leaf <code>*Options</code>, and pre-resolved non-<code>Copy</code> <code>Theme</code> (<code>InkPen</code>)</li><li><code>view.blood</code>, <code>leaves.blood</code> — declarative <code>View&lt;Msg&gt;</code> builder with <code>defer</code>-scoped trailing-brace containers (transparent unkeyed <code>box</code>, <code>row</code>, <code>col</code>, explicit <code>box_keyed</code>, <code>row_keyed</code>, <code>col_keyed</code>, <code>scroll</code>, <code>overlay</code>, <code>rich</code>, <code>keyed</code>, <code>indexed</code>, <code>with_theme</code>), flat labeled options with full domain field names (<code>width</code>, <code>height</code>, <code>foreground</code>, <code>background</code>, <code>padding</code>, <code>border_color</code>), linear <code>Group</code>/<code>IdScope</code>, <code>RichGroup</code>, and <code>()</code>-returning leaves (including <code>canvas</code> and <code>input_box</code>; read <code>v.last_id()</code> when needed)</li><li><code>runtime.blood</code> — headless and hosted <code>Runtime&lt;Msg&gt;</code>, getters/setters, and retained-frame query helpers</li><li><code>commands.blood</code> — <code>KeyChord</code> matching and command-palette fuzzy filtering</li><li><code>input.blood</code> — <code>ui.doc</code>-backed <code>TextInputState</code>, <code>TextInputOptions</code>, <code>text_input</code>, and <code>text_input_themed</code></li><li><code>vlist.blood</code> — Fenwick-tree virtualized variable-height list (<code>VList</code>, <code>Seek</code>, <code>VisibleRange</code>)</li><li><code>harness.blood</code> — headless test driver (<code>TestApp&lt;Msg&gt;</code>) and layout/frame/focus audits</li><li><code>kit/</code> (<code>namespace tui.kit</code>) — reusable themed widgets:<ul><li><code>chrome.blood</code> — <code>KeyHint</code>, <code>TabItem</code>, <code>panel</code>, <code>card</code>, <code>status_bar</code>, <code>key_hints</code>, <code>tabs</code></li><li><code>dialog.blood</code> — <code>ConfirmOptions</code> (<code>modal</code> takes <code>tui.Overlay</code> directly), <code>modal</code>, <code>confirm_dialog</code></li><li><code>feedback.blood</code> — <code>ToastKind</code>, <code>SpinnerStyle</code>, <code>spinner_glyph</code>, <code>toast</code></li><li><code>table.blood</code> — <code>TableCol</code>, <code>TableSort</code>, <code>TableState</code>, width resolution, <code>table_header</code>, <code>table_row</code>, <code>table_cell</code></li></ul></li><li><code>engine/</code> (<code>namespace tui.engine</code>, plus <code>namespace tui</code> canvas helpers &amp; <code>Runtime</code> host/settle methods):<ul><li><code>packed.blood</code>, <code>slab.blood</code> — 16-byte packed <code>TuiStyle</code>, SoA <code>Decl</code> (<code>aux_color</code>, <code>slot</code>, <code>pad_sides</code>), <code>Laid</code>, <code>NodeKind</code>, <code>RichSpan</code>, <code>Hit</code>, and slot tables</li><li><code>metrics.blood</code>, <code>measure.blood</code>, <code>flex.blood</code>, <code>place.blood</code>, <code>hit.blood</code> — whole-cell integer layout and overlay-aware hit testing</li><li><code>scratch.blood</code>, <code>text.blood</code>, <code>widgets.blood</code>, <code>raster.blood</code>, <code>surface.blood</code> — <code>terminal.Grid</code> rasterizer (allocation-free on warm frames with reused <code>PaintScratch</code>) and public canvas helpers</li><li><code>focus.blood</code> — <code>FocusState</code>, traversal, collapsed-focus sync, and overlay focus traps</li><li><code>host.blood</code> — terminal host open, flush state machine, rx decode, and resize/ground probes</li><li><code>settle.blood</code> — focus/hover settlement, render loop, canvas layering, event routing, and <code>run</code></li></ul></li><li><a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/tui/INTERFACE.md" rel="noopener noreferrer"><code>INTERFACE.md</code></a> — package interface contract</li><li><code>*_tests.blood</code> — package test suites</li></ul>
+<h2 id="conventions--caveats">Conventions &amp; caveats</h2>
+<ul><li><strong>Box defaults &amp; scoping</strong> — <code>tui.Box</code> defaults to <code>width: .Hug, height: .Hug, align: .Stretch</code>; unkeyed <code>v.box</code>, <code>v.row</code>, and <code>v.col</code> pass the current <code>Id</code> scope through, while <code>v.keyed(key)</code> and <code>v.indexed(i)</code> push a descendant key scope without emitting a layout node.</li><li><strong>Rich spans</strong> — inside <code>v.rich</code>, an unset <code>v.span</code> foreground or background inherits the rich text's foreground and effective background, and span attributes are ORed into its base attributes; omit redundant matching colors on child spans.</li><li><strong>Background clearing</strong> — rasterization skips clearing a node's background when its own background is unset and its effective background matches the parent's, except for <code>Overlay</code>, <code>Input</code>, and low-color selected fills; an explicit non-default background forces a fill when the background is not already clean to erase overlapping siblings in a <code>Box</code> or unclipped overflowing <code>Row</code> or <code>Col</code>.</li><li><strong>Hover styling</strong>: <code>hover_background</code> defaults to <code>Color {}</code> and is resolved at build time on <code>Box</code> containers when that node or a descendant is hovered; <code>to_scroll</code> and <code>to_overlay</code> drop it because <code>Scroll</code> and <code>Overlay</code> do not expose it. Unkeyed <code>box</code>/<code>row</code>/<code>col</code> containers with <code>hover_background</code> or <code>focusable: true</code> get a per-scope ordinal auto-<code>Id</code> (staying transparent to descendant <code>Id</code> scopes, while plain unkeyed containers keep <code>Id.none()</code> and stay out of <code>hover_chain</code>); use <code>*_keyed</code> for conditional or reordered interactive containers so focus and hover stay pinned when siblings toggle.</li><li><strong>Hover queries &amp; backdrop clicks</strong>: <code>v.scope_hovered()</code> returns <code>false</code> directly under <code>push_key</code>/<code>push_index</code> (including <code>v.keyed</code>/<code>v.indexed</code>) because those scopes emit no container node, even when an enclosing keyed container is hovered or a sibling shares the derived <code>Id</code>; use <code>v.is_hovered(v.child_id(key))</code> (includes descendants) or <code>v.is_hovered_exact(id)</code> (deepest node with an <code>Id</code> only). <code>v.on_backdrop_click</code> is a no-op unless called inside an <code>Overlay</code> or immediately after closing one.</li><li><strong>Custom event loops</strong> — <code>rt.poll_host(mut h, wch, deadline, mut scratch)</code> appends reads to <code>rt.rx</code> with host-report provenance preserved (pass <code>scratch.len() &gt;= terminal.HOST_MIN_READ_BUF</code> to avoid the 64-byte stack fallback); clear your reusable <code>Vec&lt;terminal.Event&gt;</code> and call <code>rt.step_bytes(b"", now_ns, mut events)</code> to compact consumed bytes and decode, honoring <code>rt.keys.wait_deadline(app_deadline)</code> (<code>0</code> = wait forever) including decoder expiry during non-input wakes.</li><li><strong>Borrowed spans &amp; message indices</strong> — read <code>terminal.Event.Paste</code> and <code>terminal.Event.Unknown</code> spans out of <code>rt.rx</code> before the next decode (<code>step_bytes</code>/<code>step_host_bytes</code>) or <code>rt.compact_rx()</code>, since they point into <code>rt.rx</code>; resolve the <code>Option&lt;u32&gt;</code> returned by <code>rt.route_event(ev)</code> against <code>rt.view.msgs</code> before rebuilding the frame.</li><li><strong>Cross-thread wakes</strong> — open <code>terminal.WakeChannel.open()</code> on the UI thread, check <code>wch.is_open()</code>/<code>wch.status()</code> (<code>0</code> or <code>-errno</code>), and pass its copyable, generation-bound <code>wch.waker()</code> to workers. Enqueue messages before calling <code>waker.wake()</code> (wakes coalesce) and drain after waking; keep <code>terminal.HostSys</code>/<code>terminal.TermWakeCtlSys</code> on the UI thread (workers need only shareable <code>terminal.TermWakeSys</code>), close every handle including inactive failed opens via <code>terminal.WakeChannel.close(move wch)</code>, and note the wake channel is single-owner per process on <code>linux</code>, <code>macos</code>, and <code>windows</code> (<code>tui.run</code> waits through it).</li><li><strong>Repeatable draws &amp; canvas encoding</strong> — focus and hover settlement can rebuild the declaration up to <code>RENDER_PASSES</code> (4) times per frame, so keep <code>draw</code> repeatable. <code>rt.render</code> and <code>rt.render_with_canvas</code> clear and replace <code>rt.out</code> with the encoded delta before <code>rt.flush(mut h)</code>; to paint multiple candidates and encode only the final frame, call <code>rt.paint_with_canvas(now_ns, draw, after_paint)</code>, then <code>rt.commit()</code>, then <code>rt.flush(mut h)</code>, using <code>tui.paint_each_canvas(d, l, mut g) { slot, area, mut g =&gt; ... }</code> inside <code>after_paint</code>. Keep <code>tui.audit_frame</code>/<code>tui.audit_focus</code> off the normal render path.</li><li><strong>Virtual list mutations &amp; tail tracking</strong> — <code>tui.VList.push</code>, <code>prepend</code>, and <code>set_height</code> return <code>false</code> without mutating on <code>i64</code> total-height overflow (and <code>set_height</code> also on an out-of-range row). Use <code>list.is_following_tail()</code> for user tail-follow intent and <code>vr.at_bottom</code> for viewport geometry, since they can differ (for example after <code>list.set_follow_tail(false, viewport_h)</code> while at the bottom).</li><li><strong>Sanitizing &amp; width policy</strong> — <code>terminal.has_term_hazard(s)</code> scans without allocating, while <code>terminal.sanitize(s)</code> clones clean input (check <code>has_term_hazard</code> first to stay borrowed); use <code>terminal.push_sanitized(mut out, s, false)</code> for single-line output (newlines become spaces) or <code>terminal.sanitize_visible(s)</code> to show escapes visibly. In <code>ui.tokens.wrap_break(s, start, limit, max_cols)</code> (returning <code>LineBreak { end, next, cols }</code>), an oversized cluster takes its own line and <code>max_cols == 0</code> on non-empty input emits an empty line while advancing <code>next</code>; use <code>str_width_with</code>, <code>fit_with</code>, and <code>wrap_break_with</code> with <code>rt.caps.width_method</code> to match the terminal's width policy.</li><li><strong>Lower-level <code>terminal.Screen</code></strong> — when using <code>pkg/terminal</code> directly, call <code>u.keys_from_host(h)</code> instead of <code>u.keys_from_start()</code> for bytes returned by <code>h.read</code>/<code>h.read_from</code> so synthetic resize/resume reports stay distinct from identical payload bytes (without either call, a later read ignores its <code>input</code>); with delayed decoding, call <code>h.sync_input_deadline(u.wait_deadline(0))</code> before reading again.</li></ul>
+<h2 id="check--test">Check &amp; test</h2>
+<pre><code class="language-sh">blood check pkg/tui/
+blood test pkg/tui/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/tui/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/tui/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add tui</code><button type="button" data-copy="blood pkg add tui" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/tui" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Interfaces</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/tui" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Interfaces</h2></div><div class="grid g4"><article class="card pcard" data-name="pty" data-desc="Pseudo-terminals for interactive child processes." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/pty/">pty</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/pty/">Pseudo-terminals for interactive child processes.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add pty</code><button type="button" data-copy="blood pkg add pty" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="terminal" data-desc="Terminal cell model, frame encoder and input decoder." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/terminal/">terminal</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/terminal/">Terminal cell model, frame encoder and input decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add terminal</code><button type="button" data-copy="blood pkg add terminal" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="ui" data-desc="Native GPU desktop UI." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/ui/">ui</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/ui/">Native GPU desktop UI.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add ui</code><button type="button" data-copy="blood pkg add ui" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="vt" data-desc="VT500/xterm terminal emulator." data-kind="first-party" data-cat="Interfaces" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/vt/">vt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/vt/">VT500/xterm terminal emulator.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Interfaces</span></div>
+<div class="cmd"><code>blood pkg add vt</code><button type="button" data-copy="blood pkg add vt" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

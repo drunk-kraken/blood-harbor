@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>secp256k1 · Blood Harbor</title>
+<meta name="description" content="secp256k1: secp256k1 (cryptography, unaudited). Install with blood pkg add secp256k1.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/secp256k1/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="secp256k1 · Blood Harbor">
+<meta property="og:description" content="secp256k1: secp256k1 (cryptography, unaudited). Install with blood pkg add secp256k1.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/secp256k1/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="secp256k1 · Blood Harbor">
+<meta name="twitter:description" content="secp256k1: secp256k1 (cryptography, unaudited). Install with blood pkg add secp256k1.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / secp256k1</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">secp256k1</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">secp256k1 (cryptography, unaudited).</p></div>
+<div class="panel readme"><h1 id="secp256k1">secp256k1</h1>
+<blockquote><p><strong>Warning:</strong> <strong>The Blood <code>pkg/secp256k1</code> bindings are early pre-alpha and unaudited. Do not use them in production.</strong> APIs will change. Upstream <code>bitcoin-core/secp256k1</code> is maintained and reviewed separately (see upstream for its review status); these Blood bindings and wrappers have not yet been independently audited.</p></blockquote>
+<p>Narrow trusted Blood bindings to bitcoin-core <a href="https://github.com/bitcoin-core/secp256k1" rel="noopener noreferrer"><code>libsecp256k1</code></a> (<code>namespace secp256k1</code>) for:</p>
+<ul><li><strong>Public key handling:</strong> decoding compressed (33-byte), uncompressed (65-byte), and general SEC1 public keys; canonical compressed and uncompressed serialization; canonical equality and lexicographic ordering (<code>PublicKey.equals</code>, <code>PublicKey.compare</code>).</li><li><strong>ECDSA verification &amp; normalization:</strong> compact (64-byte) and strict ASN.1 DER signature decoding/serialization, lower-S normalization, and strict lower-S ECDSA verification (<code>std.crypto.SignatureCheck</code>).</li><li><strong>ECDSA public key recovery:</strong> recoverable signature decoding/serialization (<code>RecoveryId</code> in <code>0..=3</code>), conversion to standard signatures (<code>RecoverableSignature.to_signature</code>), and signer public key recovery (<code>secp256k1_ecdsa_recover</code>).</li></ul>
+<p><code>PublicKey</code>, <code>Signature</code>, and <code>RecoverableSignature</code> retain <code>libsecp256k1</code>'s parsed opaque structs directly (<code>64</code>, <code>64</code>, and <code>65</code> bytes) so repeated <code>verify</code>, <code>recover</code>, <code>normalized</code>, and serialization calls avoid re-parsing or recomputing field square roots.</p>
+<p>This package is strictly curve-level secp256k1 + ECDSA. It does <strong>not</strong> include Ethereum/EVM address derivation, Keccak hashing, or Ethereum <code>v = 27/28</code>/EIP-155 encoding.</p>
+<h2 id="native-dependency-setup-libsecp256k1">Native dependency setup (<code>libsecp256k1</code>)</h2>
+<p><code>pkg/secp256k1/package.blood</code> links <code>libsecp256k1</code> (<code>linux</code>/<code>macos</code>: <code>secp256k1</code>, <code>windows</code>: <code>libsecp256k1</code>) with zero bundled C sources and zero headers required at compile time. The linked library must be built with the <strong>ECDSA recovery module enabled</strong> (<code>-DSECP256K1_ENABLE_MODULE_RECOVERY=ON</code> with CMake, or <code>--enable-module-recovery</code> with Autotools).</p>
+<h3 id="local--temporary-build-no-global-install">Local / temporary build (no global install)</h3>
+<p>Build static <code>libsecp256k1.a</code> in a temporary directory and pass it to the linker via <code>LIBRARY_PATH</code>:</p>
+<pre><code class="language-sh">SECP_DIR="/tmp/secp256k1-build"
+git clone --depth 1 --branch v0.7.1 https://github.com/bitcoin-core/secp256k1.git "$SECP_DIR/src"
+cmake -S "$SECP_DIR/src" -B "$SECP_DIR/build" \
+  -DCMAKE_INSTALL_PREFIX="$SECP_DIR/prefix" \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DBUILD_SHARED_LIBS=OFF \
+  -DSECP256K1_ENABLE_MODULE_RECOVERY=ON \
+  -DSECP256K1_BUILD_TESTS=OFF \
+  -DSECP256K1_BUILD_EXHAUSTIVE_TESTS=OFF \
+  -DSECP256K1_BUILD_BENCHMARK=OFF \
+  -DSECP256K1_BUILD_EXAMPLES=OFF
+cmake --build "$SECP_DIR/build" -j
+cmake --install "$SECP_DIR/build"
+
+# Type-check, lint, and run tests against an isolated store DB:
+blood --db /tmp/blood-secp256k1-db check pkg/secp256k1/
+blood --db /tmp/blood-secp256k1-db lint pkg/secp256k1/
+LIBRARY_PATH="$SECP_DIR/prefix/lib" blood --db /tmp/blood-secp256k1-db test pkg/secp256k1/</code></pre>
+<p>If you build a shared library (<code>-DBUILD_SHARED_LIBS=ON</code>) instead of a static archive, also pass <code>DYLD_LIBRARY_PATH="$SECP_DIR/prefix/lib"</code> on macOS or <code>LD_LIBRARY_PATH="$SECP_DIR/prefix/lib"</code> on Linux at runtime.</p>
+<h3 id="system-install-optional">System install (optional)</h3>
+<p>If your OS package manager provides <code>libsecp256k1</code> (with <code>secp256k1_ecdsa_recover</code> enabled) in standard linker search paths (<code>/usr/lib</code>, <code>/usr/local/lib</code>, or via <code>LIBRARY_PATH=/opt/homebrew/lib</code> on Apple Silicon macOS), no extra build step is needed beyond having <code>libsecp256k1.a</code> or <code>libsecp256k1.{so,dylib}</code> reachable by the linker. On Windows (MSVC — <code>cl.exe</code>, <code>clang-cl</code>, or <code>vcpkg</code>), place <code>libsecp256k1.lib</code> (and <code>libsecp256k1-&lt;soversion&gt;.dll</code>, e.g. <code>libsecp256k1-6.dll</code> for <code>v0.7.x</code>, if shared) on <code>LIB</code> / <code>PATH</code>.</p>
+<h2 id="using-pkgsecp256k1-from-another-package">Using <code>pkg/secp256k1</code> from another package</h2>
+<p>Downstream packages must opt into native FFI explicitly on their dependency edge: <code>Dep { name: "secp256k1", allow_ffi: true }</code>. A non-external root package that wires <code>provide { secp256k1.Native }</code> directly in its root <code>main</code> (matching <code>pkg.entry</code>) or a root <code>test</code> body needs only that direct ordinary dependency grant and no <code>ffi: Ffi {}</code> block. That waiver does not cover plain helpers, nested closures or tasks, <code>test_deps</code>, transitive dependencies (which may also need a root <code>Grant</code>), non-root or external packages, secondary <code>main</code>s, or <code>@export</code>/<code>@c_fn</code> functions. Adding <code>ffi: Ffi {}</code> does not by itself authorize a plain helper or nested closure/task to originate <code>provide { secp256k1.Native }</code> — instead, declare <code>needs { secp256k1.Native }</code> on helpers and provide it at the root outside the call or worker callback. Avoid adding an unnecessary <code>ffi: Ffi {}</code> block in the direct-root case, since it grants broader root FFI authority (such as the root's own FFI, <code>std.os.Libc</code>, and eligibility to provide <code>std.Unsafe</code> in a local non-external root; see <code>docs/blood-defaults.md</code>) than the <code>allow_ffi: true</code> dependency edge alone.</p>
+<pre><code class="language-blood">Package {
+    name: "my_app"
+    deps: [Dep { name: "secp256k1", allow_ffi: true }]
+}</code></pre>
+<pre><code class="language-blood">provide { secp256k1.Native } {
+    let ctx = secp256k1.Context.open()?
+    defer ctx.close()
+
+    let key = secp256k1.PublicKey.decode(ctx, key_bytes)?
+    let msg = secp256k1.Message.from_bytes(digest32)?
+    let sig = secp256k1.Signature.decode_compact(ctx, sig_bytes)?
+    if ctx.verify(msg, sig, key) is std.crypto.SignatureCheck.Valid {
+        // signature is valid and lower-S
+    }
+}</code></pre>
+<h2 id="interoperability-and-error-behavior">Interoperability and error behavior</h2>
+<ul><li><strong>SEC1 public key formats:</strong> <code>PublicKey.decode</code> accepts compressed (33 bytes, <code>0x02</code>/<code>0x03</code>), uncompressed (65 bytes, <code>0x04</code>), and parity-checked hybrid (65 bytes, <code>0x06</code>/<code>0x07</code>) encodings matching <code>libsecp256k1</code>. Use <code>PublicKey.decode_compressed</code> or <code>PublicKey.decode_uncompressed</code> to require a single canonical wire format and reject hybrid keys.</li><li><strong>Strict DER parsing and clamping:</strong> <code>Signature.decode_der</code> delegates to <code>secp256k1_ecdsa_signature_parse_der</code>, rejecting BER and non-canonical DER syntax (non-minimal lengths, extra <code>0x00</code>/<code>0xFF</code> integer padding, indefinite lengths, wrong tags, trailing bytes) with <code>Error.InvalidSignature</code>. Matching <code>libsecp256k1</code>, syntactically valid strict DER with negative integers, integers <code>&gt;= n</code>, or components exceeding 32 significant bytes is accepted with each offending component independently clamped to <code>0</code> (such signatures always return <code>SignatureCheck.Invalid</code> from <code>Context.verify</code>).</li><li><strong>Unnormalized external signatures (e.g. OpenSSL):</strong> Libraries such as OpenSSL produce ECDSA signatures with either low-S or high-S. <code>Context.verify</code> rejects high-S signatures strictly; call <code>Signature.normalized</code> before <code>Context.verify</code> only when your protocol explicitly permits malleable signatures.</li><li><strong>Message digest reduction:</strong> Matching SEC 1 and <code>libsecp256k1</code>, <code>Context.verify</code> and <code>Context.recover</code> reduce the 32-byte big-endian <code>Message</code> digest modulo the curve order <code>n</code> (so digests <code>&gt;= n</code> behave identically to <code>digest mod n</code>).</li><li><strong>In-process vs. wire portability:</strong> <code>PublicKey</code>, <code>Signature</code>, and <code>RecoverableSignature</code> may be reused across distinct <code>Context</code> instances within the same process, but their internal bytes are opaque and not portable across processes, platforms, or <code>libsecp256k1</code> versions. Serialize with <code>to_compressed</code>, <code>to_uncompressed</code>, <code>to_compact</code>, or <code>to_der</code> for storage or network interchange.</li><li><strong>Error mapping:</strong><ul><li><code>Error.ContextInitFailed</code> — <code>secp256k1_context_create</code> returned <code>NULL</code>.</li><li><code>Error.InvalidLength</code> — input slice length did not match the expected fixed size (<code>32</code>, <code>33</code>, <code>64</code>, <code>65</code>, or non-empty for DER).</li><li><code>Error.InvalidPublicKey</code> — invalid SEC1 prefix, field coordinate <code>&gt;= p</code>, point at infinity, hybrid parity mismatch, or off-curve point.</li><li><code>Error.InvalidSignature</code> — compact scalar <code>&gt;= n</code> or malformed/non-canonical ASN.1 DER syntax.</li><li><code>Error.InvalidRecoveryId</code> — raw recovery ID outside <code>0..=3</code>.</li><li><code>Error.RecoveryFailed</code> — recovery failed (<code>R == 0</code>, <code>S == 0</code>, <code>R &gt;= p - n</code> with <code>Id2</code>/<code>Id3</code>, or no curve point for the signature).</li></ul></li></ul>
+<h2 id="trust-boundaries-and-safety-notes">Trust boundaries and safety notes</h2>
+<ul><li><strong>Trusted native code (<code>allow_ffi: true</code>):</strong> <code>libsecp256k1</code> runs as native C code in the same process; Blood's capability system does not sandbox foreign C libraries. <code>pkg/secp256k1</code> declares <code>caps: []</code> (no ambient OS capabilities), uses zero <code>std.Unsafe</code>, and restricts <code>ffi.symbols</code> to the exact 14 C symbols required for context management, public key parsing/serialization, ECDSA signature parsing/serialization/normalization/verification, and ECDSA recovery. No secret-key, signing, RNG, or callback-mutation symbols are bound.</li><li><strong>No illegal-argument aborts from safe callers:</strong> <code>libsecp256k1</code> invokes its default aborting illegal-argument callback if passed <code>NULL</code> pointers, invalid flags, undersized buffers, or recovery IDs outside <code>0..=3</code>. Every public wrapper in <code>pkg/secp256k1</code> validates slice lengths (<code>&gt; 0</code> / exact fixed lengths), <code>RecoveryId</code> variants (<code>Id0..Id3</code>), and buffer capacities before calling C, and uses a <code>linear</code> <code>Context</code> handle so contexts cannot be used after destruction or double-freed.</li><li><strong>Thread safety:</strong> <code>Native</code> is <code>shareable</code> because <code>Context.close</code> consumes <code>move ctx</code> exclusively while every verification, parsing, serialization, and recovery call takes a read-only <code>const secp256k1_context *</code>, which <code>libsecp256k1</code> guarantees is safe for concurrent use across threads. <code>Context</code> itself is a <code>linear</code> handle and not <code>std.Shareable</code>: concurrent read-only use is allowed through concrete scoped worker borrows such as a <code>std.tasks.par_map</code> callback, not through <code>std.Shareable</code>-bounded APIs.</li><li><strong>Pre-hashed digests:</strong> <code>Message</code> holds a 32-byte digest. Callers are responsible for hashing application data with a cryptographic hash function (e.g. <code>std.crypto.sha256</code>) before verifying or recovering.</li><li><strong>Malleability (low-S vs. high-S):</strong> <code>Context.verify</code> enforces <code>libsecp256k1</code>'s strict lower-S rule and rejects high-S signatures as <code>SignatureCheck.Invalid</code>. Matching <code>libsecp256k1</code>, <code>Context.recover</code> recovers keys from both lower-S and high-S signatures; callers that require non-malleable recovery should inspect <code>signature.to_signature(ctx).normalized(ctx).was_high_s</code>.</li><li><strong>Target support:</strong> Requires a native <code>libsecp256k1</code> archive/shared library for the target platform. Auto-linking covers Linux, macOS, and Windows (MSVC) only; other targets (including <code>android-arm64</code>, Apple app <code>--staticlib</code> targets, and <code>wasm32-*</code> with a prebuilt archive) do not auto-link <code>libsecp256k1</code> because Blood's <code>Ffi</code> manifest schema does not yet declare a separate non-Windows fallback. Pure WebAssembly builds without a linked <code>libsecp256k1</code> object are not supported.</li></ul><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/secp256k1/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/secp256k1/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add secp256k1</code><button type="button" data-copy="blood pkg add secp256k1" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/secp256k1" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Cryptography</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/secp256k1" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Cryptography</h2></div><div class="grid g4"><article class="card pcard" data-name="bls" data-desc="BLS signatures (cryptography, unaudited)." data-kind="first-party" data-cat="Cryptography" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/bls/">bls</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/bls/">BLS signatures (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Cryptography</span></div>
+<div class="cmd"><code>blood pkg add bls</code><button type="button" data-copy="blood pkg add bls" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="kzg" data-desc="KZG commitments (cryptography, unaudited)." data-kind="first-party" data-cat="Cryptography" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/kzg/">kzg</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/kzg/">KZG commitments (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Cryptography</span></div>
+<div class="cmd"><code>blood pkg add kzg</code><button type="button" data-copy="blood pkg add kzg" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="merkle" data-desc="Merkle trees." data-kind="first-party" data-cat="Cryptography" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/merkle/">merkle</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/merkle/">Merkle trees.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Cryptography</span></div>
+<div class="cmd"><code>blood pkg add merkle</code><button type="button" data-copy="blood pkg add merkle" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

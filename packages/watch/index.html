@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>watch · Blood Harbor</title>
+<meta name="description" content="watch: Recursive filesystem watcher. Install with blood pkg add watch.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/watch/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="watch · Blood Harbor">
+<meta property="og:description" content="watch: Recursive filesystem watcher. Install with blood pkg add watch.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/watch/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="watch · Blood Harbor">
+<meta name="twitter:description" content="watch: Recursive filesystem watcher. Install with blood pkg add watch.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / watch</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">watch</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Recursive filesystem watcher.</p></div>
+<div class="panel readme"><h1 id="watch">watch</h1>
+<p>The recursive filesystem watcher behind a live file index, in pure Blood with <strong>zero C files on every OS</strong>. Linux uses <code>inotify</code> + <code>epoll</code>, Windows uses <code>ReadDirectoryChangesExW</code> (with automatic per-root fallback to <code>ReadDirectoryChangesW</code>) + a private IOCP, and macOS uses <code>FSEvents</code> on a serial <code>dispatch</code> queue, all routed through <code>std/sys/pal/watch.blood</code> and <code>std/sys/pal/watch/{linux,linux_guard,windows,darwin}.blood</code> under <code>std.sys.Fs</code>.</p>
+<h2 id="architecture">Architecture</h2>
+<ul><li><strong><code>std/sys/pal/watch.blood</code> and <code>std/sys/pal/watch/{linux,linux_guard,windows,darwin}.blood</code></strong>: shared constants and types (including <code>LinuxWatch*</code> and <code>WinWatch*</code>) plus <code>LinuxInotifySys</code>/<code>WinWatchSys</code> extern services live in <code>std/sys/pal/watch.blood</code>, while the target-guarded primitives live in <code>linux.blood</code> + <code>linux_guard.blood</code> (Linux), <code>darwin.blood</code> (macOS, including <code>DarwinWatchRecord</code>/<code>DarwinWatchHandles</code>/<code>DarwinWatchCtx</code>/<code>DarwinWatchSys</code>), and <code>windows.blood</code> (Windows) — Linux (<code>inotify</code> + <code>epoll</code>), macOS (<code>CoreServices</code>/<code>CoreFoundation</code> resolved with <code>dlopen</code>/<code>dlsym</code>, so a shared library still links only <code>libSystem</code>: <code>FSEventStreamCreate</code>/<code>SetDispatchQueue</code>/<code>Start</code>/<code>FlushSync</code>/<code>Stop</code>/ <code>Invalidate</code>/<code>Release</code>, <code>dispatch_queue_create</code>/<code>dispatch_sync_f</code>/<code>dispatch_release</code>, <code>CFStringCreateWithBytes</code>/<code>CFArrayCreate</code>/<code>CFRelease</code>, and the <code>FSEvents</code> callback called through <code>@indirect</code>), and Windows (<code>CreateIoCompletionPort</code>, <code>GetQueuedCompletionStatusEx</code>, <code>ReadDirectoryChangesExW</code>/<code>W</code>, <code>CancelIoEx</code>, <code>GetOverlappedResult</code>, <code>GetFinalPathNameByHandleW</code>, <code>CreateFileW</code>, <code>GetFileInformationByHandle</code>, <code>CloseHandle</code>, <code>GetLastError</code>) PAL plus 64B-aligned pinned <code>OVERLAPPED</code> + 63 KiB (<code>64512</code> B) notify cells (<code>std.rt.cell_alloc_aligned</code>).</li><li><strong><code>pkg/watch/darwin.blood</code></strong>: O(1) root attach (one <code>FSEvents</code> stream per root, so a subtree costs one subscription instead of a watch per directory), one pinned 4096-record ring per stream written by the framework's callback and drained on the calling thread (an ordinary 400–2000-file burst arrives whole), roots canonicalized with <code>F_GETPATH</code> on their own descriptor — the kernel reports the on-disk case and Unicode form (<code>MyDir</code> for <code>mydir</code>, the NFC APFS stores for an NFD spelling) and never the caller's spelling, which <code>Fs.resolve</code> keeps — ancestor-prefix <code>walk.Ignore</code> pruning, the two halves of a rename decided by <code>lstat</code>, and <code>@parcel/watcher</code> kind parity: <code>ItemCreated | ItemModified</code> (<code>0x19100</code>) is sticky on the first write to a file that existed before the stream started as well as on a file born while watching, so the entry's birth time against the stream's start decides create from update (a rename keeps its birth time, so the rename bit is read first). <code>RootChanged</code> reports the root once as an overflow and retires its stream, which <code>FSEvents</code> never fills again once the directory moves. Teardown is zero-UAF: <code>FSEventStreamStop</code> → <code>Invalidate</code> → <code>Release</code> per stream, one <code>dispatch_sync_f</code> no-op as a barrier, then the rings are freed and the queue released.</li><li><strong><code>pkg/watch/watch.blood</code></strong>: shared <code>Watch</code>, <code>Config</code>, monotonic non-reused <code>u32</code> root IDs, per-root <code>walk.Ignore</code>, last-event-wins <code>Coalescer</code>, overflow queue, deadline-exact <code>next_batch</code>, and backend dispatch.</li><li><strong><code>pkg/watch/linux.blood</code></strong> + <strong><code>pkg/watch/slab.blood</code></strong>: <code>DirSlab</code> directory table of 16-byte <code>DirRec</code> entries with an open-addressed <code>wd -&gt; dir</code> index, an open-addressed <code>(parent, name) -&gt; id</code> lookup table, and intrusive per-parent child lists for <code>O(|subtree|)</code> walks.</li><li><strong><code>pkg/watch/windows.blood</code></strong>: O(1) root attach (one kernel handle per root), pure <code>FILE_NOTIFY_EXTENDED_INFORMATION</code> / <code>FILE_NOTIFY_INFORMATION</code> parsers, UTF-16LE decoding with lone-surrogate replacement (<code>U+FFFD</code>), ancestor-prefix <code>walk.Ignore</code> pruning, parent-directory <code>MODIFIED</code> suppression, <code>:stream</code> ADS filtering, <code>STATUS_NOTIFY_ENUM_DIR</code> overflow recovery, root delete / silent root-rename handling, and zero-UAF <code>CancelIoEx</code> + IOCP drain teardown.</li><li><strong><code>pkg/watch/cabi/ffi.blood</code></strong> (nested <code>watch.cabi</code> package): OS-agnostic C11 <code>@export</code> wire ABI (<code>blood_watch_*</code>), providing <code>std.os.Libc</code>, <code>std.sys.SystemFs</code>, and <code>std.sys.Clock.Live</code> (with <code>std.os.Libc</code> used by <code>blood_watch_next</code> / <code>next_into</code>).</li></ul>
+<h2 id="api">API</h2>
+<pre><code class="language-blood">let cfg: watch.Config = watch.Config.opencode()
+let w: watch.Watch = watch.Watch.open(move cfg)?
+defer watch.Watch.close(move w)
+let _root: Option&lt;u32&gt; = w.attach("/repo")
+let batch: Vec&lt;watch.Event&gt; = []
+let over: Vec&lt;watch.Overflow&gt; = []
+while true {
+    let n: u64 = w.next_batch(mut batch, 1000)?
+    let _ = w.take_overflow(mut over)
+    for e in batch {
+        // e.path, e.kind is Create | Update | Delete
+    }
+    batch.clear()
+}</code></pre>
+<ul><li><code>Watch</code> is <code>linear</code> and must be consumed on every path via <code>watch.Watch.close(move w)</code> (<code>needs { std.sys.Fs }</code>), so register <code>defer watch.Watch.close(move w)</code> immediately after <code>Watch.open</code>.</li><li><code>Watch.count()</code> reports live kernel watches (<code>DirSlab.count()</code> on Linux; live attached root handles on Windows; live <code>FSEvents</code> streams on macOS).</li><li><code>Watch.next_batch</code> enforces the caller deadline before spinning on pending coalesced events (returning <code>0</code> at deadline with pending events intact), performs one nonblocking pump when <code>wait_ms == 0</code>, and wakes immediately on overflow.</li></ul>
+<h2 id="tests">Tests</h2>
+<pre><code class="language-sh">blood check pkg/watch/ &amp;&amp; blood lint pkg/watch/
+BLOOD_RT_SCRUB=1 BLOOD_RT_NOCACHE=1 blood test pkg/watch/
+sh pkg/watch/refusals/check.sh path/to/blood  # each fixture must be refused, outside the checkout</code></pre>
+<p><code>refusals/</code> holds code <code>blood check</code> must refuse (unloaded here): reaching the PAL's private <code>dlsym</code> wrapper or <code>DarwinWatchHandles</code> fields, forging or passing a raw <code>u64</code> for a <code>DarwinWatchCtx</code> or <code>WinWatchCell</code>, and stopping or freeing a stream or cell without <code>std.sys.Fs</code>.</p>
+<h2 id="c11-abi">C11 ABI</h2>
+<pre><code class="language-c">uint32_t blood_watch_abi_version(void);
+uint64_t blood_watch_open(const uint8_t *root_ptr, size_t root_len, uint32_t coalesce_ms,
+                          const uint8_t *ignore_ptr, size_t ignore_len);  /* 0 on failure */
+int64_t  blood_watch_next(uint64_t handle, uint32_t timeout_ms,
+                          uint8_t *out_ptr, size_t out_len);  /* bytes written, -1 bad handle */
+int32_t  blood_watch_count(uint64_t handle);  /* -1 for a handle that is not live */
+void     blood_watch_close(uint64_t handle);  /* safe on 0 and on an already-closed handle */</code></pre>
+<p>Build as a shared library with: <code>blood build pkg/watch/cabi --cdylib -o libbloodwatch.so --emit-header blood_watch.h</code> (or <code>--target x86_64-pc-windows-msvc</code> for <code>blood_watch.dll</code>).</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/watch/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/watch/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add watch</code><button type="button" data-copy="blood pkg add watch" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/watch" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Systems and testing</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/watch" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Systems and testing</h2></div><div class="grid g4"><article class="card pcard" data-name="abi" data-desc="Layout calculation and header generation for C11, Metal, WGSL and HLSL." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/abi/">abi</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/abi/">Layout calculation and header generation for C11, Metal, WGSL and HLSL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add abi</code><button type="button" data-copy="blood pkg add abi" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="binfmt" data-desc="Readers and writers for native toolchain binary formats." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/binfmt/">binfmt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/binfmt/">Readers and writers for native toolchain binary formats.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add binfmt</code><button type="button" data-copy="blood pkg add binfmt" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="core" data-desc="Shared value types and content-addressed helpers." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/core/">core</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/core/">Shared value types and content-addressed helpers.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add core</code><button type="button" data-copy="blood pkg add core" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="git" data-desc="Read-only local Git library." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/git/">git</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/git/">Read-only local Git library.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add git</code><button type="button" data-copy="blood pkg add git" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

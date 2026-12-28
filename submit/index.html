@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Submit · Blood Harbor</title>
+<meta name="description" content="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/submit/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Submit · Blood Harbor">
+<meta property="og:description" content="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/submit/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Submit · Blood Harbor">
+<meta name="twitter:description" content="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../packages/">Packages</a><a href="../spaces/">Spaces</a><a href="../examples/">Examples</a><a href="../kits/">Kits</a><a href="../submit/" class="on">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<h1>Submit</h1>
+<p class="lead">Got a Blood package or a playable demo? Dock it in the harbor. Two ways in: a pull request, or an issue if you would rather not touch JSON.</p>
+<ol class="steps">
+<li><b>Fork and edit the data.</b> Packages live in <a href="https://github.com/drunk-kraken/blood-harbor/blob/main/data/packages.json" rel="noopener noreferrer"><code>data/packages.json</code></a>, Spaces in <a href="https://github.com/drunk-kraken/blood-harbor/blob/main/data/spaces.json" rel="noopener noreferrer"><code>data/spaces.json</code></a>. Add one entry:
+<pre>{
+  &quot;name&quot;: &quot;mylib&quot;,
+  &quot;kind&quot;: &quot;community&quot;,
+  &quot;description&quot;: &quot;One line on what it does.&quot;,
+  &quot;license&quot;: &quot;MIT&quot;,
+  &quot;repo&quot;: &quot;https://github.com/owner/mylib&quot;,
+  &quot;ref&quot;: &quot;v0.1.0&quot;,
+  &quot;path&quot;: null,
+  &quot;install&quot;: &quot;blood pkg add github:owner/mylib@v0.1.0&quot;
+}</pre>
+<pre>{
+  &quot;id&quot;: &quot;mydemo&quot;,
+  &quot;name&quot;: &quot;My Demo&quot;,
+  &quot;description&quot;: &quot;What it does in the browser.&quot;,
+  &quot;author&quot;: &quot;owner&quot;,
+  &quot;kind&quot;: &quot;community&quot;,
+  &quot;status&quot;: &quot;live&quot;,
+  &quot;url&quot;: &quot;https://owner.github.io/mydemo/&quot;,
+  &quot;repo&quot;: &quot;https://github.com/owner/mydemo&quot;,
+  &quot;thumbnail&quot;: &quot;assets/thumbs/mydemo.jpg&quot;,
+  &quot;embed&quot;: false,
+  &quot;featured&quot;: false,
+  &quot;tags&quot;: [
+    &quot;game&quot;,
+    &quot;wasm&quot;
+  ]
+}</pre></li>
+<li><b>Pin it.</b> <code>ref</code> is a tag or a full 40-character commit, because Blood refuses unpinned Git dependencies. Use <code>path</code> if the package sits in a subfolder, and <code>--name</code> in the install command if the repository name differs from the package name.</li>
+<li><b>Check the command.</b> <code>blood pkg add ... --dry-run</code> should resolve on Blood v0.0.25. For a Space, the URL must load in a browser and the demo must be written in Blood.</li>
+<li><b>Open a pull request.</b> The build renders each package README from its repository, so you do not need to paste docs. Prefer not to open a PR? <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Open an “Add a package or Space” issue</a> with the same details.</li>
+</ol>
+<p class="note" style="margin-top:18px">Listing is not an audit or an endorsement. Please only submit work you have the right to share.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

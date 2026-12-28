@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pdf · Blood Harbor</title>
+<meta name="description" content="pdf: PDF 1.4-1.7 parsing and text extraction. Install with blood pkg add pdf.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/pdf/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="pdf · Blood Harbor">
+<meta property="og:description" content="pdf: PDF 1.4-1.7 parsing and text extraction. Install with blood pkg add pdf.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/pdf/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="pdf · Blood Harbor">
+<meta name="twitter:description" content="pdf: PDF 1.4-1.7 parsing and text extraction. Install with blood pkg add pdf.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / pdf</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">pdf</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">PDF 1.4-1.7 parsing and text extraction.</p></div>
+<div class="panel readme"><h1 id="pdf">pdf</h1>
+<p>Foundational pure-Blood PDF 1.4–1.7 library for lexing, parsing, structural validation, bounded raw text extraction, and page split/merge serialization over in-memory byte slices.</p>
+<p><strong>Status:</strong> <code>alpha</code> (early / foundational subset) · <code>caps: []</code> · zero <code>unsafe</code> · zero FFI</p>
+<h2 id="quick-start">Quick start</h2>
+<pre><code class="language-blood">fn inspect_and_extract(data: [u8]) -&gt; (pdf.CheckSummary, std.bytes.Bytes) fails { pdf.Error } {
+    let doc = pdf.parse_doc(data)?
+    let summary = pdf.check_doc(data, mut doc)?
+    let pages = pdf.collect_pages(data, mut doc)?
+    let text = std.bytes.Bytes.new()
+    pdf.extract_all_text(data, mut doc, pages.view_of(), mut text)?
+    (summary, text)
+}
+
+fn take_pages(data: [u8], spec: str) -&gt; Vec&lt;u8&gt; fails { pdf.Error } {
+    let doc = pdf.parse_doc(data)?
+    let pages = pdf.collect_pages(data, mut doc)?
+    let selected = pdf.parse_page_spec(spec, pages.len())?
+    let writer = pdf.Writer.new(data.len())
+    pdf.append_doc_pages(mut writer, data, mut doc, pages.view_of(), selected.view_of())?
+    pdf.finish_pdf(mut writer)?
+    writer.out.into_vec()
+}</code></pre>
+<p>Callers own all file I/O; pass PDF bytes as <code>[u8]</code> and reuse <code>Writer</code> across multiple <code>append_doc_pages</code> calls to merge documents.</p>
+<h2 id="supported-vs-missing">Supported vs Missing</h2>
+<table><thead><tr><th>Area</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>Lexer</td><td>Supported</td><td>Zero-copy PDF 1.4–1.7 tokenizer; literal, hex, and name escape decoding (<code>std.enc.HEX_VALUES</code>)</td></tr><tr><td>Object model</td><td>Supported</td><td>Compact <code>Copy</code> arena (<code>ObjArena</code>) with mark/restore and byte spans</td></tr><tr><td>Parser &amp; xref/trailer</td><td>Supported</td><td>Classic xref tables, XRef streams, <code>/Prev</code> update chains (read-only), indirect objects, and <code>/Type /ObjStm</code></td></tr><tr><td>Stream decoding</td><td>Partial</td><td><code>FlateDecode</code> (<code>/Fl</code>) via <code>std.compress.deflate</code> with PNG/TIFF predictors, <code>ASCIIHexDecode</code> (<code>/AHx</code>), chains up to 8 filters</td></tr><tr><td>Page tree traversal</td><td>Supported</td><td><code>quick_page_count</code>, <code>collect_pages</code>, <code>collect_pages_strict</code>, inherited <code>/MediaBox</code>/<code>/CropBox</code>/<code>/Resources</code>/<code>/Rotate</code>, cycle guard, 1-based <code>parse_page_spec</code></td></tr><tr><td>Structural check</td><td>Supported</td><td><code>check_doc</code> returns version, page, object, stream, and compressed-object counts with typed <code>Error</code> variants</td></tr><tr><td>Raw text extraction</td><td>Partial</td><td><code>BT</code>/<code>ET</code>, <code>Tj</code>/<code>TJ</code>/<code>'</code>/<code>"</code>, <code>Td</code>/<code>TD</code>/<code>T*</code>/<code>Tm</code> with cumulative decode/output budgets (ASCII single-byte text; <code>pdftotext -raw</code> style)</td></tr><tr><td>Page split &amp; merge serialization</td><td>Supported</td><td>Single-pass PDF 1.7 writer (<code>Writer</code>) with dense reference renumbering, <code>/ObjStm</code> unpacking, inherited attribute materialization, and cross-page link pruning</td></tr><tr><td>Page rendering / rasterization</td><td>Missing</td><td>No graphics state interpreter, vector rasterizer, or image output</td></tr><tr><td>Encryption, passwords &amp; signatures</td><td>Missing</td><td>Documents with <code>/Encrypt</code> fail with <code>Error.Unsupported</code>; no digital signature verification or signing</td></tr><tr><td>AcroForm &amp; annotations editing</td><td>Missing</td><td>No form-field or annotation creation/modification APIs</td></tr><tr><td>Writing incremental updates</td><td>Missing</td><td>Reading <code>/Prev</code> xref chains is supported; writing always emits a fresh PDF 1.7 with a classic xref table</td></tr><tr><td>Full ToUnicode / CJK / subset font decoding</td><td>Missing</td><td>No CMap, <code>/ToUnicode</code>, CIDFont, or custom glyph-encoding translation</td></tr><tr><td>PDF/A validation</td><td>Missing</td><td>No PDF/A, PDF/X, or PDF/UA conformance checks</td></tr><tr><td>Streaming I/O</td><td>Missing</td><td>Operates strictly on full in-memory byte slices (<code>caps: []</code>)</td></tr><tr><td>Other stream filters</td><td>Missing</td><td><code>LZWDecode</code>, <code>ASCII85Decode</code>, <code>RunLengthDecode</code>, <code>DCTDecode</code>, <code>CCITTFaxDecode</code>, <code>JBIG2Decode</code>, <code>JPXDecode</code>, and <code>Crypt</code> fail with <code>Error.Unsupported</code></td></tr></tbody></table>
+<p>Both text extraction functions return <code>Error.Unsupported</code> when <code>Tf</code> or a graphics state (<code>gs</code>) selects a Type0, Type3, embedded or <code>/ToUnicode</code> font, even if no text follows. Unused font resources are ignored. Other fonts retain raw byte output (including bytes above 0x7F); missing font resources do not trigger decoding. On error, the output may contain earlier text.</p>
+<p>Inline images are skipped by scanning for a whitespace-delimited <code>EI</code>. If that byte sequence occurs inside the image data, extraction can miss later operators, including font changes.</p>
+<h2 id="built-in-safety-limits">Built-in safety limits</h2>
+<p>Font lookups charge <code>max(1, len)</code> entries per dictionary search (1 for empty or non-dictionary objects) plus 1 per indirect-reference hop (including cached and dangling references), up to a combined budget of 16,777,216 charged entries and hops per extraction, and equal-length compared key bytes are capped separately at 67,108,864 bytes (64 MiB) per extraction. Other default bounds live in <code>obj.blood</code>:</p>
+<ul><li><code>MAX_FILE_SIZE</code> (512 MiB), <code>MAX_PREALLOC</code> (16 MiB), <code>MAX_PAGES</code> (1,000,000)</li><li><code>MAX_XREF_SIZE</code> (2,000,000), <code>MAX_XREF_CHAIN</code> (128)</li><li><code>MAX_DEPTH</code> (64), <code>MAX_PAREN_DEPTH</code> (256)</li><li><code>MAX_OBJSTM_SIZE</code> (64 MiB), <code>MAX_OBJSTM_N</code> (500,000), <code>MAX_TOTAL_OBJSTM_SLOTS</code> (2,000,000 cumulative)</li><li><code>MAX_STREAM_DECODE</code> (128 MiB), <code>MAX_DEFLATE_BLOCKS</code> (1,000,000)</li><li><code>MAX_DOC_TEXT_DECODE</code> (256 MiB cumulative), <code>MAX_DOC_TEXT_OUTPUT</code> (256 MiB cumulative); overridable via <code>extract_all_text_with_limits</code></li><li>Text extraction caps live content-stream and <code>TJ</code> operands at 1,048,576 each, independently of output size</li><li>Object arenas cap objects and array/dict storage at 4,000,000 entries; one array or dictionary caps at 1,048,576 elements</li></ul>
+<p>When splitting or merging, <code>append_doc_pages</code> pre-marks unselected pages, interior <code>/Pages</code> nodes, and the source <code>/Catalog</code> with a skip sentinel so cross-page references (such as <code>/Annots</code> <code>/Dest</code>) rewrite to <code>null</code> instead of pulling unselected pages into the output.</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/pdf/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/pdf/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add pdf</code><button type="button" data-copy="blood pkg add pdf" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/pdf" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Data formats</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/pdf" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Data formats</h2></div><div class="grid g4"><article class="card pcard" data-name="arrow" data-desc="Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/arrow/">arrow</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/arrow/">Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add arrow</code><button type="button" data-copy="blood pkg add arrow" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cbor" data-desc="RFC 8949 CBOR encoder and bounded decoder." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cbor/">cbor</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cbor/">RFC 8949 CBOR encoder and bounded decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add cbor</code><button type="button" data-copy="blood pkg add cbor" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="config" data-desc=".env and TOML configuration with provenance and layered merging." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/config/">config</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/config/">.env and TOML configuration with provenance and layered merging.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add config</code><button type="button" data-copy="blood pkg add config" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="csv" data-desc="Byte-oriented CSV and TSV reader and writer." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/csv/">csv</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/csv/">Byte-oriented CSV and TSV reader and writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add csv</code><button type="button" data-copy="blood pkg add csv" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

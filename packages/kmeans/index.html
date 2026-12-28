@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>kmeans · Blood Harbor</title>
+<meta name="description" content="kmeans: k-means clustering over f32 or f64 samples. Install with blood pkg add kmeans.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/kmeans/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="kmeans · Blood Harbor">
+<meta property="og:description" content="kmeans: k-means clustering over f32 or f64 samples. Install with blood pkg add kmeans.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/kmeans/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="kmeans · Blood Harbor">
+<meta name="twitter:description" content="kmeans: k-means clustering over f32 or f64 samples. Install with blood pkg add kmeans.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / kmeans</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">kmeans</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">k-means clustering over f32 or f64 samples.</p></div>
+<div class="panel readme"><h1 id="kmeans">kmeans</h1>
+<p>k-means clustering over row-major <code>f32</code> or <code>f64</code> samples, in pure Blood: no FFI, no <code>unsafe</code>. The work is spread over <code>std.tasks.Tasks</code>, so the package declares <code>caps: [.Scheduler]</code>. It covers what the Rust <a href="https://docs.rs/kmeans/2.0.2/kmeans/" rel="noopener noreferrer"><code>kmeans</code></a> crate (v2.0.2) does — Lloyd and mini-batch, k-means++ / random sample / random partition / given initial centroids, squared Euclidean and histogram distance, the crate's two stop rules — with validated input and results that do not depend on the thread count.</p>
+<pre><code class="language-blood">let m = provide { std.tasks.PoolTasks } {
+    kmeans.fit(values, dims, kmeans.Options { k: 8, seed: 42 })?
+}
+// m.centroids (k * dims), m.labels, m.counts, m.distances, m.inertia, m.iterations, m.history
+let a = provide { std.tasks.PoolTasks } { kmeans.predict(m, more_values)? }</code></pre>
+<table><thead><tr><th>Entry</th><th>Does</th></tr></thead><tbody><tr><td><code>fit</code> / <code>fit_f32</code></td><td><code>opts.init</code> picks the first centroids</td></tr><tr><td><code>fit_from</code> / <code>fit_from_f32</code></td><td>as <code>fit</code>, and <code>Init.Given</code> reads the <code>k * dims</code> centroids passed in</td></tr><tr><td><code>fit_replay</code> / <code>fit_replay_f32</code></td><td>mini-batch over a recorded shuffle and window starts (to replay another implementation's schedule)</td></tr><tr><td><code>predict</code> / <code>predict_f32</code></td><td>nearest centroid per row, lowest index on a tie</td></tr></tbody></table>
+<p><code>Options</code>: <code>k</code>, <code>algorithm</code> (<code>Lloyd</code>, <code>MiniBatch { batch }</code>), <code>init</code> (<code>PlusPlus</code>, <code>RandomSample</code>, <code>RandomPartition</code>, <code>Given</code>), <code>metric</code> (<code>Euclidean</code>, <code>Histogram { pad_to }</code>), <code>max_iter</code> (100), <code>stop</code> (<code>NoImprovement { threshold: 0.0005 }</code>, <code>NoImprovementFor { x, threshold, abort_on_negative }</code>, <code>Never</code>), <code>seed</code>, <code>threads</code> (<code>0</code> = the whole pool). Defaults follow the crate's <code>KMeansConfig::default()</code>.</p>
+<h2 id="contract">Contract</h2>
+<ul><li><strong>Validation.</strong> <code>Error.Shape</code> (<code>dims == 0</code>, empty, or a length that is not <code>rows * dims</code>), <code>BadK</code> (<code>k == 0</code>, <code>k &gt; rows</code>, <code>k &gt;= 2^32</code>), <code>BadBatch</code> (<code>batch</code> outside <code>1..=rows</code>), <code>NonFinite { index }</code> (a NaN or infinity in the samples), <code>BadCentroids</code> (given centroids of the wrong length or not finite), <code>BadOption</code> (including <code>pad_to</code> outside 1..64, non-finite or negative threshold, zero patience or <code>max_iter == u64.MAX</code>), and <code>Overflow { iteration }</code> when a distance or centroid leaves the finite range (values near <code>1e154</code> for <code>f64</code>). Nothing is returned half-done.</li><li><strong>Ties.</strong> A sample equally close to two centroids takes the lower index.</li><li><strong>Empty clusters (Lloyd).</strong> After each assignment, each empty cluster, lowest first, takes the row farthest from its centroid among rows whose cluster keeps another row; equal distances go to the highest row index. The sums of the clusters involved are recomputed from their rows.</li><li><strong>Lloyd's result</strong> keeps the last assignment's labels; the centroids are those labels' means; <code>distances</code> are measured to the final centroids (the crate's semantics). With <code>max_iter: 0</code>, Blood assigns to the initial centers and reports their counts. Mini-batch reassigns every row to its final centroids.</li><li><strong>Determinism.</strong> Every random choice comes from <code>seed</code> (SplitMix64, separate streams for the init and the mini-batch schedule). Rows are cut into blocks whose bounds depend only on the shape, and partial sums reduce in block order, so one thread and the whole pool give the same bits.</li><li><strong>Precision.</strong> <code>f32</code> fits compute distances in <code>f32</code>. All accumulation, block reductions, means and stopping decisions use <code>f64</code>; centers round back to <code>f32</code>.</li><li><strong>Exact pruning.</strong> For wide rows, if the previous center is closer than a conservative fraction of its nearest neighbor gap, the triangle inequality rules out every other center. The dense path scores five samples against 16 centers at a time (8 for <code>f64</code>) using dot products. It only accepts a unique winner separated by a conservative bound on rounding error. Near ties, large offsets and extreme scales fall back to direct comparisons. Reported distances always come from the direct squared-difference kernel.</li></ul>
+<h2 id="differences-from-the-rust-crate">Differences from the Rust crate</h2>
+<table><thead><tr><th>Topic</th><th>Rust <code>kmeans</code> 2.0.2</th><th><code>pkg/kmeans</code></th></tr></thead><tbody><tr><td>Random source</td><td><code>StdRng</code> (ChaCha12) through <code>rand</code> 0.8</td><td>SplitMix64 (<code>std.rand</code>); same seed, different draws</td></tr><tr><td>k-means++ when every distance is 0</td><td>panics (<code>WeightedIndex</code> error)</td><td>draws uniformly</td></tr><tr><td>Random sample order</td><td>reservoir (<code>choose_multiple</code>)</td><td>Floyd's algorithm, draw order</td></tr><tr><td>Empty-cluster tie</td><td>unspecified (<code>sort_unstable_by</code>)</td><td>highest row index</td></tr><tr><td>Empty-cluster sums</td><td>subtracts the moved row (cancels catastrophically next to an outlier)</td><td>recomputes the touched clusters' sums</td></tr><tr><td><code>f32</code> accumulation</td><td><code>f32</code> sums: the stop rule can stall when the sum's ulp exceeds the threshold</td><td><code>f64</code> reductions: may run more iterations on the same <code>f32</code> data</td></tr><tr><td>Squared difference</td><td><code>mul</code> then <code>add</code></td><td>fused multiply-add (one rounding)</td></tr><tr><td>Mini-batch window start</td><td><code>0..rows - batch</code> (never the last window; panics when <code>batch == rows</code>)</td><td><code>0..=rows - batch</code></td></tr><tr><td>Mini-batch distance sum</td><td>re-sums all <code>rows</code> distances each iteration</td><td>updates the running sum by the window's change, re-summing in block order on cancellation, overflow or drift</td></tr><tr><td>Histogram distance</td><td>pads rows to the SIMD lane count and counts the last cumulative difference once per padding slot</td><td>plain by default; <code>pad_to: LANES</code> reproduces the crate</td></tr><tr><td>NaN / infinite input, overflow</td><td>panic in <code>partial_cmp().unwrap()</code> or garbage</td><td><code>Error.NonFinite</code> / <code>Error.Overflow</code></td></tr><tr><td>Progress callbacks</td><td><code>init_done</code>, <code>iteration_done</code></td><td><code>Model.history</code> (one distance sum per iteration) and <code>Stop.Never</code></td></tr></tbody></table>
+<p><code>kmeans.oracle</code> (<code>oracle_ref_tests.blood</code>, test-only, not part of the published <code>kmeans</code> API) is an independent double-double reference; <code>kmeans.oracle.run(seed, count)</code> runs the seeded property cases the tests use.</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/kmeans/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/kmeans/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add kmeans</code><button type="button" data-copy="blood pkg add kmeans" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/kmeans" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Collections and numbers</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/kmeans" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Collections and numbers</h2></div><div class="grid g4"><article class="card pcard" data-name="bitmap" data-desc="Dense and Roaring bitmaps with SIMD set operations." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/bitmap/">bitmap</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/bitmap/">Dense and Roaring bitmaps with SIMD set operations.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add bitmap</code><button type="button" data-copy="blood pkg add bitmap" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="blas" data-desc="BLAS level 1, 2 and 3 linear algebra." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/blas/">blas</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/blas/">BLAS level 1, 2 and 3 linear algebra.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add blas</code><button type="button" data-copy="blood pkg add blas" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cache" data-desc="Bounded generic caches: LRU, sharded LRU and loading caches." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cache/">cache</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cache/">Bounded generic caches: LRU, sharded LRU and loading caches.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add cache</code><button type="button" data-copy="blood pkg add cache" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="decimal" data-desc="Exact base-10 decimal arithmetic for money." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/decimal/">decimal</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/decimal/">Exact base-10 decimal arithmetic for money.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add decimal</code><button type="button" data-copy="blood pkg add decimal" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

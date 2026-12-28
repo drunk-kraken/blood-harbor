@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sketch · Blood Harbor</title>
+<meta name="description" content="sketch: Probabilistic data structures and sketches. Install with blood pkg add sketch.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/sketch/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="sketch · Blood Harbor">
+<meta property="og:description" content="sketch: Probabilistic data structures and sketches. Install with blood pkg add sketch.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/sketch/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="sketch · Blood Harbor">
+<meta name="twitter:description" content="sketch: Probabilistic data structures and sketches. Install with blood pkg add sketch.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / sketch</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">sketch</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Probabilistic data structures and sketches.</p></div>
+<div class="panel readme"><h1 id="sketch">sketch</h1>
+<p>Probabilistic data structures and streaming sketches in pure Blood. <code>caps: []</code>, zero FFI, zero <code>unsafe</code>.</p>
+<pre><code class="language-blood">let bf = sketch.Bloom.with_fpr(100_000u64, 0.01, 42u64)?
+bf.insert_bytes("key")
+let hit = bf.contains_bytes("key")</code></pre>
+<p>All five structures are deterministic with an explicit <code>seed: u64</code>, serializable, and use <code>sketch.Error</code>:</p>
+<pre><code class="language-blood">pub enum Error {
+    InvalidParameter, IncompatibleSketch, FilterFull,
+    EmptySketch, InvalidQuantile, InvalidSplitPoints, MalformedEncoding { at: u64 },
+    CountOverflow,
+}
+pub fn hash64_u64(key: u64, seed: u64) -&gt; u64
+pub fn hash128_u64(key: u64, seed: u64) -&gt; (u64, u64)
+pub fn hash64_bytes(data: [u8], seed: u64) -&gt; u64
+pub fn hash128_bytes(data: [u8], seed: u64) -&gt; (u64, u64)</code></pre>
+<h2 id="structures">Structures</h2>
+<ul><li><strong><code>Bloom</code></strong> — approximate set membership. 512-bit cache-line blocked Bloom filter with a branchless 8-lane fast path, general <code>k</code>-probe path, and exact Poisson-averaged FPR sizing. <code>Bloom.with_fpr(n, fpr, seed)</code> targets an expected FPR of at most <code>fpr</code> up to <code>n</code> items (empirical FPR may vary slightly around the target). Supports <code>insert_u64</code>, <code>insert_bytes</code>, <code>contains_*</code>, <code>merge</code>, <code>intersect</code>, and <code>estimate_count</code>. Zero false negatives.</li><li><strong><code>Cuckoo</code></strong> — membership with deletion. 4-slot buckets, fused dual-bucket branchless SWAR lookup (<code>Bits8</code>/<code>Bits16</code> in zero-bounds-check <code>buf&lt;u64&gt;</code>, <code>Bits12</code> packed), <code>hash64_u64</code> hashing for <code>u64</code> keys, deterministic eviction, and transactional rollback on <code>Error.FilterFull</code>. Construct with <code>Cuckoo.with_fpr(n, fpr, seed)</code> or <code>Cuckoo.with_fingerprint(n, bits, seed)</code>. Supports <code>insert_*</code>, <code>contains_*</code>, and <code>remove_*</code>. Zero false negatives for remaining inserted elements, including after deletions of other elements and failed inserts. FPR upper bounds at up to ~95.5% load: <code>Bits8</code> ~3.1%, <code>Bits12</code> ~0.20%, <code>Bits16</code> ~0.012%.</li><li><strong><code>HyperLogLog</code></strong> — cardinality estimation. One-byte dense registers (<code>p in 4..=18</code>). Unmerged <code>estimate()</code> uses O(1) HIP (~<code>0.836/sqrt(m)</code> RSE); after <code>merge</code>, it uses Ertl's unbiased tau/sigma estimator (~<code>1.039/sqrt(m)</code> RSE across <code>0..10^15</code>). <code>estimate_ertl()</code> always returns the strictly order-independent register-only estimate. <code>to_bytes()</code> selects the smallest lossless encoding: sparse pairs, 4-bit base+delta+exceptions, or raw fallback. Construct with <code>HyperLogLog.new(p, seed)</code> or <code>HyperLogLog.with_error(eps, seed)</code>.</li><li><strong><code>CountMin</code></strong> — point-frequency and inner-product estimation. Single 128-bit hash, iterative double hashing with division-free Lemire range reduction, and saturating <code>u64</code> counters. <code>estimate(x) &gt;= true_count(x)</code> always within the representable <code>u64</code> range (counters saturate on overflow). Standard <code>add_*</code> satisfies <code>estimate(x) - true_count(x) &lt;= eps * N</code> with probability <code>&gt;= 1 - delta</code> (before saturation), and supports linear <code>merge</code> and saturating <code>inner_product</code>. <code>add_conservative_*</code> raises only counters below <code>min_row + count</code>, sharply reducing overestimation on skewed streams while preserving non-underestimation. Construct with <code>CountMin.with_error(eps, delta, seed)</code> or <code>CountMin.with_dimensions(w, d, seed)</code>.</li><li><strong><code>Kll</code></strong> — streaming quantile, rank, CDF, and PMF estimation. Contiguous downward-growing level 0, precomputed exact integer <code>(2/3)^d</code> capacities (<code>min_m = 8</code>), 8-element sorting network, tiered zero-alloc compaction merge, zero-scratch in-place <code>KllView</code>, zero-alloc direct <code>Kll.rank</code>, branchless binary search, and compact wire codec. Ignores <code>NaN</code> on <code>add</code>, tracks exact <code>min</code>/<code>max</code>, is exact while <code>n &lt;= k</code>, preserves exact weight conservation across compactions and merges (including cross-<code>k</code> merges), and achieves ~<code>1.65 / k</code> normalized rank error at 99% confidence (~0.825% at <code>k = 200</code>). <code>Kll.rank</code> matches <code>KllView.rank</code> bit-for-bit. Construct with <code>Kll.new(k, seed)</code> or <code>Kll.with_error(eps, seed)</code>.</li></ul>
+<p>Same inputs + same seed produce bit-identical state, estimates, and <code>to_bytes()</code> output across debug and release builds.</p>
+<h2 id="api">API</h2>
+<pre><code class="language-blood">// Bloom
+let bf = sketch.Bloom.with_fpr(100_000u64, 0.01, 42u64)?
+bf.insert_u64(123u64)
+bf.insert_bytes("key")
+let hit = bf.contains_bytes("key")
+bf.merge(other)?
+
+// Cuckoo
+let cf = sketch.Cuckoo.with_fpr(100_000u64, 0.001, 42u64)?
+// or: Cuckoo.with_fingerprint(n, .Bits12, seed)
+cf.insert_u64(123u64)?
+let present = cf.contains_u64(123u64)
+let removed = cf.remove_u64(123u64)
+
+// HyperLogLog
+let hll = sketch.HyperLogLog.new(12u8, 42u64)?
+// or: HyperLogLog.with_error(0.02, 42u64)
+hll.add_u64(123u64)
+hll.add_bytes("user-42")
+let distinct = hll.estimate()
+hll.merge(other)?
+
+// CountMin
+let cm = sketch.CountMin.with_error(0.001, 0.01, 42u64)?
+// or: CountMin.with_dimensions(w, d, seed)
+cm.add_u64(7u64, 1u64)                 // linear, mergeable
+cm.add_conservative_u64(7u64, 1u64)    // lower overestimation
+let freq = cm.estimate_u64(7u64)
+
+// KLL
+let kll = sketch.Kll.new(200u16, 42u64)?
+// or: Kll.with_error(0.01, 42u64)
+kll.add(12.5)?
+kll.add_slice([13.5, 14.5])?
+kll.merge(other)?
+let rank = kll.rank(12.5, .Inclusive)?
+let view = kll.sorted_view()
+let p99 = view.quantile(0.99)?</code></pre>
+<p>All five types implement <code>clear()</code>, <code>memory_bytes()</code>, <code>to_bytes() -&gt; Vec&lt;u8&gt;</code>, and <code>from_bytes([u8]) -&gt; Self fails { Error }</code>.</p>
+<h2 id="limitations">Limitations</h2>
+<ul><li><strong>Non-cryptographic hashing:</strong> <code>hash64_*</code> and <code>hash128_*</code> (including <code>Cuckoo</code>'s <code>*_u64</code> methods, which use <code>hash64_u64</code>) optimize streaming speed and uniformity, not adversarial collision resistance. Callers facing untrusted input should pre-hash keys with <code>std.hash.blake3</code> and use the <code>*_hash</code> entry points.</li><li><strong><code>Bloom</code> memory overhead:</strong> 512-bit cache-line blocking trades ~5.4% extra memory at 1% FPR (up to ~14% at 0.01% FPR) for single-cache-line lookups; at ultra-low FPRs where wire size matters more than lookup latency, a classic scattered Bloom filter or 16-bit Cuckoo filter is more compact.</li><li><strong><code>Cuckoo</code> deletion:</strong> Deleting an element that was never inserted can erase a colliding fingerprint belonging to another element (standard Cuckoo behavior). Runtime <code>FingerprintBits</code> dispatch and <code>Bits12</code> byte-slice bounds checks affect the miss path.</li><li><strong><code>HyperLogLog</code> in-RAM footprint:</strong> <code>to_bytes()</code> is compact (~341 B at <code>n=100</code>, ~2,099 B dense at <code>p=12</code>), but live sketches always hold the dense <code>2^p</code>-byte register array (<code>4,096 B</code> at <code>p=12</code>) rather than promoting from a sparse list or packing 4-bit nibbles in RAM. Unmerged HIP estimation depends slightly on insertion order; use <code>estimate_ertl()</code> for strict order-independence.</li><li><strong><code>CountMin</code> conservative updates:</strong> <code>add_conservative_*</code> is non-linear; merging two conservatively updated sketches still never underestimates, but loses exact linearity relative to a single stream.</li><li><strong><code>Kll</code> scope:</strong> Specializes on <code>f64</code>. Persists <code>seed</code> + <code>rng_state</code>, so an empty sketch serializes to 24 bytes to preserve deterministic compaction across round-trips. <code>add</code>, <code>add_slice</code>, and <code>merge</code> fail <code>Error.CountOverflow</code> without modifying the sketch when the 64-bit observation count would exceed <code>u64.MAX</code> (<code>add</code> still ignores <code>NaN</code>).</li></ul>
+<h2 id="verification">Verification</h2>
+<pre><code class="language-sh">blood check pkg/sketch/
+blood test pkg/sketch/
+blood lint pkg/sketch/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/sketch/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/sketch/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add sketch</code><button type="button" data-copy="blood pkg add sketch" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/sketch" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Collections and numbers</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/sketch" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Collections and numbers</h2></div><div class="grid g4"><article class="card pcard" data-name="bitmap" data-desc="Dense and Roaring bitmaps with SIMD set operations." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/bitmap/">bitmap</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/bitmap/">Dense and Roaring bitmaps with SIMD set operations.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add bitmap</code><button type="button" data-copy="blood pkg add bitmap" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="blas" data-desc="BLAS level 1, 2 and 3 linear algebra." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/blas/">blas</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/blas/">BLAS level 1, 2 and 3 linear algebra.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add blas</code><button type="button" data-copy="blood pkg add blas" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cache" data-desc="Bounded generic caches: LRU, sharded LRU and loading caches." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cache/">cache</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cache/">Bounded generic caches: LRU, sharded LRU and loading caches.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add cache</code><button type="button" data-copy="blood pkg add cache" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="decimal" data-desc="Exact base-10 decimal arithmetic for money." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/decimal/">decimal</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/decimal/">Exact base-10 decimal arithmetic for money.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add decimal</code><button type="button" data-copy="blood pkg add decimal" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

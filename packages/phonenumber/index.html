@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>phonenumber · Blood Harbor</title>
+<meta name="description" content="phonenumber: Parse, validate and format phone numbers (libphonenumber port). Install with blood pkg add github:distortriver/libphonenumber.blood@v0.1.0 --name phonenumber.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/phonenumber/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="phonenumber · Blood Harbor">
+<meta property="og:description" content="phonenumber: Parse, validate and format phone numbers (libphonenumber port). Install with blood pkg add github:distortriver/libphonenumber.blood@v0.1.0 --name phonenumber.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/phonenumber/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="phonenumber · Blood Harbor">
+<meta name="twitter:description" content="phonenumber: Parse, validate and format phone numbers (libphonenumber port). Install with blood pkg add github:distortriver/libphonenumber.blood@v0.1.0 --name phonenumber.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / phonenumber</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">phonenumber</h1><span class="pill com">Community</span></div><p class="lead" style="margin:6px 0 0">Parse, validate and format phone numbers (libphonenumber port).</p></div>
+<div class="panel readme"><h1 id="libphonenumberblood">libphonenumber.blood</h1>
+<p><a href="https://github.com/distortriver/libphonenumber.blood/actions/workflows/ci.yml" rel="noopener noreferrer"><img src="https://github.com/distortriver/libphonenumber.blood/actions/workflows/ci.yml/badge.svg" alt="ci" loading="lazy"></a> <a href="https://github.com/distortriver/libphonenumber.blood/releases" rel="noopener noreferrer"><img src="https://img.shields.io/github/v/tag/distortriver/libphonenumber.blood?label=release&amp;color=dc1f3a" alt="release" loading="lazy"></a> <a href="https://blood-lang.org" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Blood-0.0.22-dc1f3a" alt="Blood 0.0.22" loading="lazy"></a> <a href="https://github.com/distortriver/libphonenumber.blood/blob/v0.1.0/LICENSE" rel="noopener noreferrer"><img src="https://img.shields.io/github/license/distortriver/libphonenumber.blood?color=dc1f3a" alt="license" loading="lazy"></a></p>
+<p>Parse, validate and format phone numbers of every country in <a href="https://blood-lang.org" rel="noopener noreferrer">Blood</a>. A port of Google's <a href="https://github.com/google/libphonenumber" rel="noopener noreferrer">libphonenumber</a>, with the metadata of <strong>v9.0.46</strong>.</p>
+<ul><li><strong>The same answers as the original's Python port</strong>, compared on hundreds of thousands of numbers.</li><li><strong>Pure Blood.</strong> <code>caps: []</code>, no dependencies, no FFI, no <code>unsafe</code>.</li><li><strong>Fast and small.</strong> About a microsecond to parse a number, and nothing to load at start-up.</li></ul>
+<p><a href="#install" rel="noopener noreferrer">Install</a> · <a href="#use" rel="noopener noreferrer">Use</a> · <a href="#api" rel="noopener noreferrer">API</a> · <a href="#data" rel="noopener noreferrer">Updating the data</a> · <a href="#tests" rel="noopener noreferrer">Tests</a> · <a href="#limits" rel="noopener noreferrer">Limits</a></p>
+<h2 id="install">Install</h2>
+<p>You need Blood 0.0.22. In your project:</p>
+<pre><code class="language-sh">blood pkg add github:distortriver/libphonenumber.blood@v0.1.0 --name phonenumber</code></pre>
+<h2 id="use">Use</h2>
+<pre><code class="language-blood">let n = phonenumber.parse("044 668 18 00", "CH")?   // a region for numbers without a country calling code
+n.is_valid()                 // true
+n.region_code()              // .Some("CH")
+n.kind()                     // .Some(.FixedLine)
+n.format(.E164)              // +41446681800
+n.format(.International)     // +41 44 668 18 00
+n.format(.National)          // 044 668 18 00
+n.format(.Rfc3966)           // tel:+41-44-668-18-00</code></pre>
+<p>A complete program is in <a href="https://github.com/distortriver/libphonenumber.blood/blob/v0.1.0/example/main.blood" rel="noopener noreferrer">example/main.blood</a>. In a clone of this repository:</p>
+<pre><code class="language-sh">blood run example.main -- "044 668 18 00" CH</code></pre>
+<h2 id="api">API</h2>
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><code>parse(text, region_code) -&gt; Number fails { Error }</code></td><td>Reads national and international forms, <code>tel:</code> links, extensions, letters on keys (<code>1-800-FLOWERS</code>) and digits of other scripts. <code>""</code> as region accepts international numbers only.</td></tr><tr><td><code>Number { country_code, national_number, leading_zeros, extension }</code></td><td>Plain data, comparable with <code>==</code>.</td></tr><tr><td><code>n.is_valid()</code>, <code>n.is_valid_for(region_code)</code></td><td>Whether it fits the numbering plan.</td></tr><tr><td><code>n.is_possible()</code>, <code>n.possibility()</code>, <code>n.possibility_for(kind)</code></td><td>Whether its length exists, and if not, why: <code>TooShort</code>, <code>TooLong</code>, <code>InvalidLength</code>, <code>InvalidCountryCode</code>.</td></tr><tr><td><code>n.region_code()</code>, <code>n.kind()</code></td><td>Where it belongs, and what it is: <code>FixedLine</code>, <code>Mobile</code>, <code>TollFree</code> and eight more.</td></tr><tr><td><code>n.format(format)</code>, <code>n.national_significant_number()</code></td><td><code>E164</code>, <code>International</code>, <code>National</code> or <code>Rfc3966</code>.</td></tr><tr><td><code>n.match_number(other)</code>, <code>n.match_text(text)</code>, <code>match_texts(a, b)</code></td><td><code>Exact</code>, <code>Nsn</code> (one has no country calling code), <code>ShortNsn</code> (one is the end of the other) or <code>None</code>.</td></tr><tr><td><code>example(region_code, kind)</code>, <code>example_non_geographic(country_code)</code></td><td>A valid number to show or test with.</td></tr><tr><td><code>region_codes()</code>, <code>country_codes()</code>, <code>country_code_for(region_code)</code>, <code>region_codes_for(country_code)</code></td><td>What is known.</td></tr></tbody></table>
+<p><code>Error</code> is <code>InvalidCountryCode</code>, <code>NotANumber</code>, <code>TooShort</code>, <code>TooShortAfterInternationalPrefix</code> or <code>TooLong</code>. <code>parse</code> accepts more than valid numbers, so call <code>is_valid</code> before you store one. A valid number formatted as E.164 parses back to the same number, without its extension.</p>
+<h2 id="data">Data</h2>
+<p><code>metadata.blood</code> is one text constant of 144 KB that is read in place: nothing is parsed or allocated at start-up, and a call looks only at the regions it needs. To move to another release of libphonenumber (Python 3, standard library only):</p>
+<pre><code class="language-sh">python tools/generate.py v9.0.46</code></pre>
+<p>The tests then want answers of the same version: <code>pip install phonenumbers==9.0.46</code> and <code>python tools/oracle.py</code>.</p>
+<h3 id="why-not-pkgregex">Why not <code>pkg/regex</code></h3>
+<p>The metadata has 1,862 different regular expressions, but they use a small part of the syntax. <code>pattern.blood</code> interprets them straight from the table in about 180 lines. Measured with Blood 0.0.22 on Windows, in release builds that match the 1,140 patterns with an example number:</p>
+<table><thead><tr><th></th><th><code>pattern.blood</code></th><th><code>pkg/regex</code></th></tr></thead><tbody><tr><td>Executable</td><td>260 KB</td><td>1,014 KB</td></tr><tr><td>First build</td><td>2.3 s</td><td>5.6 s</td></tr><tr><td>Rebuild</td><td>1.1 s</td><td>1.7 s</td></tr><tr><td>Compiling a pattern</td><td>none</td><td>17 µs and 58 KB allocated</td></tr><tr><td>Matching</td><td>0.10 µs, no allocation</td><td>0.08 µs</td></tr></tbody></table>
+<p>A compiled pattern is slightly faster, but it takes several hundred matches to win back its compilation, and compiling these patterns allocated 65 MB in all.</p>
+<p>A program that only prints a line is 96 KB, and the example above is 337 KB. For nine numbers from different countries, <code>parse</code> took 0.6 to 2.3 µs, <code>is_valid</code> 0.3 to 6 µs and <code>format</code> 0.2 to 1.6 µs.</p>
+<h2 id="tests">Tests</h2>
+<p><code>blood test</code> runs offline:</p>
+<ul><li><strong>Against the Python port</strong> (<code>phonenumbers</code> 9.0.46): 4,783 numbers over every region and type, valid, invalid and oddly written. Parsing, possibility, validity, type, region and all four formats are the same for all of them.</li><li><strong>Upstream's own cases</strong>: the parts of <code>PhoneNumberUtilTest</code> that cover this API. Like the original they run on libphonenumber's made-up testing metadata, so they check the code and not the real data.</li><li><strong>Properties</strong>: random text and extreme numbers never trap, and valid numbers survive a round trip.</li></ul>
+<h2 id="limits">Limits</h2>
+<ul><li>Valid means that a number fits the numbering plan, not that it is in use.</li><li>Region codes are upper case: <code>US</code>, not <code>us</code>. An unknown one counts as no region.</li><li>Text of more than 250 characters is refused, not searched. To find numbers in a longer text, cut it first.</li><li>Digits of other scripts are those of Unicode 15.1.</li><li>Symbols after a number are ignored, as in the original, but combining marks and letters newer than Unicode 15.1 make the text <code>NotANumber</code> there. This is the only known difference in the results.</li><li>An extension is kept as it was written, digits of other scripts included.</li><li>Blood is pre-alpha and breaks compatibility between releases.</li><li>Not ported: formatting while typing (it needs more metadata and a formatter of its own), dialling from another country or from a mobile, carrier codes, custom formats, keeping the raw input, finding numbers in text, short numbers such as 112, and the geocoding, carrier and time zone data.</li></ul>
+<p>More for Blood: <a href="https://github.com/distortriver/telegram-bot.blood" rel="noopener noreferrer">telegram-bot.blood</a>, Telegram bots · <a href="https://github.com/distortriver/html-sanitizer.blood" rel="noopener noreferrer">html-sanitizer.blood</a>, cleaning untrusted HTML.</p>
+<h2 id="license">License</h2>
+<p><a href="https://github.com/distortriver/libphonenumber.blood/blob/v0.1.0/LICENSE" rel="noopener noreferrer">Apache 2.0</a>, like libphonenumber. <a href="https://github.com/distortriver/libphonenumber.blood/blob/v0.1.0/NOTICE" rel="noopener noreferrer">NOTICE</a> says what comes from it. Not affiliated with Google.</p><p class="note">README from <a href="https://github.com/distortriver/libphonenumber.blood/blob/v0.1.0/README.md" rel="noopener noreferrer">distortriver/libphonenumber.blood/blob/v0.1.0/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add github:distortriver/libphonenumber.blood@v0.1.0 --name phonenumber</code><button type="button" data-copy="blood pkg add github:distortriver/libphonenumber.blood@v0.1.0 --name phonenumber" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>Community</span></div><div class="kv"><span>License</span><span>Apache-2.0</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/distortriver/libphonenumber.blood" rel="noopener noreferrer">distortriver/libphonenumber.blood</a></span></div><div class="kv"><span>Pin</span><span><code>v0.1.0</code></span></div><div class="kv"><span>GitHub stars</span><span>0</span></div><div class="kv"><span>Last push</span><span>2026-12-27</span></div><div class="kv"><span>Category</span><span>Community</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/distortriver/libphonenumber.blood" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Community</h2></div><div class="grid g4"><article class="card pcard" data-name="humanize" data-desc="Numbers, byte sizes, durations and times as readable text." data-kind="community" data-cat="Community" data-repo="infinitytmbots/humanize.blood" data-stars="7" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/humanize/">humanize</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/humanize/">Numbers, byte sizes, durations and times as readable text.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/humanize.blood">★ 7</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize</code><button type="button" data-copy="blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="amqp" data-desc="RabbitMQ and AMQP 0-9-1 client." data-kind="community" data-cat="Community" data-repo="infinitytmbots/amqp.blood" data-stars="2" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/amqp/">amqp</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/amqp/">RabbitMQ and AMQP 0-9-1 client.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/amqp.blood">★ 2</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp</code><button type="button" data-copy="blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="aorte" data-desc="CLI layer: man pages, completions, config provenance and argv scanning." data-kind="community" data-cat="Community" data-repo="elcoosp/aorte" data-stars="1" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/aorte/">aorte</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/aorte/">CLI layer: man pages, completions, config provenance and argv scanning.</a></p>
+<div class="meta"><span>Apache-2.0 OR MIT</span><span title="GitHub stars on elcoosp/aorte">★ 1</span></div>
+<div class="cmd"><code>blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte</code><button type="button" data-copy="blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="batatui" data-desc="Terminal UI library, a rewrite of Ratatui." data-kind="community" data-cat="Community" data-repo="orhun/batatui" data-stars="101" data-updated="2026-12-23">
+<div class="row1"><h3><a href="../../packages/batatui/">batatui</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/batatui/">Terminal UI library, a rewrite of Ratatui.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on orhun/batatui">★ 101</span></div>
+<div class="cmd"><code>blood pkg add github:orhun/batatui@v0.1.0</code><button type="button" data-copy="blood pkg add github:orhun/batatui@v0.1.0" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

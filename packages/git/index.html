@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>git · Blood Harbor</title>
+<meta name="description" content="git: Read-only local Git library. Install with blood pkg add git.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/git/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="git · Blood Harbor">
+<meta property="og:description" content="git: Read-only local Git library. Install with blood pkg add git.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/git/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="git · Blood Harbor">
+<meta name="twitter:description" content="git: Read-only local Git library. Install with blood pkg add git.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / git</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">git</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Read-only local Git library.</p></div>
+<div class="panel readme"><h1 id="git">git</h1>
+<p>A modular, read-only local Git library in pure Blood (<code>caps: [.Env, .Fs]</code> for <code>walk</code> monotonicity; library functions need at most <code>std.sys.Fs</code>, no own FFI (<code>diff</code> and <code>walk</code> declare <code>ffi</code> and carry <code>allow_ffi: true</code>), zero <code>unsafe</code>, zero shell-outs). Every filesystem operation declares granular <code>needs { std.sys.Fs }</code>, pure decoders require no capabilities, and malformed or oversized inputs fail closed with typed errors.</p>
+<h2 id="modules">Modules</h2>
+<table><thead><tr><th>Namespace</th><th>Files</th><th>Scope</th></tr></thead><tbody><tr><td><code>git</code></td><td><code>oid.blood</code>, <code>repo.blood</code></td><td><code>Oid</code> (SHA-1 &amp; SHA-256), <code>ObjectFormat</code>, <code>ObjectKind</code>, <code>Error</code>, <code>Repo</code>, <code>discover</code>, <code>open</code>, <code>open_bare</code>, <code>Repo.object_format</code></td></tr><tr><td><code>git.index</code></td><td><code>index/{format,parse,repo}.blood</code></td><td>Bounded SIMD <code>.git/index</code> v2–v4 reader (SHA-1 &amp; SHA-256, v4 prefix compression, optional OID/<code>mtime_ns</code>/<code>TREE</code> cache-tree capture, zero extra cost when path-only)</td></tr><tr><td><code>git.pack</code></td><td><code>pack.blood</code></td><td><code>.idx</code> v2 + <code>.pack</code> v2/v3 reader (<code>OBJ_OFS_DELTA</code>, <code>OBJ_REF_DELTA</code>), <code>apply_delta</code>, bounded depth/cycle checks, sliding read window for large packs, base cache</td></tr><tr><td><code>git.object</code></td><td><code>object.blood</code></td><td>Loose + packed <code>Store</code>, header probing, blob/tree/commit/tag parsers, abbreviated OID prefix resolution</td></tr><tr><td><code>git.refs</code></td><td><code>refs.blood</code></td><td>Loose refs, <code>packed-refs</code>, symbolic refs (cycle-bounded), worktree-aware per-worktree vs common refs</td></tr><tr><td><code>git.rev</code></td><td><code>rev.blood</code></td><td><code>rev_parse</code> (<code>@</code>, 6-rule ref lookup, OID prefix, <code>~N</code>, <code>^N</code>, <code>^{type}</code>, <code>rev:path</code>), <code>Walk</code> (<code>CommitDate</code>, <code>Topo</code>, <code>--first-parent</code>, <code>A..B</code>, <code>A...B</code>), <code>merge_base</code></td></tr><tr><td><code>git.diff</code></td><td><code>diff.blood</code></td><td>Tree-to-tree (skipping unchanged subtrees), tree-to-index, index-to-worktree (racy-git safe), blob diff &amp; unified patch rendering via <code>pkg/diff</code></td></tr><tr><td><code>git.status</code></td><td><code>status.blood</code></td><td>Staged, unstaged, unmerged conflicts, untracked (<code>-uall</code> / <code>-unormal</code>), and <code>.gitignore</code> / <code>.git/info/exclude</code> via <code>pkg/walk</code>'s pure <code>walk.Ignore</code></td></tr></tbody></table>
+<h2 id="usage">Usage</h2>
+<h3 id="tracked-files-index-only-zero-worktree-stat--readdir">Tracked files (index-only, zero worktree <code>stat</code> / <code>readdir</code>)</h3>
+<pre><code class="language-blood">let files: Vec&lt;str&gt; = git.index.tracked_under(cwd, git.index.Options.default())?
+
+// Byte-preserving listing (e.g. `bfd --tracked`)
+let (repo, ix): (git.Repo, git.index.Index) = git.index.open_with(cwd, git.index.Options.all())?
+let slab: [u8] = ix.path_slab()
+for l in ix.list(repo.prefix, git.index.Options.all()) {
+    let path: [u8] = l.path_in(slab)
+}</code></pre>
+<h3 id="objects-refs-revision-traversal-diffs-and-status">Objects, refs, revision traversal, diffs, and status</h3>
+<pre><code class="language-blood">let repo: git.Repo = git.open(".")?
+let store: git.object.Store = git.object.Store.open(repo)?
+
+let head: git.Oid = git.rev.rev_parse(repo, mut store, "HEAD")?
+let walk: git.rev.Walk = git.rev.Walk.new(git.rev.WalkOptions { max_count: 10u64 })
+walk.push(head)
+let commits: Vec&lt;git.rev.Entry&gt; = walk.walk(mut store)?
+
+let entries: Vec&lt;git.status.Entry&gt; = git.status.status(repo, git.status.Options.default())?</code></pre>
+<h2 id="limits--non-goals">Limits &amp; non-goals</h2>
+<ul><li>Read-only local Git only; no network/transport protocol (a future <code>pkg/git/transport/package.blood</code> can layer transport independently when needed).</li><li>Index extensions: optional uppercase extensions are skipped (with <code>TREE</code> cache-tree decoded on demand when <code>include_oids: true</code>); mandatory split-index (<code>link</code>) and sparse-directory (<code>sdir</code>) extensions are refused fail-closed with <code>git.index.Error.UnsupportedExtension</code>.</li><li>Pack indexes: <code>.idx</code> v2 (32-bit and 64-bit offsets); legacy <code>.idx</code> v1 and multi-pack-index (<code>multi-pack-index</code>) are not yet implemented.</li><li>Ref storage: loose refs and <code>packed-refs</code>; <code>reftable</code> is not yet implemented.</li></ul><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/git/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/git/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add git</code><button type="button" data-copy="blood pkg add git" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/git" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Systems and testing</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/git" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Systems and testing</h2></div><div class="grid g4"><article class="card pcard" data-name="abi" data-desc="Layout calculation and header generation for C11, Metal, WGSL and HLSL." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/abi/">abi</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/abi/">Layout calculation and header generation for C11, Metal, WGSL and HLSL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add abi</code><button type="button" data-copy="blood pkg add abi" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="binfmt" data-desc="Readers and writers for native toolchain binary formats." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/binfmt/">binfmt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/binfmt/">Readers and writers for native toolchain binary formats.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add binfmt</code><button type="button" data-copy="blood pkg add binfmt" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="core" data-desc="Shared value types and content-addressed helpers." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/core/">core</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/core/">Shared value types and content-addressed helpers.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add core</code><button type="button" data-copy="blood pkg add core" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="jni" data-desc="JNI 1.6 bindings." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/jni/">jni</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/jni/">JNI 1.6 bindings.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add jni</code><button type="button" data-copy="blood pkg add jni" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

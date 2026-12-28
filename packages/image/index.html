@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>image · Blood Harbor</title>
+<meta name="description" content="image: Image decoding to RGBA. Install with blood pkg add image.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/image/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="image · Blood Harbor">
+<meta property="og:description" content="image: Image decoding to RGBA. Install with blood pkg add image.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/image/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="image · Blood Harbor">
+<meta name="twitter:description" content="image: Image decoding to RGBA. Install with blood pkg add image.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / image</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">image</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Image decoding to RGBA.</p></div>
+<div class="panel readme"><h1 id="image">image</h1>
+<p><code>image.decode</code> returns tightly packed <strong>straight</strong> RGBA, left to right and top to bottom. A pixel occupies four bytes, including the RGB behind zero alpha. No EXIF rotation, gamma correction, ICC transform or automatic matte is applied.</p>
+<pre><code class="language-blood">fn thumbnail(bytes: [u8]) -&gt; Vec&lt;u8&gt; fails { image.Error } {
+    let src = image.decode(bytes, image.Caps.default())?
+    let thumb = image.resample(src, 320, 180, .Lanczos)?
+    image.png_encode(thumb)?
+}</code></pre>
+<p><code>image.inspect(bytes, caps)</code> reads the dimensions and source layout. A valid header doesn't certify the raster. <code>image.probe</code> returns <code>None</code> on any inspection error. <code>image.normalize</code> applies the size, byte and transparency policy in <code>image.Limits</code>.</p>
+<h2 id="each-format-has-an-explicit-encoder">Each format has an explicit encoder</h2>
+<table><thead><tr><th>Format</th><th>Decode</th><th>Encode</th></tr></thead><tbody><tr><td>PNG</td><td>Gray, gray-alpha, RGB, RGBA and indexed; legal 1/2/4/8/16-bit depths, tRNS, Adam7</td><td><code>png_encode(src)</code> writes RGB8 if opaque, otherwise RGBA8</td></tr><tr><td>JPEG</td><td>8-bit Huffman sequential and progressive, L/RGB/YCbCr/CMYK/YCCK; scaled decode below</td><td><code>jpeg_encode(src, quality)</code> writes baseline 4:4:4; <code>jpeg_encode_420(src, quality)</code> writes baseline 4:2:0. Both take quality 1–100</td></tr><tr><td>GIF</td><td>First image, or iterate a composited animation below</td><td><code>gif_encode(src)</code> writes one exact GIF89a frame; at most 256 RGBA colors, alpha 0/255, one transparent color</td></tr><tr><td>WebP</td><td>VP8, VP8L, ALPH; first frame of an animation</td><td><code>webp_encode(src)</code> writes lossless VP8L, up to 16,384 per side</td></tr><tr><td>BMP</td><td>Indexed, RLE4/8, RGB and bitfields, top-down/bottom-up</td><td><code>bmp_encode(src)</code> writes 32-bit V4 BGRA with explicit alpha mask</td></tr><tr><td>QOI</td><td>RGB/RGBA, both colorspace hints</td><td><code>qoi_encode(src)</code> writes RGBA with sRGB hint</td></tr><tr><td>PPM</td><td>P3/P6, comments and maxima 1–65,535</td><td><code>ppm_encode(src)</code> writes binary P6, 8 bits/sample</td></tr></tbody></table>
+<p>For 4:2:0, each 2×2 group of pixels shares a pair of chroma samples. The encoder extends the last row and column at odd edges. JPEG and PPM keep the straight color channels and discard alpha. Use <code>image.flatten_rgba(src, 0xffffff)</code> first to composite onto white. GIF refuses unrepresentable colors with <code>Unsupported</code>; quantization is a caller decision. PPM scales against the declared maximum, rounding ties to even.</p>
+<p>For PNG, <code>decode</code> and <code>png_decode(bytes, caps, .Libpng)</code> compare the original samples to the tRNS key, then strip the low byte of 16-bit samples. <code>png_decode(bytes, caps, .Pillow)</code> matches Pillow 13's <code>convert("RGBA")</code>: 16-bit grayscale saturates at 255 and transparency compares converted bytes. For example, gray16 samples 2 and 258 with key 258 yield gray/alpha pairs (0, 255) and (1, 0) with libpng, (2, 0) and (255, 255) with Pillow.</p>
+<p>PNG decoding ignores unused IDAT bytes after the verified zlib checksum. An index outside the palette produces an opaque black pixel. A missing or malformed palette in an indexed image still fails with <code>Malformed</code>.</p>
+<p><code>decode</code> uses libjpeg-turbo's packed saturation and Pillow's nearest-byte CMYK rounding. <code>jpeg_decode(bytes, caps, scale)</code> follows the scaled ABI: scalar IJG range limiting and truncating CMYK. For a Pillow-style half-size decode use <code>jpeg_decode_with(bytes, caps, image.JpegOptions { scale: 4 })</code>. Both take 1, 2, 4 or 8 eighths. The same transform handles both conversions.</p>
+<h2 id="choose-how-the-intermediate-samples-round">Choose how the intermediate samples round</h2>
+<p><code>image.resize(src, w, h)</code> uses high-precision premultiplied Lanczos3. It delays rounding until after both passes. <code>resize_with_cap</code> takes an additional pixel budget.</p>
+<p><code>image.resample(src, w, h, filter)</code> matches Pillow 13 RGBA8, including intermediate byte rounding, premultiplication and pass order. Filters: <code>.Nearest</code>, <code>.Box</code>, <code>.Bilinear</code>, <code>.Hamming</code>, <code>.Bicubic</code>, <code>.Lanczos</code>, <code>.Mks2013</code>, <code>.Mks2021</code>. Identity and nearest preserve hidden RGB; filtered pixels may lose it.</p>
+<h2 id="compare-two-frames">Compare two frames</h2>
+<p><code>image.diff(expected, actual, options)</code> compares two RGBA8 frames of the same size on the CPU, eight pixels per vector with a scalar tail. A pixel's delta is its largest absolute channel difference. <code>DiffOptions.exact()</code> passes only identical frames; <code>DiffOptions.within(n)</code> allows up to <code>n</code> per channel (for example, <code>DiffOptions.within(1)</code> absorbs ±1 LSB GPU/Metal rounding).</p>
+<pre><code class="language-blood">fn frames_match(golden: image.Image, frame: image.Image) -&gt; bool fails { image.Error } {
+    let report = image.diff(golden, frame, image.DiffOptions.within(1))?
+    report.passed()
+}</code></pre>
+<p>The <code>DiffReport</code> counts each pixel once in <code>exact</code>, <code>within_tolerance</code> or <code>mismatched</code>, keeps <code>max_delta</code>, a 256-bin <code>histogram</code> of deltas and a <code>dirty</code> rectangle around the mismatched pixels. Frames of different sizes fail <code>Unsupported</code>; a buffer whose length doesn't match its size fails <code>Malformed</code>.</p>
+<h2 id="cache-resolution-matched-lods">Cache resolution-matched LODs</h2>
+<p><code>image.lod_for(w, h, target_w, target_h)</code> picks the smallest longest-edge tier in <code>LOD_EDGES</code> (128 to 4,096) that covers the target, or <code>Natural</code> when the source is no larger; it never upscales. <code>lod_size</code> gives the tier's raster size.</p>
+<p><code>LodCache.load(bytes, target_w, target_h, caps)</code> returns a <code>LodKey</code> (a BLAKE3 digest of the encoded bytes plus the tier) and keeps that LOD resident; <code>get_view(key)</code> borrows it. Targets that share a tier share an entry. <code>caps</code> bounds the header before any pixel is allocated, and a LOD larger than <code>LodLimits.max_bytes</code> fails <code>PixelLimit</code> before decoding. A miss evicts the least recently loaded entries until the new raster fits both <code>max_bytes</code> and <code>max_entries</code>; <code>stats()</code> counts hits, misses, evictions and evicted bytes.</p>
+<h2 id="read-an-animation-one-canvas-at-a-time">Read an animation one canvas at a time</h2>
+<pre><code class="language-blood">fn duration_ms(bytes: [u8]) -&gt; u64 fails { image.Error } {
+    let reader = image.gif_open(bytes, image.Caps.default())?
+    let total: u64 = 0
+    while image.gif_next(bytes, mut reader)? is .Some(frame) {
+        total += frame.delay_ms.to_u64()
+        // reader.frame() is the composed Image until the next step.
+    }
+    total
+}</code></pre>
+<p>Pass the same input slice on every step. <code>reader.loop_count()</code> is <code>None</code> until a loop extension appears and <code>Some(0)</code> for an infinite loop. The reader retains one canvas plus the prior rectangle when disposal requires it. A first image extending outside the logical screen is malformed. Later images clip to the canvas. A trailer returns <code>None</code>; <code>decode</code> by itself reads only the first image.</p>
+<h2 id="limits-are-checked-before-allocating-by-dimensions">Limits are checked before allocating by dimensions</h2>
+<p><code>Caps.default()</code> allows 32,000,000 pixels and 4,096 chunks. <code>PixelLimit { w, h }</code> also covers internal working-set limits: a single RGBA raster is capped at 67,108,864 pixels (256 MiB), a PNG inflated stream at 256 MiB, and a filter coefficient plan at 64 MiB per axis. A very long strip can hit a scratch limit even if its pixel count fits. The limits are per structure, not total process RSS. A corrupt stream can return <code>Malformed</code>; an unknown mode or coding returns <code>Unsupported</code>. Some damaged files still contain a complete decodable image.</p>
+<p>The <code>image.abi</code> header is 16 bytes, little endian: u32 width, u32 height, u8 format, u8 source channels, u8 alpha hint and five zero bytes. Format IDs: 1 PNG, 2 JPEG, 3 GIF, 4 WebP, 5 BMP, 6 QOI, 7 PPM. The exported C and WebAssembly symbols (<code>img_probe</code>, <code>img_normalize</code>, <code>img_root</code>) live in the nested <code>pkg/image/cabi</code> package (<code>namespace image.cabi</code>) so <code>pkg/image</code> needs no <code>ffi</code> declaration.</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/image/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/image/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add image</code><button type="button" data-copy="blood pkg add image" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/image" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Graphics, audio and time</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/image" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Graphics, audio and time</h2></div><div class="grid g4"><article class="card pcard" data-name="audio" data-desc="Zero-allocation studio DSP, synthesizer racks and a score DSL." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/audio/">audio</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/audio/">Zero-allocation studio DSP, synthesizer racks and a score DSL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add audio</code><button type="button" data-copy="blood pkg add audio" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="color" data-desc="Color science: spaces, conversions and parsing." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/color/">color</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/color/">Color science: spaces, conversions and parsing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add color</code><button type="button" data-copy="blood pkg add color" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="ffv1" data-desc="Encode or decode one lossless FFV1 video frame in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/ffv1/">ffv1</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/ffv1/">Encode or decode one lossless FFV1 video frame in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add ffv1</code><button type="button" data-copy="blood pkg add ffv1" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="flac" data-desc="Read and write native FLAC streams in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/flac/">flac</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/flac/">Read and write native FLAC streams in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add flac</code><button type="button" data-copy="blood pkg add flac" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

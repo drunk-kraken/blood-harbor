@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>lz4 · Blood Harbor</title>
+<meta name="description" content="lz4: LZ4 block and frame compression. Install with blood pkg add lz4.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/lz4/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="lz4 · Blood Harbor">
+<meta property="og:description" content="lz4: LZ4 block and frame compression. Install with blood pkg add lz4.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/lz4/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="lz4 · Blood Harbor">
+<meta name="twitter:description" content="lz4: LZ4 block and frame compression. Install with blood pkg add lz4.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / lz4</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">lz4</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">LZ4 block and frame compression.</p></div>
+<div class="panel readme"><h1 id="lz4">lz4</h1>
+<p>Pure-Blood, zero-<code>unsafe</code> LZ4 block and LZ4 Frame Format v1.6.4 compression and decompression, with one-shot and streaming XXH32 checksums (no capabilities required, no FFI).</p>
+<h2 id="api">API</h2>
+<ul><li><strong>Constants:</strong> <code>DEFAULT_MAX_OUT</code> (<code>64 MiB</code>), <code>MAX_BLOCK_INPUT</code> (<code>0x7e00_0000</code>)</li><li><strong>Blocks:</strong> <code>compress_bound</code>, <code>compress_block</code>, <code>compress_block_into</code>, <code>compress_block_slice</code>, <code>compress_block_slice_accel</code>, <code>compress_block_with_dict</code>, <code>compress_block_with_dict_into</code>, <code>compress_block_slice_with_dict</code>, <code>compress_block_slice_with_dict_accel</code>, <code>decompress_block</code>, <code>decompress_block_into</code>, <code>decompress_block_slice</code>, <code>decompress_block_slice_at</code></li><li><strong>Frames (v1.6.4):</strong> <code>compress_frame</code>, <code>compress_frame_into</code>, <code>compress_frame_with_options</code>, <code>compress_frame_with_scratch_into</code>, <code>decompress_frame</code>, <code>decompress_frame_into</code>, <code>decompress_frame_with_scratch_into</code>, <code>decompress_frame_slice</code> (decodes into a caller slice without zero-filling; wildcopy scratch bytes past the returned length stay strictly within <code>dst</code>). All frame decoders also accept legacy <code>lz4 -l</code> frames (<code>0x184c_2102</code>, including the v1.6.5 zero-size end marker) and skippable frames.</li><li><strong>Types &amp; checksums:</strong> <code>CompressScratch</code>, <code>DecompressScratch</code>, <code>FrameOptions</code>, <code>BlockSize</code>, <code>Error</code>, <code>Xxh32</code>, <code>xxh32</code></li></ul><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/lz4/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/lz4/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add lz4</code><button type="button" data-copy="blood pkg add lz4" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/lz4" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Compression and archives</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/lz4" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Compression and archives</h2></div><div class="grid g4"><article class="card pcard" data-name="brotli" data-desc="RFC 7932 Brotli decoder." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/brotli/">brotli</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/brotli/">RFC 7932 Brotli decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add brotli</code><button type="button" data-copy="blood pkg add brotli" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="snappy" data-desc="Snappy compression." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/snappy/">snappy</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/snappy/">Snappy compression.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add snappy</code><button type="button" data-copy="blood pkg add snappy" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="tar" data-desc="USTAR, GNU and PAX tar reader and writer." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/tar/">tar</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/tar/">USTAR, GNU and PAX tar reader and writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add tar</code><button type="button" data-copy="blood pkg add tar" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="xz" data-desc="XZ stream codec." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/xz/">xz</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/xz/">XZ stream codec.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add xz</code><button type="button" data-copy="blood pkg add xz" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

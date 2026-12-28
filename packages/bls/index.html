@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>bls · Blood Harbor</title>
+<meta name="description" content="bls: BLS signatures (cryptography, unaudited). Install with blood pkg add bls.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/bls/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="bls · Blood Harbor">
+<meta property="og:description" content="bls: BLS signatures (cryptography, unaudited). Install with blood pkg add bls.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/bls/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="bls · Blood Harbor">
+<meta name="twitter:description" content="bls: BLS signatures (cryptography, unaudited). Install with blood pkg add bls.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / bls</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">bls</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">BLS signatures (cryptography, unaudited).</p></div>
+<div class="panel readme"><h1 id="bls">bls</h1>
+<blockquote><p><strong>Warning:</strong> <strong>The Blood <code>pkg/bls</code> bindings are early pre-alpha and unaudited. Do not use them in production.</strong> APIs will change. Upstream <code>supranational/blst</code> is maintained separately (see upstream for its review/audit status); these Blood bindings and wrappers have not yet been independently audited.</p></blockquote>
+<p>BLS12-381 signature verification, signing, proof of possession, and aggregation (<code>namespace bls</code>), backed by Supranational's native <a href="https://github.com/supranational/blst" rel="noopener noreferrer"><code>blst</code></a> library via narrow, exact-allowlisted link-time FFI bindings (<code>BlstSys</code>).</p>
+<h2 id="standard-ciphersuites">Standard ciphersuites</h2>
+<p><code>pkg/bls</code> implements the IETF <a href="https://datatracker.ietf.org/doc/draft-irtf-cfrg-bls-signature/" rel="noopener noreferrer"><code>draft-irtf-cfrg-bls-signature-05</code></a> <strong>minimal-pubkey-size</strong> profile (<code>G1</code> 48-byte compressed public keys, <code>G2</code> 96-byte compressed signatures) with RFC 9380 <code>BLS12381G2_XMD:SHA-256_SSWU_RO_</code> hash-to-curve:</p>
+<table><thead><tr><th><code>bls.Scheme</code></th><th>Standard DST</th><th>Rogue-key defense</th></tr></thead><tbody><tr><td><code>Scheme.Basic</code></td><td><code>BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_</code></td><td><code>aggregate_verify</code> enforces pairwise-distinct messages (<code>Error.DuplicateMessage</code>) via worst-case <code>O(n log n)</code> index sorting (no HashDoS).</td></tr><tr><td><code>Scheme.MessageAugmentation</code></td><td><code>BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_AUG_</code></td><td>Prepends each signer's 48-byte compressed public key to its message before hashing.</td></tr><tr><td><code>Scheme.ProofOfPossession</code></td><td><code>BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_POP_</code> (+ <code>BLS_POP_BLS12381G2_XMD:SHA-256_SSWU_RO_POP_</code> for PoPs)</td><td>Callers verify each signer's <code>ProofOfPossession</code> (<code>pk.pop_verify(proof)?</code>) before using <code>fast_aggregate_verify</code> or duplicate-message <code>aggregate_verify</code>.</td></tr></tbody></table>
+<p>Custom domain separation tags are also available through <code>SecretKey.sign_with_dst</code>, <code>PublicKey.verify_with_dst</code>, <code>fast_aggregate_verify_with_dst</code>, and <code>core_aggregate_verify_with_dst</code> (all reject empty DSTs with <code>Error.EmptyDst</code>; DSTs longer than 255 bytes are hashed per RFC 9380 §5.3.3, and non-empty <code>aug</code> prefixes are prepended as <code>aug || msg</code>).</p>
+<h2 id="validation-guarantees">Validation guarantees</h2>
+<p>Every public API boundary enforces strict input validation before returning a typed value:</p>
+<ul><li><strong><code>SecretKey</code></strong>: linear handle backed by <code>std.crypto.Secret&lt;[u8; 32]&gt;</code> (must be consumed via <code>sk.wipe()</code>; formats as <code>"&lt;REDACTED&gt;"</code>). <code>SecretKey.keygen</code> requires <code>ikm.len() &gt;= 32</code> (<code>MIN_KEYGEN_IKM_LEN</code>) and <code>key_info.len() &lt;= 65_535</code> (<code>MAX_KEYGEN_INFO_LEN</code>, guarding <code>blst_keygen</code>'s stack VLA); <code>SecretKey.from_bytes</code> requires 32 big-endian bytes and <code>1 &lt;= sk &lt; r</code>.</li><li><strong><code>PublicKey</code></strong>: <code>from_bytes</code> (48B compressed) and <code>from_uncompressed</code> (96B uncompressed) reject wrong lengths, mismatched compression flags, malformed infinity bits, coordinates <code>&gt;= p</code>, off-curve points, off-subgroup (cofactor/torsion) points, and the point at infinity (<code>Error.PublicKeyIsInfinity</code>). <code>AggregatePublicKey.finish</code> and <code>aggregate_public_keys</code> also reject empty inputs and key sets whose final sum cancels to infinity (intermediate cancellation followed by non-canceling terms recovers cleanly).</li><li><strong><code>Signature</code> &amp; <code>ProofOfPossession</code></strong>: distinct nominal types (<code>ProofOfPossession</code> cannot be passed where a message <code>Signature</code> is expected). <code>from_bytes</code> (96B compressed) and <code>from_uncompressed</code> (192B uncompressed) enforce exact length, compression flags, field range <code>&lt; p</code>, curve equation, prime-order <code>G2</code> subgroup membership, and non-infinity (<code>Error.SignatureIsInfinity</code>). <code>AggregateSignature.finish</code> and <code>aggregate_signatures</code> reject empty inputs and canceling sums.</li></ul>
+<h2 id="interoperability-and-strict-infinity-policy">Interoperability and strict infinity policy</h2>
+<p><code>pkg/bls</code> is byte-for-byte interoperable with <code>supranational/blst</code> (<code>v0.3.17</code>, C and Rust <code>blst::min_pk</code>), RFC 9380 Appendix J.10.1 <code>BLS12381G2_XMD:SHA-256_SSWU_RO_</code>, and the Ethereum Consensus Spec BLS12-381 test vectors (<code>ethereum/bls12-381-tests</code> <code>v0.1.2</code>), with <strong>three intentional strict-infinity differences</strong> from <code>ethereum/bls12-381-tests</code> <code>v0.1.2</code>:</p>
+<ol><li><strong><code>deserialization_G1</code> (<code>0xc000...</code>):</strong> <code>PublicKey.from_bytes</code> (and <code>from_uncompressed</code>) rejects the <code>G1</code> point at infinity with <code>Error.PublicKeyIsInfinity</code> (matching IETF <code>KeyValidate</code>), whereas Ethereum's raw <code>G1</code> deserialization vector expects acceptance.</li><li><strong><code>deserialization_G2</code> (<code>0xc000...</code>):</strong> <code>Signature.from_bytes</code> (and <code>from_uncompressed</code>, <code>ProofOfPossession.from_*</code>) rejects the <code>G2</code> point at infinity with <code>Error.SignatureIsInfinity</code>, whereas Ethereum's raw <code>G2</code> deserialization vector expects acceptance.</li><li><strong><code>aggregate</code> of infinity signature (<code>[0xc000...]</code>):</strong> Because <code>Signature</code> forbids infinity on construction and <code>AggregateSignature.finish</code> rejects canceling sums, aggregating an infinity signature fails with <code>Error.SignatureIsInfinity</code> rather than returning <code>G2</code> infinity.</li></ol>
+<p>Because neither <code>PublicKey</code> nor <code>Signature</code> can hold an infinity point, callers do not need separate post-decode infinity checks before verification or aggregation. Callers implementing Ethereum-specific <code>eth_fast_aggregate_verify</code> semantics (where an empty signer list paired with <code>G2</code> infinity is defined as valid) must handle that protocol-level sentinel explicitly before calling <code>fast_aggregate_verify</code>.</p>
+<h2 id="allocation-and-memory-profile">Allocation and memory profile</h2>
+<ul><li><strong>Zero heap allocations on hot paths:</strong> <code>PublicKey</code> / <code>Signature</code> / <code>ProofOfPossession</code> decoding and serialization, <code>SecretKey.public_key</code> / <code>sign</code> / <code>pop_prove</code>, <code>PublicKey.verify</code> / <code>pop_verify</code>, <code>aggregate_public_keys</code> / <code>aggregate_signatures</code>, <code>fast_aggregate_verify</code>, and <code>aggregate_verify</code> (all schemes for <code>n &lt;= 64</code>) make zero heap allocations in Blood, using a stack <code>blst_pairing</code> context (4,096 B, covering standard <code>libblst</code>'s 3,192 B context; larger custom builds fall back to <code>Vec&lt;u64&gt;</code>).</li><li><strong>Linear secret boxing:</strong> <code>SecretKey.keygen</code>, <code>SecretKey.from_bytes</code>, and <code>SecretKey.to_bytes</code> allocate one linear <code>std.crypto.Secret&lt;[u8; 32]&gt;</code> heap box so secret scalars are wiped in place via <code>.wipe()</code>.</li><li><strong>Large <code>Scheme.Basic</code> distinctness check:</strong> <code>aggregate_verify(.Basic, ...)</code> sorts message indices on the stack for <code>n &lt;= 64</code> and allocates a single <code>Vec&lt;u64&gt;</code> of length <code>n</code> when <code>n &gt; 64</code>.</li></ul>
+<h2 id="native-dependency-setup-libblst">Native dependency setup (<code>libblst</code>)</h2>
+<p><code>pkg/bls/package.blood</code> links <code>-lblst</code> (<code>common: Link { libs: ["blst"] }</code>) with zero bundled C sources and zero headers required at compile time.</p>
+<h3 id="local--temporary-build-no-global-install">Local / temporary build (no global install)</h3>
+<p>Build <code>libblst.a</code> in a temporary directory and pass it to the linker via <code>LIBRARY_PATH</code>:</p>
+<pre><code class="language-sh">BLST_DIR="/tmp/blst-build"
+git clone --depth 1 --branch v0.3.17 https://github.com/supranational/blst.git "$BLST_DIR"
+(cd "$BLST_DIR" &amp;&amp; ./build.sh)
+
+# Type-check, lint, and run debug + release tests against an isolated store DB:
+blood --db /tmp/blood-bls-db check pkg/bls/
+blood --db /tmp/blood-bls-db lint pkg/bls/
+LIBRARY_PATH="$BLST_DIR" blood --db /tmp/blood-bls-db test pkg/bls/
+LIBRARY_PATH="$BLST_DIR" blood --db /tmp/blood-bls-db test --release pkg/bls/</code></pre>
+<h3 id="system-install-optional">System install (optional)</h3>
+<p>If your OS package manager provides <code>libblst</code> in standard linker search paths (<code>/usr/lib</code>, <code>/usr/local/lib</code>, or via <code>LIBRARY_PATH=/opt/homebrew/lib</code> on Apple Silicon macOS), no extra build step is needed beyond having <code>libblst.a</code> or <code>libblst.{so,dylib}</code> reachable by the linker.</p>
+<h2 id="trust-boundaries">Trust boundaries</h2>
+<ul><li><strong>Native FFI is trusted code, not a sandbox.</strong> <code>pkg/bls</code> declares <code>ffi: Ffi { ... }</code> in <code>package.blood</code> (<code>caps: []</code>, <code>deps: []</code>). Any package depending on <code>bls</code> must explicitly opt in with <code>Dep { name: "bls", allow_ffi: true }</code> and wire <code>provide { bls.BlstSys }</code> at an authorized root. Code inside <code>libblst</code> executes with the host process's privileges.</li><li><strong>Narrow, explicit symbol manifest.</strong> <code>package.blood</code> lists the exact 30 <code>blst_*</code> symbols used by <code>BlstSys</code> (no <code>blst_*</code> wildcard glob). All raw extern operations are <code>priv</code> on <code>BlstSys</code>, so external callers can only reach <code>libblst</code> through validated Blood wrappers.</li><li><strong>Zero <code>std.Unsafe</code> in Blood code.</strong> All FFI crossings use typed <code>@repr(C)</code> structs (<code>RawP1</code>, <code>RawP1Affine</code>, <code>RawP2</code>, <code>RawP2Affine</code>, assuming 64-bit <code>limb_t</code>), borrowed slices (<code>[u8]</code> / <code>@ptr [u8]</code> / <code>@ptr mut [u64]</code>), and <code>std.ffi.CSize</code>. <code>BlstSys</code> matches <code>blst</code>'s compiled <code>src/server.c</code> C ABI (<code>int</code> / <code>i32</code> and <code>size_t</code> / <code>CSize</code> rather than <code>blst.h</code>'s <code>bool</code>) so flag arguments are always defined across full 32-/64-bit registers and Win64 stack slots. The <code>blst_pairing</code> context is strictly scoped inside <code>run_pairing</code> (shared by single-pair and multi-pairing verification) so <code>blst_pairing_init</code>'s borrowed <code>dst</code> pointer never escapes the frame.</li><li><strong>Proof-of-possession precondition.</strong> <code>fast_aggregate_verify</code> and <code>aggregate_verify(.ProofOfPossession, ...)</code> assume the caller has already verified a <code>ProofOfPossession</code> for every participating <code>PublicKey</code>. Without PoP verification, an attacker can mount a rogue-key attack; use <code>Scheme.Basic</code> (distinct messages) or <code>Scheme.MessageAugmentation</code> when PoPs are unavailable.</li><li><strong>Secret memory hygiene.</strong> <code>SecretKey</code> stores its scalar in a linear heap-boxed <code>std.crypto.Secret&lt;[u8; 32]&gt;</code> and zeroes stack temporaries with <code>std.mem.volatile_zero</code> via <code>defer</code>; as noted in <code>std/crypto/secret.blood</code>, individual backend register/stack spills remain codegen-controlled, and native stack frames inside <code>libblst</code> follow <code>blst</code>'s own scrubbing.</li></ul>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">namespace example
+
+pub fn demo() -&gt; () needs { bls.BlstSys } fails { bls.Error } {
+    let ikm = [1u8; 32]
+    let sk = bls.SecretKey.keygen(ikm, b"app-key-v1")?
+    defer sk.wipe()
+
+    let pk = sk.public_key()
+    let pop = sk.pop_prove()
+    pk.pop_verify(pop)?
+
+    let msg = b"consensus statement"
+    let sig = sk.sign(.ProofOfPossession, msg)
+    pk.verify(.ProofOfPossession, msg, sig)?
+    bls.fast_aggregate_verify([pk], msg, sig)?
+}</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/bls/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/bls/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add bls</code><button type="button" data-copy="blood pkg add bls" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/bls" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Cryptography</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/bls" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Cryptography</h2></div><div class="grid g4"><article class="card pcard" data-name="kzg" data-desc="KZG commitments (cryptography, unaudited)." data-kind="first-party" data-cat="Cryptography" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/kzg/">kzg</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/kzg/">KZG commitments (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Cryptography</span></div>
+<div class="cmd"><code>blood pkg add kzg</code><button type="button" data-copy="blood pkg add kzg" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="merkle" data-desc="Merkle trees." data-kind="first-party" data-cat="Cryptography" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/merkle/">merkle</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/merkle/">Merkle trees.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Cryptography</span></div>
+<div class="cmd"><code>blood pkg add merkle</code><button type="button" data-copy="blood pkg add merkle" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="secp256k1" data-desc="secp256k1 (cryptography, unaudited)." data-kind="first-party" data-cat="Cryptography" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/secp256k1/">secp256k1</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/secp256k1/">secp256k1 (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Cryptography</span></div>
+<div class="cmd"><code>blood pkg add secp256k1</code><button type="button" data-copy="blood pkg add secp256k1" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

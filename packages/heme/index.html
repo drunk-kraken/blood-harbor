@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>heme · Blood Harbor</title>
+<meta name="description" content="heme: FastAPI-inspired HTTP API framework with OpenAPI schemas. Install with blood pkg add github:carlosxfelipe/heme@e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/heme/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="heme · Blood Harbor">
+<meta property="og:description" content="heme: FastAPI-inspired HTTP API framework with OpenAPI schemas. Install with blood pkg add github:carlosxfelipe/heme@e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/heme/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="heme · Blood Harbor">
+<meta name="twitter:description" content="heme: FastAPI-inspired HTTP API framework with OpenAPI schemas. Install with blood pkg add github:carlosxfelipe/heme@e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / heme</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">heme</h1><span class="pill com">Community</span></div><p class="lead" style="margin:6px 0 0">FastAPI-inspired HTTP API framework with OpenAPI schemas.</p></div>
+<div class="panel readme"><div align="center">
+	<img src="https://raw.githubusercontent.com/carlosxfelipe/heme/e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d/logo.svg" loading="lazy" alt="">
+</div>
+<h1>Heme</h1>
+<div align="center">
+<p><a href="https://blood-lang.org" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Blood-0.0.25-C4122F?style=flat&amp;labelColor=16090C" alt="Blood 0.0.25" loading="lazy"></a> <a href="https://github.com/carlosxfelipe/heme/blob/e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d/LICENSE" rel="noopener noreferrer"><img src="https://img.shields.io/badge/license-MIT-C4122F?style=flat&amp;labelColor=16090C" alt="License" loading="lazy"></a> <a href="#run-the-example" rel="noopener noreferrer"><img src="https://img.shields.io/badge/OpenAPI-3.1-C4122F?style=flat&amp;labelColor=16090C" alt="OpenAPI" loading="lazy"></a> <a href="#run-the-example" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Docs-Scalar-C4122F?style=flat&amp;labelColor=16090C" alt="Scalar Docs" loading="lazy"></a> <a href="#license" rel="noopener noreferrer"><img src="https://img.shields.io/badge/status-early_alpha-C4122F?style=flat&amp;labelColor=16090C" alt="Early alpha" loading="lazy"></a></p>
+</div>
+<p>FastAPI-inspired HTTP API framework in the <strong><a href="https://blood-lang.org" rel="noopener noreferrer">Blood</a></strong> programming language (<code>v0.0.25</code>), featuring:</p>
+<ul><li><strong>Declarative typed routes</strong> via <code>@derive(http.Api)</code></li><li><strong>Zero-duplication OpenAPI 3.1.0 schemas</strong> via compile-time <code>@derive(heme.Schema)</code> (constraints, <code>nullable</code> <code>Option&lt;T&gt;</code>, <code>date</code>, <code>Map&lt;str, V&gt;</code>, <code>Form</code>, auto <code>422</code> <code>ValidationError</code>)</li><li><strong>Compile-time DTO validation &amp; HTTP errors</strong> via <code>@derive(heme.Validate)</code> (<code>min_len</code>, <code>max_len</code>, <code>min</code>, <code>max</code>, <code>email</code>, <code>url</code>, <code>uuid</code>, <code>date</code>, <code>nested</code>, <code>422</code> JSON) and FastAPI-style <code>HttpException</code> / <code>raise_http</code></li><li><strong>Composable HTTP middlewares</strong> via <code>http.App</code> layers (<code>SecurityHeadersApp</code>, <code>RequestIdApp</code>, <code>CorsApp</code>, <code>AuthGuardApp</code>, <code>ScopedAuthGuardApp</code>, <code>CurrentPrincipal</code>, <code>HealthApp</code>/<code>HealthReadyApp</code>, <code>RateLimitApp</code>, <code>ProcessTimeApp</code>, <code>AccessLogApp</code>, <code>ErrorHandlerApp</code>, <code>BodyLimitApp</code>, <code>ETagApp</code>, <code>CompressApp</code>, <code>CsrfApp</code>, <code>HmacAuthApp</code>, <code>SessionApp</code>, <code>bearer_token</code>) and OpenAPI <code>bearerAuth</code> (<code>auto_bearer_auth</code>, <code>OperationDoc.secured</code>)</li><li><strong>Binary-safe <code>Multipart</code> uploads &amp; <code>StaticFilesApp</code></strong> via <code>Multipart.parse</code> / <code>Multipart.from_request</code> (<code>422</code> validation) and the optional <code>heme_static</code> package (<code>packages/static</code>) with traversal jail, <code>ETag</code>/<code>304</code>, and <code>Range</code> <code>206</code>/<code>416</code></li><li><strong>Streaming &amp; Server-Sent Events (SSE)</strong> via <code>SseStream</code>, <code>ChunkStream</code> (NDJSON &amp; binary), <code>parse_sse_events</code>, <code>last_event_id</code>, <code>sse_write_json</code>, and <code>OperationDoc.sse</code> (<code>text/event-stream</code> in OpenAPI 3.1)</li><li><strong>Scalar API Reference</strong> at <code>/docs</code> with <code>ETag</code>/<code>304</code> on <code>/openapi.json</code>, SRI, CSP (<code>connect_src</code>), and security headers</li><li><strong>Todo List CRUD example</strong> in <a href="https://github.com/carlosxfelipe/heme/blob/e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d/examples/todos" rel="noopener noreferrer">examples/todos</a> with in-memory <code>Shared&lt;Mutex&lt;...&gt;&gt;</code> store and <code>Call.Loopback</code> tests</li><li><strong>Auth &amp; RBAC API example</strong> in <a href="https://github.com/carlosxfelipe/heme/blob/e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d/examples/auth" rel="noopener noreferrer">examples/auth</a> with HS256 JWT rotation &amp; SQLite revocation blacklist, Argon2id + legacy <code>pbkdf2_sha256</code> migration, 6-digit OTP reset, Admin RBAC + Django-styled <code>/admin</code> (<code>admin/</code>), and Scalar docs</li></ul>
+<h2 id="workspace-structure">Workspace Structure</h2>
+<pre><code class="language-text">heme/
+├── workspace.blood              # Workspace manifest (core library + packages/* + examples/*)
+├── package.blood                # `heme` library manifest (src: "src")
+├── src/                         # Core framework (`namespace heme`)
+│   ├── schema.blood             # @derive(Schema) compile-time JSON Schema generator
+│   ├── schema_tests.blood
+│   ├── validate.blood           # @derive(Validate) compile-time DTO validator (422 JSON)
+│   ├── validate_tests.blood
+│   ├── errors.blood             # FastAPI-style HttpException, HttpErrorDetail, raise_http
+│   ├── openapi.blood            # OpenAPI 3.1.0 spec builder (ApiContract + bearerAuth + SchemaRegistry)
+│   ├── scalar.blood             # Scalar UI HTML renderer, SRI, CSP, security headers
+│   ├── scalar_tests.blood
+│   ├── docs.blood               # Reusable DocsApp middleware (Scalar UI, BLAKE3 ETag/304, CORS)
+│   ├── middleware.blood         # SecurityHeaders, RequestId, Cors, AuthGuard, ScopedAuthGuard, RateLimiter, Timing/Log
+│   ├── middleware_extra.blood   # ErrorHandler, BodyLimit, ETag, Compress (gzip), Csrf, HmacAuth
+│   ├── multipart.blood          # Binary-safe multipart/form-data parser
+│   ├── multipart_tests.blood
+│   ├── session.blood            # Server-side SessionApp, SessionStore, CurrentSession, SessionCookie
+│   ├── session_tests.blood
+│   ├── sse.blood                # SseStream, ChunkStream, parse_sse_events, last_event_id, sse_write_json
+│   ├── middleware_tests.blood   # Unit and loopback tests for middlewares, HttpException, OpenAPI
+│   ├── middleware_extra_tests.blood
+│   ├── sse_tests.blood
+│   └── verify_tests.blood       # pkg/verify property, stateful conformance/security matrix, and VM fuzz tests
+├── packages/
+│   └── static/                  # `heme_static` package (`StaticFilesApp`, traversal jail, ETag/304, Range 206/416)
+├── scripts/
+│   └── verify.sh                # Full verification gate (check, lint, test, --guard, --asan, fuzz)
+└── examples/
+    ├── todos/                   # Todo List CRUD &amp; /app UI example (`heme_todos`, port 3000)
+    ├── auth/                    # JWT, Argon2id, OTP reset, seed CLI, Admin RBAC &amp; /admin UI example (`heme_auth`, port 8000)
+    └── streaming/               # SSE, NDJSON ChunkStream, Multipart upload, SessionApp &amp; StaticFilesApp demo (`heme_streaming`, port 3001)</code></pre>
+<h2 id="run-the-examples">Run the Examples</h2>
+<h3 id="todos-api-examplestodos">Todos API (<code>examples/todos</code>)</h3>
+<pre><code class="language-sh">cd heme
+blood run todos_example.main</code></pre>
+<p>Then open:</p>
+<ul><li>Todos UI: <code>http://127.0.0.1:3000/</code> (redirects to <code>/app</code>)</li><li>Scalar UI: <code>http://127.0.0.1:3000/docs</code></li><li>OpenAPI 3.1 JSON: <code>http://127.0.0.1:3000/openapi.json</code></li></ul>
+<h3 id="auth--rbac-api-examplesauth">Auth &amp; RBAC API (<code>examples/auth</code>)</h3>
+<pre><code class="language-sh">cd heme
+# Optional: seed demo users &amp; admin@example.com (password: password123)
+blood run auth_example.seed.main -- all
+# Or via the main entrypoint/binary:
+# blood run auth_example.main -- seed [all|users|superuser|set-superuser]
+
+blood run auth_example.main</code></pre>
+<p>Then open:</p>
+<ul><li>Admin Panel: <code>http://127.0.0.1:8000/</code> (redirects to <code>/admin</code>)</li><li>Scalar UI: <code>http://127.0.0.1:8000/api/v1/docs</code></li><li>OpenAPI 3.1 JSON: <code>http://127.0.0.1:8000/api/v1/openapi.json</code></li></ul>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/carlosxfelipe/heme/e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d/preview/admin-users.png" loading="lazy" alt="">
+  <img src="https://raw.githubusercontent.com/carlosxfelipe/heme/e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d/preview/admin-user-detail.png" loading="lazy" alt="">
+</p>
+<h3 id="streaming-uploads--sessions-api-examplesstreaming">Streaming, Uploads &amp; Sessions API (<code>examples/streaming</code>)</h3>
+<pre><code class="language-sh">cd heme
+blood run streaming_example.main</code></pre>
+<p>Then open:</p>
+<ul><li>Static Demo UI: <code>http://127.0.0.1:3001/</code> (redirects to <code>/app</code>)</li><li>Scalar UI: <code>http://127.0.0.1:3001/docs</code></li><li>OpenAPI 3.1 JSON: <code>http://127.0.0.1:3001/openapi.json</code></li></ul>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/carlosxfelipe/heme/e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d/preview/streaming-app.png" loading="lazy" alt="">
+</p>
+<blockquote><p><strong>Pre-alpha notice:</strong> Blood <code>0.0.25</code> (<code>std.crypto</code> and <code>pkg/jwt</code>) is pre-alpha and unaudited; use <code>examples/auth</code> for learning, prototyping, and framework testing rather than un-audited production deployments.</p></blockquote>
+<h2 id="check-lint-test--build">Check, Lint, Test &amp; Build</h2>
+<pre><code class="language-sh">./scripts/verify.sh
+# Or run individual gates:
+blood check
+blood lint
+blood test --skip-tag fuzz
+blood test --release --guard --skip-tag fuzz
+blood test --asan --skip-tag fuzz
+blood test --engine vm --tag fuzz --fuzz 40
+blood build todos_example.main -o ./heme-todos
+blood build auth_example.main -o ./heme-auth
+blood build streaming_example.main -o ./heme-streaming</code></pre>
+<h2 id="benchmarks-heme-vs-golang">Benchmarks (Heme vs. Golang)</h2>
+<p>Local HTTP/1.1 keep-alive benchmarks comparing compiled <strong>Heme</strong> (<code>Blood 0.0.23</code>) binaries against equivalent <strong>Golang</strong> (<code>go1.27.4</code>) binaries on the same machine (<code>Intel Core i3-10110U @ 2.10GHz</code>, 4 threads, Linux <code>x86_64</code>, <code>DisableCompression: true</code>, <code>1s</code> warmup + <code>5s</code> measured per endpoint, <code>0</code> failed requests).</p>
+<h3 id="1-todos-api-in-memory-crud">1. Todos API (In-Memory CRUD)</h3>
+<p>Compiled <strong>Heme</strong> Todo binary vs. <strong>Golang</strong> (<code>net/http</code> + <code>chi</code> + struct validation), running an equivalent middleware stack (CORS + routing + JSON serialization/validation + in-memory mutex store, with no request logging or compression) at <code>16</code> concurrent keep-alive connections:</p>
+<h4 id="binary-size--memory-rss">Binary Size &amp; Memory (RSS)</h4>
+<table><thead><tr><th>Metric</th><th>Heme (Blood)</th><th>Golang (<code>net/http</code> + <code>chi</code>)</th></tr></thead><tbody><tr><td>Compiled binary size</td><td><strong>954 KB</strong></td><td>15 MB</td></tr><tr><td>Idle RSS memory</td><td><strong>2.6 MB</strong> (<code>2,632 KB</code>)</td><td>11.8 MB (<code>12,080 KB</code>)</td></tr><tr><td>Post-load RSS memory</td><td><strong>16.2 MB</strong> (<code>16,564 KB</code>)</td><td>38.2 MB (<code>39,100 KB</code>)</td></tr></tbody></table>
+<h4 id="throughput--latency">Throughput &amp; Latency</h4>
+<table><thead><tr><th>Endpoint</th><th>Stack</th><th>Req/s</th><th>Avg (ms)</th><th>p50 (ms)</th><th>p95 (ms)</th><th>p99 (ms)</th></tr></thead><tbody><tr><td><code>GET /todos</code></td><td><strong>Heme (Blood)</strong></td><td><strong>58,937</strong></td><td><strong>0.268</strong></td><td><strong>0.223</strong></td><td><strong>0.575</strong></td><td><strong>1.124</strong></td></tr><tr><td><code>GET /todos</code></td><td>Golang</td><td>37,138</td><td>0.427</td><td>0.332</td><td>1.058</td><td>2.143</td></tr><tr><td><code>GET /todos/1</code></td><td><strong>Heme (Blood)</strong></td><td><strong>59,468</strong></td><td><strong>0.266</strong></td><td><strong>0.221</strong></td><td><strong>0.568</strong></td><td><strong>1.126</strong></td></tr><tr><td><code>GET /todos/1</code></td><td>Golang</td><td>36,435</td><td>0.435</td><td>0.337</td><td>1.098</td><td>2.154</td></tr><tr><td><code>POST /todos</code></td><td><strong>Heme (Blood)</strong></td><td><strong>58,882</strong></td><td><strong>0.267</strong></td><td><strong>0.218</strong></td><td><strong>0.616</strong></td><td><strong>1.160</strong></td></tr><tr><td><code>POST /todos</code></td><td>Golang</td><td>33,655</td><td>0.470</td><td>0.353</td><td>1.213</td><td>2.425</td></tr></tbody></table>
+<h3 id="2-auth--rbac-api-jwt-hs256--argon2id--sqlite">2. Auth &amp; RBAC API (JWT HS256 + Argon2id + SQLite)</h3>
+<p>Compiled <strong>Heme</strong> Auth binary (<code>bsqlite</code> + <code>pkg/jwt</code> + <code>std.crypto.argon2id</code>) vs. <strong>Golang</strong> (<code>net/http</code> + <code>chi</code> + <code>huma</code> + <code>modernc.org/sqlite</code> + <code>golang-jwt</code> + <code>golang.org/x/crypto/argon2</code>), both using identical middleware layers (Request ID, security headers, CORS, Bearer JWT auth guard) and Argon2id <code>64 MiB, t=3, p=2</code> backed by an on-disk SQLite database. Tested with <code>16</code> concurrent connections (<code>4</code> concurrent connections for Argon2id <code>POST /api/v1/auth/login</code>):</p>
+<h4 id="binary-size--memory-rss-1">Binary Size &amp; Memory (RSS)</h4>
+<table><thead><tr><th>Metric</th><th>Heme (Blood)</th><th>Golang (<code>chi</code> + <code>huma</code> + <code>sqlite</code>)</th></tr></thead><tbody><tr><td>Compiled binary size</td><td><strong>6.5 MB</strong></td><td>21.9 MB</td></tr><tr><td>Idle RSS memory</td><td><strong>2.1 MB</strong> (<code>2,112 KB</code>)</td><td>16.8 MB (<code>17,220 KB</code>)</td></tr><tr><td>Post-load RSS memory</td><td><strong>2.1 MB</strong> (<code>2,112 KB</code>)</td><td>538.5 MB (<code>551,468 KB</code>)</td></tr></tbody></table>
+<h4 id="throughput--latency-1">Throughput &amp; Latency</h4>
+<table><thead><tr><th>Endpoint</th><th>Stack</th><th>Conc</th><th>Req/s</th><th>Avg (ms)</th><th>p50 (ms)</th><th>p95 (ms)</th><th>p99 (ms)</th></tr></thead><tbody><tr><td><code>GET /api/health</code></td><td><strong>Heme (Blood)</strong></td><td>16</td><td><strong>56,150</strong></td><td><strong>0.283</strong></td><td><strong>0.235</strong></td><td><strong>0.586</strong></td><td><strong>1.114</strong></td></tr><tr><td><code>GET /api/health</code></td><td>Golang</td><td>16</td><td>39,587</td><td>0.402</td><td>0.310</td><td>1.021</td><td>2.015</td></tr><tr><td><code>POST /api/v1/token/verify</code></td><td><strong>Heme (Blood)</strong></td><td>16</td><td><strong>39,966</strong></td><td><strong>0.398</strong></td><td><strong>0.348</strong></td><td><strong>0.749</strong></td><td><strong>1.139</strong></td></tr><tr><td><code>POST /api/v1/token/verify</code></td><td>Golang</td><td>16</td><td>22,300</td><td>0.713</td><td>0.593</td><td>1.711</td><td>2.691</td></tr><tr><td><code>GET /api/v1/auth/me</code></td><td><strong>Heme (Blood)</strong></td><td>16</td><td>5,745</td><td>2.781</td><td>2.573</td><td><strong>4.952</strong></td><td><strong>5.514</strong></td></tr><tr><td><code>GET /api/v1/auth/me</code></td><td>Golang</td><td>16</td><td><strong>7,779</strong></td><td><strong>2.053</strong></td><td><strong>1.586</strong></td><td>5.279</td><td>7.838</td></tr><tr><td><code>POST /api/v1/auth/login</code></td><td><strong>Heme (Blood)</strong></td><td>4</td><td>6.8</td><td>568.701</td><td>464.662</td><td>939.977</td><td>950.456</td></tr><tr><td><code>POST /api/v1/auth/login</code></td><td>Golang</td><td>4</td><td><strong>15.4</strong></td><td><strong>259.801</strong></td><td><strong>253.768</strong></td><td><strong>304.066</strong></td><td><strong>314.107</strong></td></tr></tbody></table>
+<ul><li><strong>HTTP / JSON / JWT overhead:</strong> Heme delivered <strong>+42% to +79% higher throughput</strong> with ~2x lower p99 tail latency on <code>/api/health</code> and <code>/api/v1/token/verify</code>.</li><li><strong>Authenticated SQLite read (<code>/api/v1/auth/me</code>):</strong> Golang achieved higher mean throughput (<code>7,779</code> vs. <code>5,745 req/s</code>), while Heme kept lower p95/p99 tail latency (<code>5.5 ms</code> vs. <code>7.8 ms</code> p99).</li><li><strong>Argon2id login (<code>/api/v1/auth/login</code>):</strong> Golang led (<code>15.4</code> vs. <code>6.8 req/s</code>) thanks to <code>golang.org/x/crypto/argon2</code> assembly routines vs. Blood's pure pre-alpha <code>std.crypto.argon2id</code>.</li><li><strong>Memory footprint:</strong> Without a tracing GC, Heme stayed at <strong>2.1 MB RSS</strong> after returning temporary <code>64 MiB</code> Argon2id buffers to the OS, whereas Golang's GC retained <strong>538.5 MB RSS</strong> after the same login spike.</li></ul>
+<h2 id="related-work--acknowledgements">Related Work &amp; Acknowledgements</h2>
+<p>I started <strong>Heme</strong> independently without knowing that around the same time someone else was building another FastAPI-inspired web framework in Blood with a very similar goal — <a href="https://github.com/hlix-ai/plasma" rel="noopener noreferrer"><strong>Plasma</strong></a> (funny coincidence, and genuinely cool to see the Blood ecosystem exploring the same space!). After discovering Plasma, I also adopted and adapted several great ideas from it (such as <code>ErrorHandlerApp</code>, <code>BodyLimitApp</code>, <code>CompressApp</code>, BLAKE3 <code>ETagApp</code>, <code>CsrfApp</code>, <code>HmacAuthApp</code>, OpenAPI 3.1 <code>nullable</code> refinements, and <code>pkg/verify</code> + VM fuzzing checks).</p>
+<p>The two projects take complementary approaches:</p>
+<ul><li><strong>Heme</strong> builds directly on Blood's standard <code>http</code> package (<code>@derive(http.Api)</code>, composable <code>http.App</code> layers, and auto-generated typed clients) together with compile-time <code>@derive(heme.Schema)</code> / <code>@derive(heme.Validate)</code> and a hardened Scalar UI — prioritizing declarative, minimal-boilerplate APIs.</li><li><a href="https://github.com/hlix-ai/plasma" rel="noopener noreferrer"><strong>Plasma</strong></a> implements a standalone <code>caps: []</code> core with explicit routing and Axum-style extractors, its own HTTP/1.1 &amp; WebSocket server, SSE streaming, Cloudflare Workers Wasm support, and TLA+ / external oracle verification.</li></ul>
+<h2 id="license">License</h2>
+<p><a href="https://github.com/carlosxfelipe/heme/blob/e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d/LICENSE" rel="noopener noreferrer">MIT</a></p>
+<p>Heme is an independent project. It is not affiliated with, made or endorsed by Anomaly, who make Blood.</p><p class="note">README from <a href="https://github.com/carlosxfelipe/heme/blob/e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d/README.md" rel="noopener noreferrer">carlosxfelipe/heme/blob/e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add github:carlosxfelipe/heme@e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d</code><button type="button" data-copy="blood pkg add github:carlosxfelipe/heme@e44a0cf277fa41cd30fbd1f6fbdedbb4501f314d" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>Community</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/carlosxfelipe/heme" rel="noopener noreferrer">carlosxfelipe/heme</a></span></div><div class="kv"><span>Pin</span><span><code>e44a0cf277fa</code></span></div><div class="kv"><span>GitHub stars</span><span>3</span></div><div class="kv"><span>Last push</span><span>2026-12-27</span></div><div class="kv"><span>Category</span><span>Community</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/carlosxfelipe/heme" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Community</h2></div><div class="grid g4"><article class="card pcard" data-name="humanize" data-desc="Numbers, byte sizes, durations and times as readable text." data-kind="community" data-cat="Community" data-repo="infinitytmbots/humanize.blood" data-stars="7" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/humanize/">humanize</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/humanize/">Numbers, byte sizes, durations and times as readable text.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/humanize.blood">★ 7</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize</code><button type="button" data-copy="blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="amqp" data-desc="RabbitMQ and AMQP 0-9-1 client." data-kind="community" data-cat="Community" data-repo="infinitytmbots/amqp.blood" data-stars="2" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/amqp/">amqp</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/amqp/">RabbitMQ and AMQP 0-9-1 client.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/amqp.blood">★ 2</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp</code><button type="button" data-copy="blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="aorte" data-desc="CLI layer: man pages, completions, config provenance and argv scanning." data-kind="community" data-cat="Community" data-repo="elcoosp/aorte" data-stars="1" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/aorte/">aorte</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/aorte/">CLI layer: man pages, completions, config provenance and argv scanning.</a></p>
+<div class="meta"><span>Apache-2.0 OR MIT</span><span title="GitHub stars on elcoosp/aorte">★ 1</span></div>
+<div class="cmd"><code>blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte</code><button type="button" data-copy="blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="batatui" data-desc="Terminal UI library, a rewrite of Ratatui." data-kind="community" data-cat="Community" data-repo="orhun/batatui" data-stars="101" data-updated="2026-12-23">
+<div class="row1"><h3><a href="../../packages/batatui/">batatui</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/batatui/">Terminal UI library, a rewrite of Ratatui.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on orhun/batatui">★ 101</span></div>
+<div class="cmd"><code>blood pkg add github:orhun/batatui@v0.1.0</code><button type="button" data-copy="blood pkg add github:orhun/batatui@v0.1.0" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

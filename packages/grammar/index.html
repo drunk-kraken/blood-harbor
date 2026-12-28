@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>grammar · Blood Harbor</title>
+<meta name="description" content="grammar: Constrained decoding with JSON Schema, regex and EBNF grammars. Install with blood pkg add grammar.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/grammar/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="grammar · Blood Harbor">
+<meta property="og:description" content="grammar: Constrained decoding with JSON Schema, regex and EBNF grammars. Install with blood pkg add grammar.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/grammar/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="grammar · Blood Harbor">
+<meta name="twitter:description" content="grammar: Constrained decoding with JSON Schema, regex and EBNF grammars. Install with blood pkg add grammar.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / grammar</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">grammar</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Constrained decoding with JSON Schema, regex and EBNF grammars.</p></div>
+<div class="panel readme"><h1 id="grammar">grammar</h1>
+<p>Pure-Blood constrained-decoding engine with a C11 shared-library ABI (<code>bg_*</code>) supporting JSON Schema, regular expressions, EBNF grammars, and structural tags.</p>
+<h2 id="layout">Layout</h2>
+<ul><li><code>package.blood</code>, <code>*.blood</code> — <code>grammar</code> package source at the package root</li><li><code>include/blood_grammar.h</code> — C11 header (status/dialect/flag constants, lifetime contract, <code>bg_*</code> exports)</li><li><code>build.sh</code> — builds <code>libblood_grammar.{so,dylib}</code></li><li><code>test_capi.c</code> — standalone C11 ABI and concurrency test</li></ul>
+<h2 id="build-and-test">Build and test</h2>
+<pre><code class="language-sh">./pkg/grammar/build.sh -o target/libblood_grammar.so
+cc -std=c11 -Wall -Wextra -Werror -O2 -Ipkg/grammar/include pkg/grammar/test_capi.c \
+  target/libblood_grammar.so -Wl,-rpath,'$ORIGIN' -lpthread -o target/test_capi
+./target/test_capi</code></pre>
+<p>Blood unit tests:</p>
+<pre><code class="language-sh">blood test pkg/grammar/</code></pre>
+<h2 id="dialect-and-grammar-contract">Dialect and grammar contract</h2>
+<ul><li><strong>Dialects:</strong> <code>BG_DIALECT_XGRAMMAR</code> (0), <code>BG_DIALECT_LLGUIDANCE</code> (1), and <code>BG_DIALECT_RFC8259</code> (2). Prefer matching the grammar dialect to the vocabulary dialect; cross-dialect <code>dialect_override</code> skips vocabulary-specific string slabs and falls back to exact VM stepping.</li><li><strong>Strict JSON objects:</strong> bare <code>{"type":"object"}</code> stays open. An object with constraint keywords (<code>properties</code>, <code>patternProperties</code>, <code>required</code>, <code>minProperties</code>/<code>maxProperties</code>, <code>dependencies</code>) and no explicit <code>additionalProperties</code> rejects unknown keys when <code>BG_FLAG_STRICT_MODE</code> is set.</li><li><strong><code>prefixItems</code>:</strong> in <code>BG_DIALECT_XGRAMMAR</code> with <code>BG_FLAG_STRICT_MODE</code> and no explicit <code>minItems</code>, all tuple items are required (rejecting <code>[]</code>). Under <code>BG_DIALECT_RFC8259</code> or with explicit <code>minItems: 0</code>, <code>[]</code> is allowed.</li><li><strong>Root <code>{}</code>:</strong> in <code>BG_DIALECT_XGRAMMAR</code>, an unconstrained root <code>{}</code> rejects leading whitespace; nested object values and array elements keep normal whitespace when <code>BG_FLAG_ANY_WHITESPACE</code> is set.</li><li><strong>Structural whitespace:</strong> <code>[ \n\t]</code> in <code>BG_DIALECT_XGRAMMAR</code>; <code>[ \n\t\r]</code> in <code>BG_DIALECT_RFC8259</code>.</li><li><strong>String content and <code>minLength: 0</code>:</strong> <code>minLength: 0</code> with no <code>maxLength</code> uses the unbounded string mode (preserving JSON escapes and tabs). In JSON <code>pattern</code> (such as <code>^[^"]{1,5}$</code>), <code>grammar</code> enforces JSON wire framing rather than accepting raw unescaped control bytes or invalid UTF-8 lead bytes.</li><li><strong>Numeric <code>multipleOf</code>:</strong> enforced by an exact DFA (for example, <code>multipleOf: 2</code> rejects EOF after <code>1</code>, unlike looser JSON Schema matchers).</li><li><strong>Unicode scalar ranges:</strong> character classes in JSON <code>pattern</code>, <code>bg_compile_regex</code>, and EBNF decode Unicode scalar endpoints (including BMP/CJK and 4-byte supplementary planes, and negated ranges) into UTF-8 byte transitions. Unsupported constructs (<code>\p</code>/<code>\P</code>, POSIX bracket classes <code>[:...:]</code>/<code>[....]</code>/<code>[=...=]</code>, shorthand range endpoints like <code>[\d-a]</code>, unpaired surrogates, reversed ranges, and unrecognized letter escapes) fail closed.</li><li><strong>Structural tags:</strong> <code>any_text</code> combines its <code>excludes</code> list (including <code>excludes: []</code>) with the enclosing <code>end</code> terminator.</li><li><strong>Completion vs. termination:</strong> <code>bg_matcher_is_complete</code> reports whether EOF closure is reachable (including nullable branches); <code>bg_matcher_is_terminated</code> reports whether sampling has stopped (after accepting a stop token, or upon reaching a complete state when created with <code>terminate_without_stop</code>).</li><li><strong>Override stop tokens:</strong> <code>bg_matcher_new_ex</code> with <code>has_override != 0</code> replaces the vocabulary's default stop set and reevaluates non-special default stop tokens removed from the override across all fast paths and <code>bg_matcher_speculative_step</code>.</li><li><strong>Triggers:</strong> <code>bg_matcher_set_trigger</code> and <code>bg_matcher_set_trigger_tokens</code> validate every trigger ID and <code>bound_token_id</code> against <code>bg_vocab_size</code> before mutating the matcher. <code>bg_matcher_accept_bytes</code> returns <code>BG_ERR_ARGS</code> while the matcher is in the bound-forced trigger state.</li><li><strong>Rollback and speculation:</strong> each matcher keeps a circular rollback ring of <code>BG_HIST_CAP</code> (256) committed steps. <code>bg_matcher_verify_draft</code> verifies and commits the longest valid prefix of a draft token array (and optionally fills the next-token bitmask) in a single lock/stripe acquisition, rolling back cleanly on <code>BG_ERR_LIMIT</code>. <code>bg_matcher_speculative_step</code> evaluates drafts without pushing onto the committed rollback ring.</li><li><strong>Safety limits:</strong> exceeding stack depth (1024), active fork states (4096), epsilon work (16384), stack frames (131072), or DFS stack entries (262144) returns <code>BG_ERR_LIMIT</code> without publishing a partial mask or corrupting matcher state.</li><li><strong>Lifetime and errors:</strong> see <code>include/blood_grammar.h</code> for refcounted handle lifetime, thread registration, and batch preflight rules. <code>BG_ERR_COMPILE_TIMEOUT</code> (<code>-8</code>) is reserved for caller-side deadlines.</li></ul><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/grammar/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/grammar/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add grammar</code><button type="button" data-copy="blood pkg add grammar" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/grammar" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Text and search</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/grammar" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Text and search</h2></div><div class="grid g4"><article class="card pcard" data-name="ansi" data-desc="Terminal control sequence scanner shared by renderers and the TTY host." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/ansi/">ansi</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/ansi/">Terminal control sequence scanner shared by renderers and the TTY host.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add ansi</code><button type="button" data-copy="blood pkg add ansi" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="diff" data-desc="Compare bytes, write and apply unified patches." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/diff/">diff</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/diff/">Compare bytes, write and apply unified patches.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add diff</code><button type="button" data-copy="blood pkg add diff" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="fuzzy" data-desc="Scored Smith-Waterman fuzzy matcher and ranker for pickers." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/fuzzy/">fuzzy</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/fuzzy/">Scored Smith-Waterman fuzzy matcher and ranker for pickers.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add fuzzy</code><button type="button" data-copy="blood pkg add fuzzy" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="regex" data-desc="Regular expression engine." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/regex/">regex</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/regex/">Regular expression engine.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add regex</code><button type="button" data-copy="blood pkg add regex" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

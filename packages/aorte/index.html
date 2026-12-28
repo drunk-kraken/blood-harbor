@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>aorte · Blood Harbor</title>
+<meta name="description" content="aorte: CLI layer: man pages, completions, config provenance and argv scanning. Install with blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/aorte/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="aorte · Blood Harbor">
+<meta property="og:description" content="aorte: CLI layer: man pages, completions, config provenance and argv scanning. Install with blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/aorte/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="aorte · Blood Harbor">
+<meta name="twitter:description" content="aorte: CLI layer: man pages, completions, config provenance and argv scanning. Install with blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / aorte</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">aorte</h1><span class="pill com">Community</span></div><p class="lead" style="margin:6px 0 0">CLI layer: man pages, completions, config provenance and argv scanning.</p></div>
+<div class="panel readme"><div align="center">
+<p></p>
+<p><strong>The CLI experience layer for Blood — docs, completions, config provenance and a 45 ns zero-allocation argv scanner</strong></p>
+<p>Derive-first commands stay exactly as <code>std.cli</code> wrote them. aorte adds the layers std leaves out, and a fast path that beats <code>std.cli</code> by 9× without breaking a single test against it.</p>
+<p><a href="https://github.com/elcoosp/aorte/releases" rel="noopener noreferrer"><img src="https://img.shields.io/github/v/release/elcoosp/aorte?style=flat-square" alt="release" loading="lazy"></a> <a href="https://github.com/elcoosp/aorte/blob/v0.1.1/LICENSE-MIT" rel="noopener noreferrer"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square" alt="license" loading="lazy"></a> <img src="https://img.shields.io/badge/blood-0.0.25-red?style=flat-square" alt="blood" loading="lazy"> <img src="https://img.shields.io/badge/tests-118%20passing-brightgreen?style=flat-square" alt="tests" loading="lazy"></p>
+<p align="center">Quickstart • Features • Fast path • Usage • Status</p>
+</div>
+<h2 id="quickstart">Quickstart</h2>
+<pre><code class="language-sh">export PATH="$HOME/.blood/bin:$PATH"     # blood 0.0.25, Clang 16+
+git clone https://github.com/elcoosp/aorte &amp;&amp; cd aorte
+blood check &amp;&amp; blood test                  # 118 tests
+blood build bench.main -o /tmp/aorte_bench &amp;&amp; /tmp/aorte_bench</code></pre>
+<p>Your existing <code>@derive(cli.Command)</code> type already works — nothing to migrate:</p>
+<pre><code class="language-blood">@derive(cli.Command)
+pub struct Greet {
+    @cli.Command(short: "n", help: "How many times to greet")
+    count: u64 = 1,
+    @cli.Command(positional: true, help: "Who to greet")
+    names: Vec&lt;str&gt;,
+}
+
+pub fn main() -&gt; u8 needs { std.sys.Env, std.sys.Stdio } {
+    let ext = aorte.Ext.new("greet")
+        .about("Greet people")
+        .example("greet twice", "greet -n 2 ana")
+        .bind_env("count", "greet.count", "GREET_COUNT")
+    aorte.run&lt;Greet&gt;(ext) { g =&gt; greet(g) }
+}</code></pre>
+<h2 id="features">Features</h2>
+<ul><li><strong>Docs from the same spec</strong> — <code>aorte.man_page</code> emits a roff man page and <code>aorte.markdown_page</code> a markdown tree; both read the one model parsed from <code>cli.help</code>, so they cannot drift from your flags.</li><li><strong>Six shells</strong> — bash/zsh/fish through <code>std.cli</code>, plus powershell, elvish and nushell emitters, and the <code>__complete</code> reply protocol for dynamic candidates.</li><li><strong>Config with provenance</strong> — <code>Cli &gt; Env &gt; File &gt; Default</code>, every value keeps where it came from, secrets render <code>[redacted]</code>, and <code>--aorte-explain</code> prints the chain.</li><li><strong>Multicall</strong> — one binary, many names: argv0 dispatch, <code>--aorte-as</code>, busybox first-argument mode.</li><li><strong>Diagnostics that teach</strong> — edit-distance suggestions, rustc-style caret errors, control-character sanitization on every echo, an append-only <code>AOR-</code> registry.</li><li><strong>Tested claims</strong> — <code>argv-golden-v1</code> records, trycmd-style transcripts, a <code>pkg/verify</code> proof of the scanner phases, and a benchmark ledger instead of adjectives.</li><li><strong>A fast path worth the name</strong> — <code>aorte.scan</code> parses a 3-token argv in <strong>45 ns with zero heap allocations</strong>, 14× faster than <code>aorte.parse</code>, with subcommands, aliases, negation and relations.</li></ul>
+<h2 id="the-fast-path">The fast path</h2>
+<p><code>std.cli</code> cannot go below ~470 ns a parse: <code>cli.Spec</code> is <code>move</code>-only and <code>cli.Matches</code> is sealed. aorte's answer is its own matcher.</p>
+<pre><code class="language-blood">let table = aorte.fast_table(aorte.spec_for&lt;Greet&gt;(ext), ext)  // once, 20 µs
+let s = aorte.Scratch.new()
+let _ = aorte.scan(table, argv, mut s)?                        // 45 ns, 0 allocs
+let count = s.uint(table, argv, "count", 1)
+let names = s.rest(argv)                                       // positionals
+let cmd   = s.sub(table)                                       // chosen subcommand</code></pre>
+<p>With <code>impl aorte.FromFound for Greet</code> — ten lines, or generated by <code>tools/aorte-gen/gen.py</code> from your struct source — it becomes one call:</p>
+<pre><code class="language-blood">let g = aorte.parse_fast&lt;Greet&gt;(table, argv)?</code></pre>
+<p>Parity with <code>std.cli</code> is checked on a 10-case argv matrix and a 60-case generated fuzz corpus comparing accept/reject <strong>and</strong> the decoded values, and the zero-allocation claim is a <code>@budget(max_heap_allocs: 0)</code> test.</p>
+<p>Measured on macOS arm64, release build, 50 000 iterations:</p>
+<table><thead><tr><th>path</th><th>ns / call</th><th>heap allocs</th></tr></thead><tbody><tr><td><code>aorte.parse</code></td><td>654</td><td>10</td></tr><tr><td><code>aorte.parse_prepared</code></td><td>654</td><td>10</td></tr><tr><td><code>aorte.scan</code></td><td><strong>45</strong></td><td><strong>0</strong></td></tr><tr><td><code>aorte.man_page</code> → <code>man_prepared</code></td><td>3300 → <strong>750</strong></td><td>—</td></tr></tbody></table>
+<p>The breakdown behind each number lives in <a href="https://github.com/elcoosp/aorte/blob/v0.1.1/bench/CLAIMS.md" rel="noopener noreferrer"><code>bench/CLAIMS.md</code></a> with its ledger record.</p>
+<h2 id="usage">Usage</h2>
+<p><strong>Prepare once, parse or render many times</strong></p>
+<pre><code class="language-blood">let cmd = aorte.prepare&lt;Greet&gt;(ext())          // spec + model built once
+let g   = aorte.parse_prepared&lt;Greet&gt;(cmd, argv)?
+let man = aorte.man_prepared(cmd)</code></pre>
+<p><strong>Config layers with provenance</strong></p>
+<pre><code class="language-blood">let ext = aorte.Ext.new("serve")
+    .bind_env("port", "serve.port", "PORT")
+    .bind_secret("token", "serve.token")
+let rows = aorte.resolve(ext.binds, cli_values, env_values, file_values)
+let lines = aorte.explain_rows(rows)           // secrets print [redacted]</code></pre>
+<p><strong>Multicall</strong></p>
+<pre><code class="language-sh">ln -s tool add &amp;&amp; ln -s tool rm
+tool --aorte-as rm file</code></pre>
+<p><strong>Everything else</strong></p>
+<table><thead><tr><th>Layer</th><th>Module</th></tr></thead><tbody><tr><td>Model, metadata</td><td><code>aorte/model.blood</code>, <code>aorte/ext.blood</code></td></tr><tr><td>Entry points, directives</td><td><code>aorte/parse.blood</code>, <code>aorte/prepared.blood</code></td></tr><tr><td>Zero-alloc scanner, <code>FromFound</code></td><td><code>aorte/fast.blood</code>, <code>aorte/from_found.blood</code></td></tr><tr><td>Sources, multicall</td><td><code>aorte/source.blood</code>, <code>aorte/multicall.blood</code></td></tr><tr><td>Docs, completion</td><td><code>aorte/man.blood</code>, <code>aorte/markdown.blood</code>, <code>aorte/shells.blood</code></td></tr><tr><td>Diagnostics, explain</td><td><code>aorte/diag.blood</code>, <code>aorte/explain.blood</code></td></tr><tr><td>Testing, proofs, bench</td><td><code>aorte/golden.blood</code>, <code>aorte/transcript.blood</code>, <code>aorte/differential.blood</code>, <code>aorte/scanner.blood</code>, <code>bench/</code></td></tr></tbody></table>
+<h2 id="how-it-works">How it works</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A["@derive(cli.Command)"] --&gt; B["cli.Spec"]
+    B --&gt; C["cli.help(spec, root, .All)"]
+    C --&gt; D["aorte.CommandDoc"]
+    D --&gt; E["man · markdown · completion · explain · diagram · diagnostics"]
+    B --&gt; F["aorte.fast_table"]
+    F --&gt; G["aorte.scan(table, argv, scratch)&lt;br/&gt;45 ns · 0 allocs"]</code></pre>
+<p><code>aorte.CommandDoc</code> is parsed from the public help surface because <code>cli.Arg</code>'s help, defaults and spellings are private to <code>std.cli</code>; the help-parity tests keep that bridge honest. <code>aorte.Ext</code> carries the metadata std has no place for — examples, config binds, aliases, relations, negations, delimiters.</p>
+<h2 id="status">Status</h2>
+<ul><li><strong>Maturity:</strong> v0.1.0, pre-alpha, pinned to Blood 0.0.25. <code>std.cli</code> is the semantic reference; the differential lane is the referee.</li><li><strong>Platforms:</strong> macOS 15+ arm64 and Linux (whatever Blood 0.0.25 builds on).</li><li><strong>Known limits:</strong> the zero-alloc fast path covers flat commands and subcommands — no env fallback, <code>arity &gt; 1</code>, or grouped options; <code>aorte.parse</code> is bounded by <code>std.cli</code>. No argfiles, by design.</li><li><strong>Issues and questions:</strong> <a href="https://github.com/elcoosp/aorte/issues" rel="noopener noreferrer">GitHub issues</a>.</li></ul>
+<h2 id="fuzzing">Fuzzing</h2>
+<p><code>fuzz/</code> is a workspace member that drives aorte with <a href="https://github.com/elcoosp/coag" rel="noopener noreferrer">coag</a> (<code>0.1.0</code>, pinned by tag in <code>fuzz/package.lock</code>). Five targets, one per property family:</p>
+<table><thead><tr><th>Target</th><th>Family</th><th>Property</th></tr></thead><tbody><tr><td><code>completion</code></td><td><code>shells.candidates_for</code></td><td>candidates are exactly the doc spellings that start with the prefix, sorted and inside the prefix</td></tr><tr><td><code>man_roff</code></td><td><code>man.man_from_doc</code></td><td>a dot-leading line in any rendered value cannot reach the page as a raw roff request</td></tr><tr><td><code>provenance</code></td><td><code>source.resolve</code>, <code>source.explain_rows</code></td><td>the fixed precedence Cli &gt; Env &gt; File &gt; Default, its shadowed layers, and the secret redaction</td></tr><tr><td><code>config_file</code></td><td><code>source.load_file_values</code></td><td>the line discipline (blank, comment, keyless) and the key/value shape</td></tr><tr><td><code>argv</code></td><td><code>argv_for</code>, <code>differential.run_case</code></td><td>a doc-shaped argv never traps the parser and two runs agree</td></tr></tbody></table>
+<pre><code class="language-bash">blood test -k gate                  # the CI gate: 1024 execs per target + the ledger ratchet
+blood build aorte.fuzz.main -o ./fuzz-run
+FUZZ_EXECS=2000000 FUZZ_WORKERS=8 FUZZ_SEED=3232301065 ./fuzz-run</code></pre>
+<p><code>fuzz/ledger/*.jsonl</code> is the reference run at <code>FUZZ_SEED=3232301057</code>, 1024 execs, 2 workers — the seed and width the gate test uses. The gate test runs the same campaign and fails on any <code>coag.report.ratchet</code> regression of <code>edges</code>, <code>edge_buckets</code> or <code>milestones</code>.</p>
+<p>Last run: <strong>8 seeds × 5 targets × 2,000,000 execs (80,000,000 executions), 0 failures</strong>; the gate itself at 1024 execs per target, 0 failures.</p>
+<p>The properties found two defects in aorte, both fixed in <a href="https://github.com/elcoosp/aorte/commit/986f5cf" rel="noopener noreferrer">986f5cf</a>: <code>roff_escape</code> escaped a leading dot on the first line only (a multi-line value could inject a roff request line) and no longer rewrites inner dots, and <code>load_file_values</code> accepted a line with nothing before the <code>=</code> as a binding with an empty key.</p>
+<h2 id="learn-more">Learn more</h2>
+<ul><li><a href="https://github.com/elcoosp/aorte/blob/v0.1.1/ARCHITECTURE.md" rel="noopener noreferrer">ARCHITECTURE.md</a> — ground truth, design, ADRs</li><li><a href="https://github.com/elcoosp/aorte/blob/v0.1.1/ROADMAP.md" rel="noopener noreferrer">ROADMAP.md</a> — milestones and gates</li><li><a href="https://github.com/elcoosp/aorte/blob/v0.1.1/STATUS.md" rel="noopener noreferrer">STATUS.md</a> — handoff log</li><li><a href="https://github.com/elcoosp/aorte/blob/v0.1.1/bench/CLAIMS.md" rel="noopener noreferrer">bench/CLAIMS.md</a> — the numbers and their ledger records</li><li><a href="https://github.com/elcoosp/aorte/blob/v0.1.1/examples" rel="noopener noreferrer">examples/</a> — greet, todo, multicall, config-layered, orm</li><li><a href="https://github.com/elcoosp/aorte/blob/v0.1.1/docs/launch.md" rel="noopener noreferrer">docs/launch.md</a> — the pitch and release notes</li></ul>
+<h2 id="license">License</h2>
+<p>Dual-licensed under either of <a href="https://github.com/elcoosp/aorte/blob/v0.1.1/LICENSE-MIT" rel="noopener noreferrer">MIT</a> or <a href="https://github.com/elcoosp/aorte/blob/v0.1.1/LICENSE-APACHE" rel="noopener noreferrer">Apache-2.0</a>, at your option.</p><p class="note">README from <a href="https://github.com/elcoosp/aorte/blob/v0.1.1/README.md" rel="noopener noreferrer">elcoosp/aorte/blob/v0.1.1/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte</code><button type="button" data-copy="blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>Community</span></div><div class="kv"><span>License</span><span>Apache-2.0 OR MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/elcoosp/aorte" rel="noopener noreferrer">elcoosp/aorte</a></span></div><div class="kv"><span>Pin</span><span><code>v0.1.1</code></span></div><div class="kv"><span>Folder</span><span><code>aorte</code></span></div><div class="kv"><span>GitHub stars</span><span>1</span></div><div class="kv"><span>Last push</span><span>2026-12-27</span></div><div class="kv"><span>Category</span><span>Community</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/elcoosp/aorte" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Community</h2></div><div class="grid g4"><article class="card pcard" data-name="humanize" data-desc="Numbers, byte sizes, durations and times as readable text." data-kind="community" data-cat="Community" data-repo="infinitytmbots/humanize.blood" data-stars="7" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/humanize/">humanize</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/humanize/">Numbers, byte sizes, durations and times as readable text.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/humanize.blood">★ 7</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize</code><button type="button" data-copy="blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="amqp" data-desc="RabbitMQ and AMQP 0-9-1 client." data-kind="community" data-cat="Community" data-repo="infinitytmbots/amqp.blood" data-stars="2" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/amqp/">amqp</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/amqp/">RabbitMQ and AMQP 0-9-1 client.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/amqp.blood">★ 2</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp</code><button type="button" data-copy="blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="batatui" data-desc="Terminal UI library, a rewrite of Ratatui." data-kind="community" data-cat="Community" data-repo="orhun/batatui" data-stars="101" data-updated="2026-12-23">
+<div class="row1"><h3><a href="../../packages/batatui/">batatui</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/batatui/">Terminal UI library, a rewrite of Ratatui.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on orhun/batatui">★ 101</span></div>
+<div class="cmd"><code>blood pkg add github:orhun/batatui@v0.1.0</code><button type="button" data-copy="blood pkg add github:orhun/batatui@v0.1.0" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="mail" data-desc="Email over SMTP or 11 provider APIs, with HTML templates." data-kind="community" data-cat="Community" data-repo="simciudev/blood-mail" data-stars="6" data-updated="2026-12-28">
+<div class="row1"><h3><a href="../../packages/mail/">mail</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/mail/">Email over SMTP or 11 provider APIs, with HTML templates.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on simciudev/blood-mail">★ 6</span></div>
+<div class="cmd"><code>blood pkg add github:simciudev/blood-mail@v0.2.0 --name mail --path mail</code><button type="button" data-copy="blood pkg add github:simciudev/blood-mail@v0.2.0 --name mail --path mail" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

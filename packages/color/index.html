@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>color · Blood Harbor</title>
+<meta name="description" content="color: Color science: spaces, conversions and parsing. Install with blood pkg add color.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/color/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="color · Blood Harbor">
+<meta property="og:description" content="color: Color science: spaces, conversions and parsing. Install with blood pkg add color.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/color/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="color · Blood Harbor">
+<meta name="twitter:description" content="color: Color science: spaces, conversions and parsing. Install with blood pkg add color.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / color</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">color</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Color science: spaces, conversions and parsing.</p></div>
+<div class="panel readme"><h1 id="color">color</h1>
+<p>Pure-Blood, zero-FFI color science (<code>caps: []</code>, no <code>unsafe</code>, no dependencies outside <code>std</code>). All per-pixel operations allocate no heap memory (verified with <code>@budget(max_heap_allocs: 0)</code> in <code>color_tests.blood</code>), evaluate curves and matrices in <code>f64</code>, preserve negative and HDR excursions, and map non-finite input channels to <code>0.0</code>.</p>
+<h2 id="layout">Layout</h2>
+<table><thead><tr><th>File</th><th>Provides</th></tr></thead><tbody><tr><td><code>color.blood</code></td><td><code>Rgb</code>, <code>Rgba</code> (<code>r</code>, <code>g</code>, <code>b</code>, <code>a</code> matching <code>ui.Color</code>), <code>Transfer</code> (<code>Linear</code>, <code>Srgb</code>, <code>Rec709</code>, <code>Gamma22</code>, <code>Gamma24</code>, <code>Pq</code>, <code>Hlg</code>), <code>from_srgb_u8</code>, <code>to_srgb_u8</code>, <code>from_rgba_u32</code>, <code>to_rgba_u32</code> (packed gamma-encoded sRGB <code>0xRRGGBBAA</code>, matching <code>shader.color_bits</code>), <code>Rgba.premultiply</code> / <code>unpremultiply</code>, <code>Rgb.relative_luminance</code>, <code>contrast_ratio</code></td></tr><tr><td><code>primaries.blood</code></td><td><code>Primaries</code> (<code>Rec709</code>, <code>Srgb</code>, <code>DisplayP3</code>, <code>Rec2020</code>, <code>AcesAP0</code>, <code>AcesAP1</code>), <code>ColorSpace</code> (<code>LinearRec709</code>, <code>LinearSrgb</code>, <code>LinearDisplayP3</code>, <code>LinearRec2020</code>, <code>Aces2065_1</code>, <code>AcesCg</code>), <code>ColorSpace.primaries</code>, <code>convert_space</code>, <code>ColorMatrix</code>, <code>Primaries.to_xyz</code>, <code>Primaries.conversion</code> (Bradford D65 ↔ ACES adaptation), <code>white_balance</code> (linear Rec.709, Planckian fit anchored at 6500 K)</td></tr><tr><td><code>correction.blood</code></td><td><code>exposure</code>, <code>LiftGammaGain</code>, <code>Levels</code>, and <code>Perceptual</code> (Oklab hue, saturation, lightness, vibrance on linear Rec.709)</td></tr><tr><td><code>curve.blood</code></td><td><code>Knot</code>, <code>Curve</code>, <code>CurveError</code>, <code>CurveIssue</code> — shape-preserving Fritsch–Butland piecewise cubic Hermite curves with <code>O(log n)</code> zero-alloc sampling</td></tr><tr><td><code>cube.blood</code></td><td><code>CubeLut</code>, <code>Interpolation</code> (<code>Trilinear</code>, <code>Tetrahedral</code>), <code>CubeError</code>, <code>CubeIssue</code> — strict 1D/3D Adobe <code>.cube</code> parsing (<code>parse</code>, bounded <code>parse_3d</code>) and <code>O(1)</code> zero-alloc sampling</td></tr><tr><td><code>parse.blood</code></td><td><code>parse_hex</code>, <code>parse_rgb</code>, <code>parse_rgb_strict</code>, <code>parse_oklch</code>, <code>lookup_named</code> — zero-alloc <code>[u8]</code> CSS/SVG/OKLCH color parsing, plus <code>to_srgb_u8_f64</code></td></tr><tr><td><code>color_tests.blood</code></td><td>Hermetic unit tests (<code>tests</code> batch, <code>marks: [.Leaf]</code>)</td></tr><tr><td><code>parse_tests.blood</code></td><td>Hermetic unit tests for <code>parse.blood</code> (including a <code>@budget(max_heap_allocs: 0)</code> check)</td></tr></tbody></table>
+<h2 id="quick-example">Quick example</h2>
+<pre><code class="language-blood">let lin = color.from_rgba_u32(0x735244ffu32).rgb()
+let ap1 = color.convert_space(lin, color.ColorSpace.LinearSrgb, color.ColorSpace.AcesCg)
+let lit = color.exposure(ap1, 0.5)
+let back = color.convert_space(lit, color.ColorSpace.AcesCg, color.ColorSpace.LinearSrgb)
+let packed = color.to_rgba_u32(back.with_alpha(1.0))</code></pre>
+<h2 id="contract-notes">Contract notes</h2>
+<ul><li><strong>Transfer independence:</strong> Decode with <code>Transfer.decode</code> / <code>decode_rgb</code> before grading or converting primaries; encode back only for storage or display.</li><li><strong>Extended range:</strong> Transfer curves reflect through the origin (<code>copysign</code>), <code>ColorMatrix</code> and <code>exposure</code> do not clip gamuts or highlights above <code>1.0</code>, and <code>f64</code> intermediates saturate only at the finite <code>f32</code> boundary (<code>±3.4028235e38</code>).</li><li><strong>Non-finite hygiene:</strong> <code>NaN</code> and <code>±inf</code> input channels become <code>0.0</code>; <code>CubeLut.sample</code> clamps <code>NaN</code> to <code>domain_min</code>; invalid correction controls fall back to neutral; <code>Rgba.unpremultiply</code> returns <code>Rgba.clear()</code> when <code>a &lt;= 0.0</code>.</li><li><strong><code>.cube</code> parsing:</strong> Accepts LF/CRLF/CR, an optional UTF-8 BOM, full-line or trailing <code>#</code> comments, and matching DaVinci Resolve <code>LUT_1D_INPUT_RANGE</code> / <code>LUT_3D_INPUT_RANGE</code> headers as uniform domain bounds (one 1D or 3D table per file; combining with <code>DOMAIN_MIN</code> / <code>DOMAIN_MAX</code> is rejected as duplicate). <code>parse_3d</code> enforces <code>max_side</code> before reserving storage and returns the red-fastest <code>(side, domain_min, domain_max, data)</code> tuple without copying samples.</li></ul><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/color/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/color/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add color</code><button type="button" data-copy="blood pkg add color" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/color" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Graphics, audio and time</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/color" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Graphics, audio and time</h2></div><div class="grid g4"><article class="card pcard" data-name="audio" data-desc="Zero-allocation studio DSP, synthesizer racks and a score DSL." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/audio/">audio</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/audio/">Zero-allocation studio DSP, synthesizer racks and a score DSL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add audio</code><button type="button" data-copy="blood pkg add audio" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="ffv1" data-desc="Encode or decode one lossless FFV1 video frame in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/ffv1/">ffv1</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/ffv1/">Encode or decode one lossless FFV1 video frame in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add ffv1</code><button type="button" data-copy="blood pkg add ffv1" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="flac" data-desc="Read and write native FLAC streams in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/flac/">flac</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/flac/">Read and write native FLAC streams in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add flac</code><button type="button" data-copy="blood pkg add flac" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="gpu" data-desc="Core primitives for GPU hosts." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/gpu/">gpu</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/gpu/">Core primitives for GPU hosts.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add gpu</code><button type="button" data-copy="blood pkg add gpu" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>graph · Blood Harbor</title>
+<meta name="description" content="graph: Directed and undirected graphs and core graph algorithms. Install with blood pkg add graph.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/graph/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="graph · Blood Harbor">
+<meta property="og:description" content="graph: Directed and undirected graphs and core graph algorithms. Install with blood pkg add graph.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/graph/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="graph · Blood Harbor">
+<meta name="twitter:description" content="graph: Directed and undirected graphs and core graph algorithms. Install with blood pkg add graph.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / graph</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">graph</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Directed and undirected graphs and core graph algorithms.</p></div>
+<div class="panel readme"><h1 id="graph">graph</h1>
+<p><code>graph</code> provides directed and undirected graphs and core graph algorithms in pure Blood: <code>caps: []</code>, no FFI, and zero <code>unsafe</code>.</p>
+<h2 id="representations">Representations</h2>
+<p>Both representations use dense <code>0..node_count</code> <code>u32</code> node indices (<code>NodeId</code>) and <code>u32</code> edge indices (<code>EdgeId</code>):</p>
+<ul><li><strong>Dynamic SoA adjacency: <code>DiGraph&lt;N, E&gt;</code>, <code>UnGraph&lt;N, E&gt;</code></strong> — store packed 8-byte <code>Link { node: u32, next: u32 }</code> entries separately from node weights <code>N</code>, edge weights <code>E</code>, and symmetric packed 8-byte <code>NodeHead { head: u32, deg: u32 }</code> arrays (<code>out_adj</code>/<code>in_adj</code> on <code>DiGraph</code>, <code>adj</code> on <code>UnGraph</code>). Support parallel edges and self-loops, <code>O(1)</code> <code>out_degree</code>/<code>in_degree</code>/<code>degree</code>, <code>O(1)</code> zero-allocation in-place <code>DiGraph.reverse</code>, and dense swap-remove (<code>remove_edge</code>, <code>remove_node</code>). <code>UnGraph</code> stores two half-edges per non-loop edge and one linked entry for a self-loop.</li><li><strong>Static CSR: <code>CsrDiGraph&lt;N, E&gt;</code>, <code>CsrUnGraph&lt;N, E&gt;</code></strong> — built via <code>from_edges</code>/<code>from_weighted_edges</code> (<code>O(V + E)</code> counting sort) or <code>DiGraph.to_csr</code>/<code>UnGraph.to_csr</code>. Store neighbors and weights in contiguous slices with zero pointer chasing, preserving parallel edges and self-loops.</li></ul>
+<h2 id="api-overview">API overview</h2>
+<table><thead><tr><th>Area</th><th>Operations</th><th>Notes</th></tr></thead><tbody><tr><td>Core types</td><td><code>NodeId</code>, <code>EdgeId</code>, <code>EdgeRef</code>, <code>Error</code>, <code>Components</code>, <code>BfsTree</code>, <code>DistancesU64</code>, <code>ShortestPathsU64</code>, <code>DistancesF64</code>, <code>ShortestPathsF64</code>, <code>ShortestPathsI64</code>, <code>PathU64</code>, <code>PathF64</code></td><td>Typed <code>fails { Error }</code>; no panics on invalid IDs, negative weights, NaN/Inf, or overflow</td></tr><tr><td>Graphs</td><td><code>DiGraph&lt;N, E&gt;</code>, <code>UnGraph&lt;N, E&gt;</code>, <code>CsrDiGraph&lt;N, E&gt;</code>, <code>CsrUnGraph&lt;N, E&gt;</code></td><td><code>add_node</code>, <code>add_edge</code>, <code>remove_edge</code>, <code>remove_node</code>, <code>out_degree</code>/<code>in_degree</code>/<code>degree</code> (<code>O(1)</code>), <code>find_edge</code> (shorter-list), <code>DiGraph.reverse</code>, <code>to_csr</code>, <code>for_each_*</code> (zero-alloc)</td></tr><tr><td>Traversal &amp; connectivity</td><td><code>bfs</code>, <code>bfs_tree</code>, <code>dfs_preorder</code>, <code>dfs_postorder</code>, <code>has_path</code>, <code>connected_component_count</code>, <code>connected_components</code>, <code>is_cyclic</code></td><td>Iterative, no recursion</td></tr><tr><td>Shortest paths</td><td><code>dijkstra_distances_{u64,f64}</code>, <code>dijkstra_{u64,f64}</code>, <code>dijkstra_{u64,f64}_to</code>, <code>dijkstra_u64_by</code>, <code>bidirectional_dijkstra_u64</code>, <code>bidirectional_dijkstra_cost_u64</code>, <code>astar_u64</code>, <code>bellman_ford_{i64,f64}</code></td><td>Specialized paths for <code>u64</code>, <code>f64</code>, and signed <code>i64</code>; <code>dijkstra_u64_by</code> accepts arbitrary edge types</td></tr><tr><td>Ordering &amp; components</td><td><code>toposort</code>, <code>is_acyclic</code>, <code>is_cyclic</code>, <code>tarjan_scc</code></td><td><code>toposort</code> returns a verified cycle witness on <code>Error.Cycle</code>; iterative Tarjan SCC packs results into one flat <code>Components</code> buffer in reverse topological order</td></tr></tbody></table>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">let g: graph.DiGraph&lt;(), u64&gt; = graph.DiGraph.with_capacity&lt;(), u64&gt;(4, 4)
+let a: graph.NodeId = g.add_node(())?
+let b: graph.NodeId = g.add_node(())?
+let c: graph.NodeId = g.add_node(())?
+let _ = g.add_edge(a, b, 3u64)?
+let _ = g.add_edge(b, c, 4u64)?
+let _ = g.add_edge(a, c, 10u64)?
+
+let path: Option&lt;graph.PathU64&gt; = g.dijkstra_u64_to(a, c)? // Some(PathU64 { cost: 7, nodes: [a, b, c] })
+let order: Vec&lt;graph.NodeId&gt; = g.toposort()?               // [a, b, c]
+let sccs: graph.Components = g.tarjan_scc()                // 3 singleton SCCs (sinks first)</code></pre>
+<h2 id="limitations-and-trade-offs">Limitations and trade-offs</h2>
+<ul><li>Dynamic construction and edge removal pay for <code>O(1)</code> degree maintenance, separate SoA link storage, and checked <code>fails { Error }</code> validation; packing <code>(head, deg)</code> symmetrically into 8-byte <code>NodeHead</code> halves random node cache misses during construction/removal and keeps <code>DiGraph.reverse</code> <code>O(1)</code> zero-alloc at the cost of wider per-node head reads on deep random traversals. Single-pair <code>u64</code> shortest-path queries (<code>dijkstra_u64_to</code>, <code>bidirectional_dijkstra*_u64</code>, <code>astar_u64</code>) return <code>.None</code> when <code>goal</code> is unreachable even if an unrelated branch overflows, return <code>.Some</code> when a finite shortest path exists, and fail <code>Error.DistanceOverflow</code> only when <code>goal</code> is reachable and every path overflows <code>u64.MAX - 1</code>.</li><li>Bidirectional Dijkstra uses a 4-bit-flagged <code>SparseDistMap</code> sized initially for <code>O(sqrt(V))</code> entries (growing up to <code>O(V)</code> in the worst case). <code>start == goal</code> returns cost <code>0</code>.</li><li>Node and edge indices are <code>u32</code>: <code>MAX_NODES = u32.MAX</code>, <code>MAX_UNDIRECTED_EDGES = (u32.MAX - 1) / 2</code>. Removing a node or edge swap-removes the last live element into the freed slot, invalidating saved IDs of the moved last element; there is no generational <code>StableGraph</code> yet.</li><li>All-pairs shortest paths (Floyd-Warshall / Johnson), minimum spanning trees, and max-flow are not included.</li><li><code>astar_u64</code> requires a deterministic, admissible heuristic (<code>h(v) &lt;= d*(v, goal)</code>) for optimality and reopens closed nodes when a strictly shorter <code>g</code>-score is found, so inconsistent admissible heuristics stay optimal; with a consistent heuristic, nodes reopen only when <code>g + h</code> saturates at <code>u64.MAX - 1</code> and creates a priority tie.</li><li><code>dijkstra_f64_to</code> assumes non-negative finite weights and stops as soon as <code>start == goal</code> or <code>goal</code> is popped; only edges scanned before stopping are checked for negative, non-finite, or overflowing weights (use <code>dijkstra_f64</code> for full reachable validation or <code>bellman_ford_f64</code> for negative weights).</li></ul>
+<h2 id="verification">Verification</h2>
+<pre><code class="language-sh">blood test pkg/graph/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/graph/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/graph/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add graph</code><button type="button" data-copy="blood pkg add graph" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/graph" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Collections and numbers</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/graph" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Collections and numbers</h2></div><div class="grid g4"><article class="card pcard" data-name="bitmap" data-desc="Dense and Roaring bitmaps with SIMD set operations." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/bitmap/">bitmap</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/bitmap/">Dense and Roaring bitmaps with SIMD set operations.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add bitmap</code><button type="button" data-copy="blood pkg add bitmap" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="blas" data-desc="BLAS level 1, 2 and 3 linear algebra." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/blas/">blas</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/blas/">BLAS level 1, 2 and 3 linear algebra.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add blas</code><button type="button" data-copy="blood pkg add blas" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cache" data-desc="Bounded generic caches: LRU, sharded LRU and loading caches." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cache/">cache</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cache/">Bounded generic caches: LRU, sharded LRU and loading caches.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add cache</code><button type="button" data-copy="blood pkg add cache" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="decimal" data-desc="Exact base-10 decimal arithmetic for money." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/decimal/">decimal</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/decimal/">Exact base-10 decimal arithmetic for money.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add decimal</code><button type="button" data-copy="blood pkg add decimal" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>redis · Blood Harbor</title>
+<meta name="description" content="redis: RESP2/RESP3 codec and Redis client. Install with blood pkg add redis.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/redis/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="redis · Blood Harbor">
+<meta property="og:description" content="redis: RESP2/RESP3 codec and Redis client. Install with blood pkg add redis.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/redis/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="redis · Blood Harbor">
+<meta name="twitter:description" content="redis: RESP2/RESP3 codec and Redis client. Install with blood pkg add redis.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / redis</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">redis</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">RESP2/RESP3 codec and Redis client.</p></div>
+<div class="panel readme"><h1 id="redis">redis</h1>
+<p>Pure-Blood RESP2/RESP3 bounded incremental codec and Redis client (<code>namespace redis</code>). Zero <code>unsafe</code> and zero C FFI; depends on <code>std</code>, <code>pkg/tls</code>, and <code>pkg/tls/io</code> for optional TLS 1.3 (<code>rediss://</code>) connections. Host I/O flows through <code>std.sys.{Net, Dns, Poll, Clock, Random, TlsRoots}</code>.</p>
+<blockquote><p><strong>Warning:</strong> <strong>Blood TLS is early pre-alpha and unaudited. Do not use it in production.</strong> APIs will change.</p>
+<p><code>redis</code> uses TLS 1.3 (<code>rediss://</code>, <code>TlsMode.Require</code>, <code>TlsMode.VerifyFull</code>) via <code>pkg/tls/io</code> and <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/tls/README.md" rel="noopener noreferrer">Blood's TLS 1.3 implementation</a> when configured with TLS. See the <a href="https://github.com/anomalyco/blood/blob/v0.0.25/.github/SECURITY.md" rel="noopener noreferrer">security policy</a>.</p></blockquote>
+<h2 id="modules">Modules</h2>
+<ul><li><code>error.blood</code> — <code>ServerErrorKind</code> (<code>Err</code>, <code>WrongType</code>, <code>NoAuth</code>, <code>WrongPass</code>, <code>NoPerm</code>, <code>Moved</code>, <code>Ask</code>, <code>ClusterDown</code>, <code>Loading</code>, <code>ReadOnly</code>, <code>Busy</code>, <code>Oom</code>, <code>NoScript</code>, <code>TryAgain</code>, <code>ExecAbort</code>, <code>CrossSlot</code>, <code>Custom</code>), compact 24-byte <code>ServerError</code> (<code>parse</code>, <code>from_owned</code>, <code>code</code>, <code>message</code>, <code>kind</code>, and <code>is_*</code> predicates), <code>ProtocolError</code>, and uniform <code>Error</code>.</li><li><code>resp.blood</code> — <code>Protocol</code> (<code>Resp2</code>, <code>Resp3</code>), bounded <code>Limits</code>, compact 32-byte owned <code>Value</code> / 64-byte <code>MapEntry</code> tree covering all RESP2 and RESP3 wire types (<code>Null</code>, <code>SimpleString</code>, <code>SimpleError</code>, <code>Int</code>, <code>Bulk</code>, <code>Array</code>, <code>Bool</code>, <code>Double</code>, <code>BigNumber</code>, <code>BulkError</code>, <code>Verbatim(VerbatimString)</code>, <code>Map</code>, <code>Set</code>, <code>Push</code>, <code>Attributed(Vec&lt;AttributedValue&gt;)</code>), compact 16-byte-per-node flat reusable <code>RespTape</code> (<code>TapeNode</code>, <code>TapeKind</code>, <code>O(1)</code> <code>next_sibling</code>, <code>to_value</code>), and zero-intermediate-allocation wire encoders (<code>encode_cmd1</code>–<code>encode_cmd4</code>, <code>encode_cmd_strs</code>, <code>encode_cmd_args</code>, <code>encode_value</code>, <code>encode_bulk_*</code>).</li><li><code>decoder.blood</code> — bounded, zero-rescan incremental RESP2/RESP3 state-machine <code>Decoder</code> (<code>decode_tape</code>, <code>decode_value</code>, <code>decode_one</code>, <code>decode_one_with</code>). Handles arbitrary chunk splits (down to 1 byte) in <code>O(N)</code> total work, RESP3 streamed strings (<code>$?</code> / <code>;N</code> / <code>;0</code>) and streamed aggregates (<code>*?</code>, <code>%?</code>, <code>~?</code> terminated by <code>.</code>), and fast-path single-pass decoding for complete primitives and flat arrays.</li><li><code>config.blood</code> — <code>TlsMode</code>, <code>Config</code> (with <code>std.Show</code> always redacting <code>password</code> as <code>"&lt;REDACTED&gt;"</code>), <code>validate_config</code>, and <code>Config.from_url</code> for <code>redis://</code> and <code>rediss://</code> URIs (IPv4, bracketed IPv6 <code>[::1]</code>, percent-decoded userinfo/query, db path, protocol version, and timeouts).</li><li><code>transport.blood</code> — linear <code>TcpTransport</code> over <code>std.sys.Net</code> (IPv4 and IPv6 via <code>std.sys.Dns</code> and <code>std.sys.IpAddr</code>), optional TLS 1.3 upgrade via <code>pkg/tls/io</code>, deadline-enforced I/O via <code>std.sys.Poll</code> + <code>std.sys.Clock</code>, and interleaved non-blocking flush for large pipelines (<code>&gt; 16 KiB</code> or with a write deadline).</li><li><code>client.blood</code> — linear <code>Client</code> (<code>connect</code>, <code>connect_url</code>, <code>connect_with_roots</code>, <code>connect_with_fd</code>, <code>close</code>), RESP3 <code>HELLO 3</code> / RESP2 <code>AUTH</code>+<code>CLIENT SETNAME</code>+<code>SELECT</code> startup handshake, reusable <code>tx</code>/<code>rx</code> buffers, bounded out-of-band RESP3 push queue (<code>pop_push</code>, <code>next_push</code>, <code>queued_pushes</code>, <code>dropped_pushes</code>), and fail-closed framing synchronization.</li><li><code>commands.blood</code> — typed Redis command methods on <code>Client</code>: <code>cmd</code>, <code>cmd_raw</code>, <code>cmd_strs</code>, <code>ping</code>, <code>ping_msg</code>, <code>echo</code>, <code>select</code>, <code>dbsize</code>, <code>flushdb</code>, <code>get</code>, <code>get_str</code>, <code>get_i64</code>, <code>get_f64</code>, <code>set</code>, <code>set_bytes</code>, <code>set_ex</code>, <code>set_nx</code>, <code>set_with</code> (<code>SetOptions</code>), <code>mget</code>, <code>mget_str</code>, <code>mset</code>, <code>append</code>, <code>getdel</code>, <code>incr</code>, <code>incr_by</code>, <code>incr_by_float</code>, <code>decr</code>, <code>decr_by</code>, <code>del</code>, <code>del_many</code>, <code>exists</code>, <code>expire</code>, <code>pexpire</code>, <code>ttl</code>, <code>pttl</code>, <code>persist</code>, <code>key_type</code>, <code>scan</code> (<code>ScanResult</code>), <code>hget</code>, <code>hget_str</code>, <code>hset</code>, <code>hdel</code>, <code>hlen</code>, <code>hgetall</code>, <code>hincrby</code>, <code>lpush</code>, <code>rpush</code>, <code>lpop</code>, <code>rpop</code>, <code>llen</code>, <code>lrange</code>, <code>sadd</code>, <code>srem</code>, <code>sismember</code>, <code>scard</code>, <code>smembers</code>, <code>zadd</code>, <code>zscore</code>, <code>zcard</code>, <code>zrange_with_scores</code> (<code>ScoredMember</code>), <code>publish</code>, <code>subscribe</code>, <code>unsubscribe</code>, <code>multi</code>, <code>exec</code>, <code>discard_tx</code>, <code>watch</code>, <code>unwatch</code>, and <code>eval</code>.</li><li><code>pubsub.blood</code> - shared wire framing for Pub/Sub subscription commands and <code>PING</code> barriers.</li><li><code>pipeline.blood</code> — linear <code>Pipeline</code> that pre-encodes commands directly into a contiguous wire buffer (<code>std.bytes.Bytes</code>) as methods are called, executed via <code>Client.exec_pipeline</code> (<code>Vec&lt;Result&lt;Value, ServerError&gt;&gt;</code>), <code>Client.exec_pipeline_tape</code> (zero per-reply allocations into a reusable <code>RespTape</code>), or <code>Client.exec_pipeline_ok</code>.</li></ul>
+<h2 id="protocol--safety-invariants">Protocol &amp; Safety Invariants</h2>
+<ul><li><strong>Bounded decoding (<code>Limits</code>):</strong> <code>Decoder</code> enforces <code>max_depth</code> (default <code>64</code>, hard ceiling <code>512</code>), <code>max_bulk_len</code> (default <code>512 MiB</code>), <code>max_aggregate_len</code> (default <code>1_048_576</code>), <code>max_frame_bytes</code> (default <code>64 MiB</code>), and <code>max_line_len</code> (default <code>64 KiB</code>) before allocating. Bare <code>\r</code> or <code>\n</code>, invalid trailers, negative lengths <code>&lt; -1</code>, invalid UTF-8 in text frames, malformed verbatim headers, and odd-length streamed maps fail with typed <code>Error.Protocol(ProtocolError)</code>.</li><li><strong>Fail-closed framing:</strong> Any I/O error, timeout, buffer-limit breach, or RESP protocol error marks <code>Client.is_closed() == true</code> so a desynchronized socket can never be reused. Server-level command errors (<code>-</code> / <code>!</code>) return <code>Error.Server(ServerError)</code> (or <code>Result.Err(ServerError)</code> per pipeline slot) while keeping the connection synchronized and open, except mid-batch Pub/Sub server errors and <code>SUNSUBSCRIBE</code> errors after a confirmation (including <code>NOPERM</code> on the barrier <code>PING</code>), which close the connection.</li><li><strong>Deadlock-free pipelining:</strong> Pipelines larger than <code>16 KiB</code> (or with <code>write_timeout_ms &gt; 0</code>) interleave non-blocking reads while writing so send/receive socket buffers cannot deadlock, bounded by <code>Config.max_pipeline_rx_bytes</code> (default <code>64 MiB</code>).</li><li><strong>Bounded out-of-band push inbox:</strong> RESP3 <code>&gt;</code> push frames arriving during ordinary commands are queued into a bounded <code>std.VecDeque</code> (default <code>1024</code>, configurable via <code>Config.max_queued_pushes</code>), with a cumulative <code>16 MiB</code> byte cap, evicting the oldest entry and incrementing <code>dropped_pushes</code> when full. Oversized pushes are dropped without evicting existing entries.</li></ul>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">let client = redis.Client.connect_url("redis://127.0.0.1:6379/0?protocol=3")?
+defer client.close()
+
+client.set("greeting", "hello")?
+let value = client.get_str("greeting")? // .Some("hello")
+
+let pipe = redis.Pipeline.new()
+pipe.incr("visits")
+pipe.get("greeting")
+let replies = client.exec_pipeline(move pipe)?</code></pre>
+<h2 id="limitations">Limitations</h2>
+<ul><li>Single-connection client; connection pooling (<code>pkg/pool</code>), Sentinel discovery, and automatic Cluster <code>MOVED</code>/<code>ASK</code> slot routing are not yet built in (<code>ServerError.kind()</code> exposes parsed <code>Moved</code>/<code>Ask</code> slot and address for caller-side routing).</li><li><code>Client</code> is a synchronous blocking client (no multiplexed concurrent callers on one connection); use one <code>Client</code> per task or a pool.</li><li>TLS 1.3 relies on <code>pkg/tls</code> / <code>pkg/tls/io</code> (unaudited; supports TLS 1.3 only, no TLS 1.2 or client-cert mTLS yet).</li></ul><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/redis/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/redis/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add redis</code><button type="button" data-copy="blood pkg add redis" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/redis" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Databases</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/redis" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Databases</h2></div><div class="grid g4"><article class="card pcard" data-name="bsqlite" data-desc="SQLite 3 reader, transaction engine and WAL writer." data-kind="first-party" data-cat="Databases" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/bsqlite/">bsqlite</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/bsqlite/">SQLite 3 reader, transaction engine and WAL writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Databases</span></div>
+<div class="cmd"><code>blood pkg add bsqlite</code><button type="button" data-copy="blood pkg add bsqlite" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="kv" data-desc="LSM key/value engine with WAL and sorted tables." data-kind="first-party" data-cat="Databases" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/kv/">kv</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/kv/">LSM key/value engine with WAL and sorted tables.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Databases</span></div>
+<div class="cmd"><code>blood pkg add kv</code><button type="button" data-copy="blood pkg add kv" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="pg" data-desc="PostgreSQL client." data-kind="first-party" data-cat="Databases" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/pg/">pg</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/pg/">PostgreSQL client.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Databases</span></div>
+<div class="cmd"><code>blood pkg add pg</code><button type="button" data-copy="blood pkg add pg" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="sql" data-desc="SQL database interface for SQLite and PostgreSQL." data-kind="first-party" data-cat="Databases" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/sql/">sql</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/sql/">SQL database interface for SQLite and PostgreSQL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Databases</span></div>
+<div class="cmd"><code>blood pkg add sql</code><button type="button" data-copy="blood pkg add sql" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

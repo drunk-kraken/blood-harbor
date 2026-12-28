@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>xz · Blood Harbor</title>
+<meta name="description" content="xz: XZ stream codec. Install with blood pkg add xz.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/xz/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="xz · Blood Harbor">
+<meta property="og:description" content="xz: XZ stream codec. Install with blood pkg add xz.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/xz/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="xz · Blood Harbor">
+<meta name="twitter:description" content="xz: XZ stream codec. Install with blood pkg add xz.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / xz</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">xz</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">XZ stream codec.</p></div>
+<div class="panel readme"><h1 id="xz">xz</h1>
+<p>Pure-Blood, zero-<code>unsafe</code> XZ stream codec with no capabilities and no FFI.</p>
+<h2 id="decoder">Decoder</h2>
+<pre><code class="language-blood">let bytes: Vec&lt;u8&gt; = xz.decompress(input, max_out)?</code></pre>
+<ul><li><code>decompress(input: [u8], max_out: u64) -&gt; Vec&lt;u8&gt; fails { Error }</code> — one-shot decode; <code>max_out</code> is a hard cap on decoded bytes appended (<code>0</code> admits only empty output). Default caps: <code>DEFAULT_MAX_OUT = 64 MiB</code>, <code>DEFAULT_MAX_DICT = 64 MiB</code>, <code>DEFAULT_MAX_BLOCKS = 65_536</code>.</li><li><code>decompress_with(input, options: Options) -&gt; Vec&lt;u8&gt; fails { Error }</code> — explicit <code>max_out</code>, <code>max_dict</code>, <code>max_blocks</code>.</li><li><code>decompress_into(input, options: Options, mut out: Vec&lt;u8&gt;) -&gt; u64 fails { Error }</code> — appends to <code>out</code> and returns bytes appended; <code>max_out</code> bounds only the new bytes, and <code>out</code> is restored to its prior length on error.</li><li><code>Options.default()</code> — default limits above.</li></ul>
+<p>Decoding is in-memory and bounded: memory is proportional to decoded output plus a fixed LZMA probability model, and no allocation is made from declared sizes. History for LZMA matches lives in the output buffer, so <code>max_dict</code> is a policy cap on the filter's declared LZMA2 dictionary size; <code>xz -9</code> (64 MiB dictionary) fits the default.</p>
+<h3 id="supported-xz-subset">Supported XZ subset</h3>
+<ul><li>Stream header/footer magic, flags, header CRC32, footer CRC32, Backward Size, index CRC32, and footer/header stream-flag agreement.</li><li>Single or concatenated XZ streams with optional four-byte-aligned zero stream padding between/after streams; trailing garbage and misaligned padding fail <code>TrailingData</code>.</li><li>Multi-block streams and multi-record indexes: block header CRC32, optional compressed/uncompressed sizes, zero padding, index record validation <code>unpadded_size = header + compressed + check</code>, LZMA2 filter <code>0x21</code> with property validation (dictionary property 0..40, <code>lc + lp &lt;= 4</code>, <code>pb &lt;= 4</code>), and block bounds.</li><li>LZMA2 stored chunks (<code>0x01</code> dictionary reset, <code>0x02</code> continuation) and LZMA compressed chunks (all reset modes 0..3, new/continued state, probabilities, and dictionary history, multiple chunks per block), with distance/dictionary/output bounds and strict range-coder completion.</li><li>Integrity checks: <code>None</code> (0), <code>CRC32</code> (1), <code>CRC64</code> (4, CRC-64/XZ), and <code>SHA-256</code> (10).</li></ul>
+<p>Refused explicitly with named <code>Error</code> variants: unknown check IDs (<code>UnsupportedCheck</code>), filter chains with anything other than one LZMA2 filter such as Delta or BCJ (<code>UnsupportedFilter</code>), dictionary caps (<code>DictionaryTooLarge</code>), output caps (<code>OutputTooLarge</code>), block caps (<code>TooManyBlocks</code>), declared/actual size mismatches (<code>SizeMismatch</code>), index/footer agreement (<code>IndexMismatch</code>, <code>FooterMismatch</code>), header/block/index/footer CRCs, block/buffer truncation (<code>Truncated</code>), malformed framing/VLIs (<code>Malformed</code>), corrupt LZMA2 streams (<code>Corrupt</code>), integrity mismatches (<code>ChecksumMismatch</code>), bad magic (<code>BadMagic</code>, <code>BadFooterMagic</code>), and trailing bytes/padding (<code>TrailingData</code>).</p>
+<p>Not supported: streaming decode (input must be in memory), building filter chains (Delta/BCJ), XZ streams larger than the caller's limits, or LZMA1 (<code>.lzma</code>) containers.</p>
+<h2 id="encoder">Encoder</h2>
+<pre><code class="language-blood">let archive: Vec&lt;u8&gt; = xz.compress(input)
+let archive_crc32: Vec&lt;u8&gt; = xz.compress_with(input, xz.EncodeOptions { check: xz.Check.Crc32 })</code></pre>
+<p><code>compress</code> / <code>compress_with(input, options: EncodeOptions)</code> emit valid XZ streams with real LZMA2 compression and stored fallback. All four checks are available via <code>EncodeOptions.check</code> (default <code>CRC64</code>), in a single block with index, footer, and block padding.</p>
+<p>Encoder subset and bounds:</p>
+<ul><li>Fixed LZMA properties <code>lc=3, lp=0, pb=2</code> (props byte <code>0x5d</code>) and XZ block dictionary property <code>0x0c</code> (256 KiB), matching the <code>xz -0</code> dictionary window.</li><li>Input is split into 128 KiB chunks with dictionary continuity: a compressed first chunk uses reset mode 3, following compressed chunks keep state, probabilities, and dictionary with reset mode 0 (a stored chunk forces the next compressed chunk to reset state/properties with mode 2 while keeping the dictionary). Range coding reuses the decoder's probability model and offsets.</li><li>Symbols are literals (normal and matched), new matches, long rep-distance matches (<code>rep0</code>..<code>rep3</code>), and short 1-byte <code>rep0</code> matches. The bounded match finder uses a 4-byte hash chain (depth 14 over a 131072-slot head table) plus a 32768-slot 3-byte head table for short matches, a 256 KiB dictionary window, 8-byte word match comparison, cost-guided match selection, and one-step lazy parsing for new matches (up to 32 bytes, lookahead chain depth 2).</li><li>Inputs of 1–8 bytes emit stored chunks directly without allocating match-finder tables (a first compressed chunk needs at least 11 bytes). Larger inputs emit a chunk stored whenever its compressed form is not smaller or exceeds LZMA2's 64 KiB compressed-chunk cap, so incompressible data expands only by XZ framing (about 68 bytes for 100 KB), while repeated text and patterned binaries shrink substantially.</li><li>Bounded and deterministic: greedy/lazy parsing only (no optimal parser), fixed window/chunk/chain limits, no allocations from untrusted size claims. Every output stream is standard XZ and is verified with XZ Utils <code>xz -t</code> and <code>xz -dc</code>.</li></ul>
+<h2 id="checks-and-helpers">Checks and helpers</h2>
+<p><code>crc64</code>, <code>crc64_from</code> (takes a seeded finalized CRC-64/XZ and input bytes, returns the finalized CRC-64/XZ, so <code>crc64(d) == crc64_from(0, d)</code>), <code>crc32</code>, <code>Check.{size,id}</code>, <code>lzma2_dict_size</code>, and <code>lzma2_dict_prop</code> are exported.</p>
+<h2 id="tests">Tests</h2>
+<p><code>pkg/xz/xz_tests.blood</code> embeds real XZ Utils 5.8.4 fixtures: empty and stored streams, CRC64/CRC32/None/SHA-256, compressed LZMA2, multi-chunk state continuation over 3 MB output, 3-block indexes, non-default <code>lc=0, lp=2, pb=1</code>, malformed/truncated/limit cases, encoder compression/fallback roundtrips across chunk boundaries and checks, dictionary-continuity and rep-distance/reset-after-stored-chunk tests, and a byte truncation plus single-bit-flip sweep. External verification also covered 70 KiB–3 MB raw/compressed/mixed streams, 46-block files, all checks, and <code>xz -t</code> / <code>xz -dc</code> on encoder output for repeated text, prose, binary runs, patterned/mixed data, chunk-boundary sizes, and random fallback.</p>
+<pre><code class="language-sh">blood check pkg/xz/
+blood test pkg/xz/
+blood lint pkg/xz/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/xz/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/xz/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add xz</code><button type="button" data-copy="blood pkg add xz" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/xz" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Compression and archives</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/xz" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Compression and archives</h2></div><div class="grid g4"><article class="card pcard" data-name="brotli" data-desc="RFC 7932 Brotli decoder." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/brotli/">brotli</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/brotli/">RFC 7932 Brotli decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add brotli</code><button type="button" data-copy="blood pkg add brotli" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="lz4" data-desc="LZ4 block and frame compression." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/lz4/">lz4</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/lz4/">LZ4 block and frame compression.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add lz4</code><button type="button" data-copy="blood pkg add lz4" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="snappy" data-desc="Snappy compression." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/snappy/">snappy</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/snappy/">Snappy compression.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add snappy</code><button type="button" data-copy="blood pkg add snappy" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="tar" data-desc="USTAR, GNU and PAX tar reader and writer." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/tar/">tar</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/tar/">USTAR, GNU and PAX tar reader and writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add tar</code><button type="button" data-copy="blood pkg add tar" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

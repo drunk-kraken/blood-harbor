@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>audio · Blood Harbor</title>
+<meta name="description" content="audio: Zero-allocation studio DSP, synthesizer racks and a score DSL. Install with blood pkg add audio.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/audio/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="audio · Blood Harbor">
+<meta property="og:description" content="audio: Zero-allocation studio DSP, synthesizer racks and a score DSL. Install with blood pkg add audio.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/audio/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="audio · Blood Harbor">
+<meta name="twitter:description" content="audio: Zero-allocation studio DSP, synthesizer racks and a score DSL. Install with blood pkg add audio.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / audio</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">audio</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Zero-allocation studio DSP, synthesizer racks and a score DSL.</p></div>
+<div class="panel readme"><h1 id="audio">audio</h1>
+<p>Pure-Blood zero-allocation studio DSP, synthesizer racks, score DSL, and objective audio QA.</p>
+<ul><li><strong>Capabilities:</strong> WAV file I/O uses <code>std.sys.Fs</code>. The render kernel uses no C FFI or warm heap allocations.</li><li><strong>Layout:</strong><ul><li><code>core/</code> — sample buffers, polyphase Blackman-sinc resampling (<code>PolyphaseResampler</code>, stateful streaming <code>MonoResampler</code>) and bandlimited sinc sampling (<code>resample.blood</code>), mono/stereo 16/24-bit PCM and 32-bit IEEE float WAV encoding (plus byte-preserving arbitrary-channel interleaved 16-bit PCM via <code>encode_wav_pcm16</code> without float conversion or dither) plus 8/16/24/32-bit PCM and 32-bit float WAV decoding (mono fold-down for multichannel via <code>decode_wav_mono</code>), fast trig/exp math and 1% settling-time / exponential time-constant helpers (<code>settle_s_to_tau_ms</code>, <code>tau_ms_to_settle_s</code>, <code>tau_ms_coeff</code>), radix-2 FFT (including checked variants and <code>fft_radix2_shape_ok</code>) and Hann window, groove grids, harmony/scales, Foley-to-beat sync (<code>measure_transient_offset_s</code>, <code>schedule_delay_ms</code>), fixed-capacity power-of-two mono PCM ring buffer (<code>ring.blood</code>: <code>Ring</code>)</li><li><code>dsp/</code> — oscillators, filters (SVF, 4-stage nonlinear ZDF <code>LadderFilter</code> &amp; 2x oversampled <code>Ladder2x</code>, LR8 mono-bass, HP4, with <code>*_at_sr</code> rate-parameterized helpers), 2x/4x oversampled tape saturation (<code>TapeSaturator</code>, <code>TapeSaturator4x</code>), uniform partitioned-FFT convolution (<code>convolve.blood</code>: <code>Convolver</code>, <code>StereoConvolver</code> including true-stereo <code>LL/LR/RL/RR</code>), 16-voice polyphonic virtual-analog synth (<code>analog_poly.blood</code>, <code>analog_presets.blood</code>: <code>AnalogPolySynth</code>, <code>AnalogPolyVoice</code>, <code>AnalogPatch</code> with <code>moog_lead_or_bass</code>, <code>cs80_brass_pad</code>, <code>juno_strings</code>, <code>horror_drone</code>), 3-phase ensemble chorus and stereo tape wow/flutter (<code>modfx.blood</code>: <code>EnsembleChorus</code>, <code>TapeDrift</code>), 24-voice FM with pitch glide, sustain/gate release, configurable sample rate, custom operator ratios/levels/mod index, and per-operator ADSR (<code>FmVoice</code>, <code>FmPatch</code>, <code>FmOpEnv</code>), 3-band and 5-formant SATB vocal choir (<code>FormantFilter</code>, <code>VocalVoice</code>, <code>VoicePart</code>, <code>FormantShape5</code>), <code>&lt; 1 cent</code> Karplus-Strong plucked string (<code>PluckVoice</code>), 8-bit NES/GameBoy chiptune (<code>ChipOsc</code>, <code>ChipVoice</code>), Reese with explicit <code>release</code> and configurable sample rate (<code>ReeseBass</code>), 2x oversampled <code>BraamHorn</code> (with key-tracking, dynamic bell flare, and breath/lip-buzz onset), 6-voice / 10 s <code>SwellBank</code> (with <code>add_from_buffer</code>), 16-mode modal resonators (including inharmonic cathedral <code>Bell</code>), 4-voice polyphonic CinemaDrum, orthogonal FDN reverb with configurable input HPF, 12-tap stereo early reflections, and passive 2-band LF/HF damping, <code>GritFx</code> (decimator/bitcrusher/tape/2-tap chorus), dynamics/limiting, automation, DC-removed chunk level metrics (<code>ChunkMetrics</code>, <code>measure_chunk</code>, <code>level_db</code>), pitch tools (<code>YinDetector</code>, TD-PSOLA <code>psola_shift</code>, phase-locked STFT <code>phase_vocoder_stretch</code> / <code>phase_vocoder_pitch_shift</code>), offline mouth de-clicker (<code>declick.blood</code>: <code>declick</code>, <code>DeclickStrength</code>), Silero-compatible VAD hysteresis and live endpointing (<code>vad.blood</code>: <code>VadParams</code>, <code>vad_probs_to_segments</code>, <code>LiveVadEndpoint</code>), and adaptive noise-floor pause segmentation (<code>pause.blood</code>: <code>SpeechFrames</code>, <code>SpeechFramer</code>, <code>PauseSegmenter</code>)</li><li><code>score/</code> — declarative <code>Score</code>, <code>Rack</code>, typed <code>*Spec</code> DSL (<code>VocalSpec</code>, <code>PluckSpec</code>, <code>ChipSpec</code>, <code>BoomSpec</code>, <code>GlassSpec</code>, <code>ModalSpec</code>, <code>GritSpec</code>), offline, stem-separated (<code>StemBuffer</code>, <code>Score.bounce_stems</code>), and seamless-loop bounces (<code>LoopSpec</code>, <code>bounce_loop</code>, <code>master_loop</code>)</li><li><code>verify/</code> — multi-rate BS.1770-4 LUFS, true-peak, LRA, spectral balance, click/seam QA; silent critic (<code>analyze_critic</code>: per-bar 20–50 Hz spread, bar-lag spectral-envelope correlation, <code>&gt; 15 dB</code> sharp transients, <code>attack_loss_db</code>)</li><li><code>tests/</code> — zero-allocation and DSP invariants; vocoder, Foley-sync and critic checks against real control signals (<code>tests/signals.blood</code>)</li></ul></li></ul><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/audio/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/audio/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add audio</code><button type="button" data-copy="blood pkg add audio" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/audio" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Graphics, audio and time</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/audio" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Graphics, audio and time</h2></div><div class="grid g4"><article class="card pcard" data-name="color" data-desc="Color science: spaces, conversions and parsing." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/color/">color</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/color/">Color science: spaces, conversions and parsing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add color</code><button type="button" data-copy="blood pkg add color" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="ffv1" data-desc="Encode or decode one lossless FFV1 video frame in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/ffv1/">ffv1</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/ffv1/">Encode or decode one lossless FFV1 video frame in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add ffv1</code><button type="button" data-copy="blood pkg add ffv1" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="flac" data-desc="Read and write native FLAC streams in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/flac/">flac</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/flac/">Read and write native FLAC streams in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add flac</code><button type="button" data-copy="blood pkg add flac" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="gpu" data-desc="Core primitives for GPU hosts." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/gpu/">gpu</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/gpu/">Core primitives for GPU hosts.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add gpu</code><button type="button" data-copy="blood pkg add gpu" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

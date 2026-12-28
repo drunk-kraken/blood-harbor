@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>math · Blood Harbor</title>
+<meta name="description" content="math: 2D/3D vectors, matrices, quaternions and geometry. Install with blood pkg add math.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/math/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="math · Blood Harbor">
+<meta property="og:description" content="math: 2D/3D vectors, matrices, quaternions and geometry. Install with blood pkg add math.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/math/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="math · Blood Harbor">
+<meta name="twitter:description" content="math: 2D/3D vectors, matrices, quaternions and geometry. Install with blood pkg add math.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / math</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">math</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">2D/3D vectors, matrices, quaternions and geometry.</p></div>
+<div class="panel readme"><h1 id="math">math</h1>
+<p>Pure-Blood 2D/3D vectors, column-major matrices, Hamilton quaternions, affine transforms, and 3D geometry primitives. <code>caps: []</code>, zero dependencies beyond <code>std</code>, zero FFI, zero <code>unsafe</code>, and allocation-free (verified with <code>@budget(max_heap_allocs: 0)</code> test wrappers in <code>math_tests.blood</code> and <code>geom_tests.blood</code>).</p>
+<h2 id="conventions">Conventions</h2>
+<ul><li><strong>Coordinate system:</strong> Right-handed (<code>+X</code> right, <code>+Y</code> up, <code>-Z</code> forward). <code>Vec3.X.cross(Vec3.Y) == Vec3.Z</code>.</li><li><strong>Matrices:</strong> Column-major storage (<code>x_axis</code>, <code>y_axis</code>, <code>z_axis</code>, <code>w_axis</code>). Matrices act on column vectors on the right, so <code>a.mul(b)</code> applies <code>b</code> first and then <code>a</code>.</li><li><strong>Angles:</strong> Radians everywhere, following the right-hand rule (<code>+X</code> rotates <code>+Y -&gt; +Z</code>, <code>+Y</code> rotates <code>+Z -&gt; +X</code>, <code>+Z</code> rotates <code>+X -&gt; +Y</code>).</li><li><strong>Quaternions:</strong> Hamilton <code>(x, y, z, w)</code> with identity <code>(0, 0, 0, 1)</code>. <code>Quat.integrate</code> uses the exponential map with world-space angular velocity (radians/sec); <code>Quat.canon</code> picks a single double-cover sign without normalizing.</li><li><strong>Bounding boxes &amp; rays:</strong> <code>Aabb</code> stores closed <code>[min, max]</code> bounds, defaulting to <code>Aabb.EMPTY</code> (<code>+inf</code> / <code>-inf</code>), with <code>extents()</code> returning the full side lengths <code>max - min</code> (<code>Vec3.ZERO</code> when empty or non-finite). <code>Ray</code> evaluates <code>origin + dir * t</code> (<code>t &gt;= 0</code>, <code>dir</code> need not be unit length), and <code>Ray.intersect_aabb</code> / <code>closest_seg_seg</code> run intermediate math in <code>f64</code> (53-bit significand) to avoid overflow/underflow and reduce cancellation (not exact arithmetic; <code>Ray.intersect_aabb</code> returns <code>t</code> rounded to the nearest <code>f32</code>).</li><li><strong>Arithmetic:</strong> Method-based (no operator overloading): <code>scale(s)</code> for scalar multiply and <code>mul(rhs)</code> for component-wise vector, matrix, quaternion or transform multiply.</li><li><strong>Layout:</strong> Every struct is tightly packed <code>@repr(C)</code> (<code>Vec3</code> is 12 bytes) and <code>@derive(Eq, Copy)</code>.</li><li><strong>Normalization stability:</strong> <code>try_normalize</code> and <code>normalize_or_zero</code> (plus <code>Quat.normalize_or_identity</code> and quaternion rotation/matrix conversions) use max-component scaling and full-component finiteness checks so extreme finite magnitudes (down to subnormals and up to float max) normalize without overflow or underflow, while zero and non-finite inputs (including mixed NaN and finite lanes) return <code>.None</code> / zero / identity cleanly.</li><li><strong>Clip-space projections:</strong> Always named explicitly:<ul><li><code>perspective_rh_zo</code>, <code>orthographic_rh_zo</code>: depth <code>[0, 1]</code> (Metal, Vulkan, WebGPU, DX12).</li><li><code>perspective_rh_no</code>, <code>orthographic_rh_no</code>: depth <code>[-1, 1]</code> (OpenGL).</li><li><code>perspective_infinite_reverse_rh</code>: depth <code>[1, 0]</code> (reverse-Z, infinite far plane).</li></ul></li></ul>
+<h2 id="files--types">Files &amp; Types</h2>
+<table><thead><tr><th>File</th><th>Types</th><th>Precision</th><th>Sizes (bytes)</th></tr></thead><tbody><tr><td><code>vec.blood</code></td><td><code>Vec2</code>, <code>Vec3</code>, <code>Vec4</code></td><td><code>f32</code></td><td>8, 12, 16</td></tr><tr><td><code>mat.blood</code></td><td><code>Mat3</code>, <code>Mat4</code></td><td><code>f32</code></td><td>36, 64</td></tr><tr><td><code>quat.blood</code></td><td><code>EulerRot</code>, <code>Quat</code></td><td><code>f32</code></td><td>—, 16</td></tr><tr><td><code>transform.blood</code></td><td><code>Transform</code></td><td><code>f32</code></td><td>48</td></tr><tr><td><code>geom.blood</code></td><td><code>Aabb</code>, <code>Ray</code>, <code>ClosestPoints</code>, <code>closest_seg_seg</code></td><td><code>f32</code></td><td>24, 24, 32, —</td></tr></tbody></table>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">let view = math.Mat4.look_at_rh(math.Vec3.new(0.0, 2.0, 5.0), math.Vec3.ZERO, math.Vec3.Y)
+let proj = math.Mat4.perspective_rh_zo(std.f32.PI * 0.25, 16.0 / 9.0, 0.1, 100.0)
+let rot = math.Quat.from_rotation_y(std.f32.PI * 0.5)
+let model = math.Transform.from_scale_rotation_translation(
+    math.Vec3.splat(2.0),
+    rot,
+    math.Vec3.new(1.0, 0.0, -3.0),
+)
+let clip = proj.mul(view).mul_vec4(model.transform_point3(math.Vec3.X).extend(1.0))</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/math/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/math/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add math</code><button type="button" data-copy="blood pkg add math" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/math" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Collections and numbers</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/math" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Collections and numbers</h2></div><div class="grid g4"><article class="card pcard" data-name="bitmap" data-desc="Dense and Roaring bitmaps with SIMD set operations." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/bitmap/">bitmap</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/bitmap/">Dense and Roaring bitmaps with SIMD set operations.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add bitmap</code><button type="button" data-copy="blood pkg add bitmap" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="blas" data-desc="BLAS level 1, 2 and 3 linear algebra." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/blas/">blas</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/blas/">BLAS level 1, 2 and 3 linear algebra.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add blas</code><button type="button" data-copy="blood pkg add blas" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cache" data-desc="Bounded generic caches: LRU, sharded LRU and loading caches." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cache/">cache</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cache/">Bounded generic caches: LRU, sharded LRU and loading caches.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add cache</code><button type="button" data-copy="blood pkg add cache" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="decimal" data-desc="Exact base-10 decimal arithmetic for money." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/decimal/">decimal</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/decimal/">Exact base-10 decimal arithmetic for money.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add decimal</code><button type="button" data-copy="blood pkg add decimal" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

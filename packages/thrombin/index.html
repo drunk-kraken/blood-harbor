@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>thrombin · Blood Harbor</title>
+<meta name="description" content="thrombin: Structured error handling with terminal, JSON and CI renderers. Install with blood pkg add github:elcoosp/thrombin@v0.1.0 --path thrombin.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/thrombin/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="thrombin · Blood Harbor">
+<meta property="og:description" content="thrombin: Structured error handling with terminal, JSON and CI renderers. Install with blood pkg add github:elcoosp/thrombin@v0.1.0 --path thrombin.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/thrombin/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="thrombin · Blood Harbor">
+<meta name="twitter:description" content="thrombin: Structured error handling with terminal, JSON and CI renderers. Install with blood pkg add github:elcoosp/thrombin@v0.1.0 --path thrombin.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / thrombin</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">thrombin</h1><span class="pill com">Community</span></div><p class="lead" style="margin:6px 0 0">Structured error handling with terminal, JSON and CI renderers.</p></div>
+<div class="panel readme"><div align="center">
+  <img src="https://cdn.jsdelivr.net/gh/elcoosp/thrombin@main/docs/logo.png" loading="lazy" alt="">
+  <p>
+    Structured, typed error handling for the Blood language — derive once, render everywhere.<br>
+    Thrombin turns a plain Blood enum into a diagnostic error with codes, help, severity, retry hints and causal chains, and adds an erased Report with context for the places where listing every failure type is painful. Render the same error as a terminal report, a log line, JSON or GitHub annotations, with sanitization on by default.
+  </p>
+  <p>
+    <img src="https://img.shields.io/github/actions/workflow/status/elcoosp/thrombin/ci.yml?style=flat-square&amp;label=ci" loading="lazy" alt="">
+    <img src="https://img.shields.io/badge/blood-0.0.25-9E1520?style=flat-square" loading="lazy" alt="">
+    <img src="https://img.shields.io/badge/tests-185%20passing-1F7A3D?style=flat-square" loading="lazy" alt="">
+    <img src="https://img.shields.io/github/license/elcoosp/thrombin?style=flat-square" loading="lazy" alt="">
+  </p>
+  <p>
+    Quickstart •
+    Usage •
+    Benchmarks •
+    How it works •
+    Architecture
+  </p>
+</div>
+<p><img src="https://cdn.jsdelivr.net/gh/elcoosp/thrombin@main/docs/demo.png" alt="Thrombin rendering a config error reported from a real example" loading="lazy"></p>
+<h2 id="quickstart">Quickstart</h2>
+<p>Requires Blood 0.0.25 (<code>blood --version</code>). The repository is a Blood workspace with zero external dependencies.</p>
+<pre><code class="language-bash">git clone https://github.com/elcoosp/thrombin.git
+cd thrombin
+export PATH="$HOME/.blood/bin:$PATH"
+blood load .
+blood run example.config.main</code></pre>
+<p>The example exits with status <code>1</code> and prints:</p>
+<pre><code class="language-text">error[CFG-002]: invalid value for server.port: expected `number` at column 12
+  help: fix the value in the settings file
+  see: https://example.dev/errors/
+  at: examples/config/main.blood:44:5
+  context: loading settings
+    with: path=/etc/app/settings.toml
+  context: reading server section
+    at: examples/config/main.blood:44:5
+  note: run `app init --check` to validate the file
+  caused by:
+    1. expected `number` at column 12</code></pre>
+<p>Run the whole suite with <code>blood check &amp;&amp; blood lint &amp;&amp; blood test</code> (185 tests).</p>
+<h2 id="features">Features</h2>
+<ul><li><strong>One derive, full diagnostics.</strong> <code>@derive(thrombin.Error)</code> generates <code>Show</code>, the <code>Diagnostic</code> impl and direct methods (<code>e.code()</code>, <code>e.help()</code>, <code>e.severity()</code>, <code>e.causes()</code>) from template attributes. Variants without a message fall back to a readable rendering, so adoption never blocks.</li><li><strong>Erased <code>Report</code> with context.</strong> Build a <code>fails { thrombin.Report }</code> from any derived error, chain <code>.ctx(...)</code>, attachments <code>.with(...)</code>, <code>.note(...)</code>, and recover the typed error with <code>.is::&lt;T&gt;()</code> / <code>.take::&lt;T&gt;()</code>.</li><li><strong>Four output shapes.</strong> <code>Graphical</code>, <code>Compact</code>, <code>Json</code> and <code>Github</code> handlers, plus <code>Group</code> aggregation for multi-error workflows and exit codes derived from severity.</li><li><strong>Secure terminal output by default.</strong> Control bytes (ANSI, C0, DEL, C1) are escaped in text handlers, GitHub annotation escaping covers <code>%</code>, commas, colons and newlines, metadata can be clamped with <code>max_text_bytes</code>, and <code>jsonrpc_string</code> safely encodes untrusted JSON-RPC ids.</li><li><strong>Ecosystem adapters.</strong> <code>std.log</code>, OpenTelemetry log records, HTTP status/bodies, JSON-RPC/MCP envelopes, GitHub annotations and opt-in backtrace frames.</li><li><strong>Zero dependencies and no ambient authority.</strong> <code>caps: []</code>, no FFI, no <code>unsafe</code>, no clock or environment reads inside the library; ~1.3 ns/op on the happy <code>?</code> path.</li></ul>
+<h2 id="how-it-works">How it works</h2>
+<pre><code class="language-mermaid">flowchart TD
+    E["@derive(thrombin.Error)&lt;br/&gt;enum / struct"] --&gt; C["core&lt;br/&gt;Diagnostic · Severity · RetryHint · Site"]
+    E --&gt; R["Report&lt;br/&gt;erased metadata + context frames"]
+    R --&gt; S["Snapshot&lt;br/&gt;neutral interop model"]
+    R --&gt; H["render&lt;br/&gt;Graphical · Compact · Json · Github"]
+    S --&gt; H
+    H --&gt; I["integrations&lt;br/&gt;std.log · OTel · HTTP · MCP · GitHub"]
+    R --&gt; X["explain registry / CLI"]</code></pre>
+<p>The derive is compile-time Blood (<code>std.meta</code>): it emits plain <code>Show</code> and <code>Diagnostic</code> code, so constructing or propagating a typed error allocates nothing beyond its own fields. <code>Report</code> is the erasure boundary: it captures metadata, the rendered message, causes and a JSON payload for typed downcast, then carries a chain of context frames. Renderers read the report directly without cloning it, escape untrusted text, and write one output buffer. The full API contract, invariants and ADRs live in <a href="https://github.com/elcoosp/thrombin/blob/v0.1.0/ARCHITECTURE.md" rel="noopener noreferrer">ARCHITECTURE.md</a>; the threat model and benchmark log live in <a href="https://github.com/elcoosp/thrombin/blob/v0.1.0/docs/hardening.md" rel="noopener noreferrer">docs/hardening.md</a>.</p>
+<h2 id="usage">Usage</h2>
+<h3 id="typed-errors">Typed errors</h3>
+<pre><code class="language-blood">@derive(thrombin.Error, std.Json)
+@thrombin.Error(code: "CFG-000", url: "https://example.dev/errors/")
+pub enum ConfigError {
+    @thrombin.Error(error: "config file {path} not found", code: "CFG-001", help: "run `app init` first")
+    Missing { path: str },
+
+    @thrombin.Error(error: "invalid value for {key}: {reason}", code: "CFG-002", http: 400)
+    Invalid {
+        key: str,
+        @thrombin.Error(source: true)
+        reason: ParseError,
+    },
+}</code></pre>
+<p>Templates support <code>{field}</code>, positional <code>{0}</code>, and literal <code>{{</code> / <code>}}</code>. Attributes cover <code>error</code>, <code>code</code>, <code>help</code>, <code>url</code>, <code>severity</code>, <code>http</code>, <code>retryable</code>, <code>backoff_ms</code>, <code>max_attempts</code>, <code>source</code>, and <code>transparent</code>. A field marked <code>from: true</code> on a single-field variant also generates <code>T.from(cause)</code>.</p>
+<h3 id="erased-report-context-and-exit-code">Erased report, context, and exit code</h3>
+<pre><code class="language-blood">pub fn main() -&gt; u8 {
+    let r: thrombin.Report = thrombin.Report.from&lt;ConfigError&gt;(ConfigError.Missing { path: "/etc/app.toml" })
+    let r: thrombin.Report = thrombin.Report.ctx_at(move r, thrombin.Site.at("src/config.blood", 12u32, 5u32), "loading settings")
+    let r: thrombin.Report = thrombin.Report.with(move r, "path", "/etc/app.toml")
+    std.os.print("${thrombin.Report.render(move r, thrombin.Handler.Graphical)}\n")
+    thrombin.Report.exit_code(r)
+}</code></pre>
+<p><code>RenderOptions</code> adds <code>width</code> wrapping, explicit backtrace frames, <code>sanitize</code>, and <code>max_text_bytes</code>:</p>
+<pre><code class="language-blood">let o: thrombin.RenderOptions = thrombin.RenderOptions { width: 80u32, max_text_bytes: 512u64, ..thrombin.RenderOptions.default() }
+thrombin.Report.render_with(move r, thrombin.Handler.Graphical, o)</code></pre>
+<h3 id="integrations">Integrations</h3>
+<pre><code class="language-blood">thrombin.Report.log(r)                                      // std.log at the derived level
+thrombin.Report.otel(r, trace_id, span_id)                // OTel-shaped JSON record
+let (status, body) = (thrombin.Report.status(r), thrombin.Report.http_json(r))
+thrombin.Report.jsonrpc_string(r, untrusted_id)           // safe JSON-RPC / MCP error envelope
+thrombin.Report.github(r)                                 // ::error annotations for GitHub Actions</code></pre>
+<p>The CLI explains registered codes:</p>
+<pre><code class="language-bash">blood run thrombin.cli.main -- explain THR-001   # 0: known code
+blood run thrombin.cli.main -- explain --list    # 0: list codes
+blood run thrombin.cli.main -- explain NOPE      # 2: unknown code</code></pre>
+<p>More runnable examples: <a href="https://github.com/elcoosp/thrombin/blob/v0.1.0/examples/config" rel="noopener noreferrer">examples/config</a> and <a href="https://github.com/elcoosp/thrombin/blob/v0.1.0/examples/report" rel="noopener noreferrer">examples/report</a>.</p>
+<h2 id="benchmarks">Benchmarks</h2>
+<p>Measured on an Apple M4 Mac mini (<code>Mac16,10</code>), Blood 0.0.25, release build, 2026-12-27. Reproduce with:</p>
+<pre><code class="language-bash">blood test bench --release --show-output</code></pre>
+<table><thead><tr><th>Workload</th><th>Iterations</th><th>ns/op</th></tr></thead><tbody><tr><td>loop + <code>black_box</code> barrier (baseline)</td><td>100,000</td><td>0.2</td></tr><tr><td>happy path: <code>fails</code> returns Ok, <code>?</code> propagation</td><td>100,000</td><td>1.3</td></tr><tr><td>error construct: derived error, no formatting</td><td>100,000</td><td>0.2</td></tr><tr><td><code>Show</code>: <code>std.text.show(err)</code></td><td>100,000</td><td>23.7</td></tr><tr><td><code>Report.from(err)</code> (metadata + JSON payload)</td><td>100,000</td><td>59.9</td></tr><tr><td><code>Report.ctx</code> frame push</td><td>50,000</td><td>25.4</td></tr><tr><td><code>Report.render</code> Graphical</td><td>10,000</td><td>243.1</td></tr><tr><td><code>Report.render</code> Compact</td><td>10,000</td><td>141.7</td></tr><tr><td><code>Report.render</code> Json</td><td>10,000</td><td>317.7</td></tr><tr><td><code>Snapshot.json</code></td><td>10,000</td><td>290.3</td></tr><tr><td><code>sanitize_text</code> clean / hostile</td><td>10,000</td><td>51.8 / 130.8</td></tr><tr><td><code>clamp_text</code> (UTF-8, max 32)</td><td>10,000</td><td>13.4</td></tr><tr><td><code>Report.take</code> hit / miss</td><td>5,000</td><td>36.7 / 27.5</td></tr></tbody></table>
+<p>The typed path stays allocation-free until display. The erasure boundary (<code>Report.from</code>) materialises metadata and the JSON payload once; renderers read the report directly without cloning it. Timings vary with machine load; the complete workload list and security threat table are in <a href="https://github.com/elcoosp/thrombin/blob/v0.1.0/docs/hardening.md" rel="noopener noreferrer">docs/hardening.md</a>.</p>
+<h2 id="status-and-support">Status and support</h2>
+<blockquote><p><strong>Note:</strong> Pre-1.0 (v0.1). Tested on Blood 0.0.25 with <code>blood check</code> clean, <code>blood lint</code> at zero findings and 185 passing tests. The <code>thrombin</code> package declares <code>caps: []</code> and has no dependencies.</p></blockquote>
+<p>Known limits, all upstream-blocked and documented in <a href="https://github.com/elcoosp/thrombin/blob/v0.1.0/ROADMAP.md" rel="noopener noreferrer">ROADMAP.md</a>:</p>
+<ul><li><code>.ctx</code> cannot capture caller file:line yet: Blood 0.0.25 reports <code>@caller</code>/<code>std.Site</code> as <code>not_built_yet</code>. Use <code>.ctx_at(Site.at(file, line, col), ...)</code>.</li><li>Blood has no <code>dyn</code>/<code>Any</code>, so <code>Report</code> captures metadata and a JSON payload at creation rather than lazily.</li><li>Backtraces are explicit <code>Report.bt</code> frames, not symbolicated stacks.</li></ul>
+<p>Questions and bug reports: <a href="https://github.com/elcoosp/thrombin/issues" rel="noopener noreferrer">open an issue</a>.</p>
+<h2 id="learn-more">Learn more</h2>
+<ul><li><a href="https://github.com/elcoosp/thrombin/blob/v0.1.0/ARCHITECTURE.md" rel="noopener noreferrer">ARCHITECTURE.md</a> — layers, frozen API, derive semantics, ADRs.</li><li><a href="https://github.com/elcoosp/thrombin/blob/v0.1.0/ROADMAP.md" rel="noopener noreferrer">ROADMAP.md</a> — milestones, gates and known gaps.</li><li><a href="https://github.com/elcoosp/thrombin/blob/v0.1.0/docs/hardening.md" rel="noopener noreferrer">docs/hardening.md</a> — security threat model, mitigations and benchmark measurements.</li><li><a href="https://github.com/elcoosp/thrombin/blob/v0.1.0/examples" rel="noopener noreferrer">examples/</a> — runnable config-error and multi-error examples.</li><li><a href="https://github.com/elcoosp/thrombin/blob/v0.1.0/AGENTS.md" rel="noopener noreferrer">AGENTS.md</a> — contributor and agent protocol.</li></ul><p class="note">README from <a href="https://github.com/elcoosp/thrombin/blob/v0.1.0/README.md" rel="noopener noreferrer">elcoosp/thrombin/blob/v0.1.0/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add github:elcoosp/thrombin@v0.1.0 --path thrombin</code><button type="button" data-copy="blood pkg add github:elcoosp/thrombin@v0.1.0 --path thrombin" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>Community</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/elcoosp/thrombin" rel="noopener noreferrer">elcoosp/thrombin</a></span></div><div class="kv"><span>Pin</span><span><code>v0.1.0</code></span></div><div class="kv"><span>Folder</span><span><code>thrombin</code></span></div><div class="kv"><span>GitHub stars</span><span>0</span></div><div class="kv"><span>Last push</span><span>2026-12-27</span></div><div class="kv"><span>Category</span><span>Community</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/elcoosp/thrombin" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Community</h2></div><div class="grid g4"><article class="card pcard" data-name="humanize" data-desc="Numbers, byte sizes, durations and times as readable text." data-kind="community" data-cat="Community" data-repo="infinitytmbots/humanize.blood" data-stars="7" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/humanize/">humanize</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/humanize/">Numbers, byte sizes, durations and times as readable text.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/humanize.blood">★ 7</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize</code><button type="button" data-copy="blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="amqp" data-desc="RabbitMQ and AMQP 0-9-1 client." data-kind="community" data-cat="Community" data-repo="infinitytmbots/amqp.blood" data-stars="2" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/amqp/">amqp</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/amqp/">RabbitMQ and AMQP 0-9-1 client.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/amqp.blood">★ 2</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp</code><button type="button" data-copy="blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="aorte" data-desc="CLI layer: man pages, completions, config provenance and argv scanning." data-kind="community" data-cat="Community" data-repo="elcoosp/aorte" data-stars="1" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/aorte/">aorte</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/aorte/">CLI layer: man pages, completions, config provenance and argv scanning.</a></p>
+<div class="meta"><span>Apache-2.0 OR MIT</span><span title="GitHub stars on elcoosp/aorte">★ 1</span></div>
+<div class="cmd"><code>blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte</code><button type="button" data-copy="blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="batatui" data-desc="Terminal UI library, a rewrite of Ratatui." data-kind="community" data-cat="Community" data-repo="orhun/batatui" data-stars="101" data-updated="2026-12-23">
+<div class="row1"><h3><a href="../../packages/batatui/">batatui</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/batatui/">Terminal UI library, a rewrite of Ratatui.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on orhun/batatui">★ 101</span></div>
+<div class="cmd"><code>blood pkg add github:orhun/batatui@v0.1.0</code><button type="button" data-copy="blood pkg add github:orhun/batatui@v0.1.0" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

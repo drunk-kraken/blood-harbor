@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>motion · Blood Harbor</title>
+<meta name="description" content="motion: Motion primitives for UI, terminal apps and games. Install with blood pkg add motion.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/motion/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="motion · Blood Harbor">
+<meta property="og:description" content="motion: Motion primitives for UI, terminal apps and games. Install with blood pkg add motion.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/motion/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="motion · Blood Harbor">
+<meta name="twitter:description" content="motion: Motion primitives for UI, terminal apps and games. Install with blood pkg add motion.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / motion</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">motion</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Motion primitives for UI, terminal apps and games.</p></div>
+<div class="panel readme"><h1 id="motion">motion</h1>
+<p>Pure-Blood, zero-FFI motion primitives reusable across UI, terminal apps, games and WASM. <code>caps: []</code>, no dependencies and no <code>unsafe</code>; every file is namespace <code>motion</code>.</p>
+<table><thead><tr><th>File</th><th>Holds</th></tr></thead><tbody><tr><td><code>motion.blood</code></td><td><code>Spring</code>, <code>Token</code>, <code>TAU</code>, <code>omega</code>, <code>zeta</code>, <code>flat</code>, and the sprung <code>Value</code> (<code>rest</code>, <code>retarget</code>, <code>moving</code>, <code>advance</code>)</td></tr><tr><td><code>spring.blood</code></td><td>Closed-form <code>Pose</code>, <code>Form</code>, <code>Segment</code>, <code>segment</code>, <code>pose</code>, <code>sample</code>, <code>retarget_at</code>, <code>settle_within</code>, <code>settle_after</code>, <code>settling</code>, <code>MAX_SETTLE</code></td></tr><tr><td><code>motion_tokens.blood</code></td><td>Designer spring tokens (<code>INSTANT</code> through <code>CAMERA</code>), generated from the motion-preset source</td></tr><tr><td><code>ease.blood</code></td><td>Analytic <code>Ease</code> curves, presets (<code>snap</code>, <code>whip</code>, <code>glide</code>, <code>crisp</code>, <code>exit</code>), <code>ease_eval</code>, <code>ease_at</code>, and eased windows</td></tr><tr><td><code>flow.blood</code></td><td>Measured <code>Reach</code> paths (<code>Knot</code>, <code>Mark</code>) and <code>Pulse</code> timing, with <code>FlowError</code></td></tr></tbody></table>
+<pre><code class="language-blood">let s = motion.POP.enter
+let v = motion.rest(0.0)
+motion.retarget(mut v, 100.0)
+let moving = motion.advance(mut v, s, 1.0 / 60.0, 0.5)
+let u = motion.snap_window(t_ns, start_ns, dur_ns)</code></pre>
+<p><code>motion.blood</code>, <code>spring.blood</code> and <code>motion_tokens.blood</code> are the shared spring types, fields and token values used directly by <code>pkg/ui</code> and other callers. <code>spring.blood</code> is the closed form for every damping regime; a <code>Pose</code> is a pure function of elapsed seconds, and a retarget starts a new segment from the exact current position and velocity. <code>ease.blood</code> mirrors the standalone <code>ease.blood</code> kernel with a local <code>clamp01</code> and <code>ramp</code> so it has no dependency on <code>ui</code> or the rest of <code>motion</code>. <code>flow.blood</code> mirrors the standalone <code>flow.blood</code> kernel with a local one-variant <code>FlowError.Timeline</code>. Tests live in <code>motion_tests.blood</code>.</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/motion/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/motion/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add motion</code><button type="button" data-copy="blood pkg add motion" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/motion" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Graphics, audio and time</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/motion" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Graphics, audio and time</h2></div><div class="grid g4"><article class="card pcard" data-name="audio" data-desc="Zero-allocation studio DSP, synthesizer racks and a score DSL." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/audio/">audio</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/audio/">Zero-allocation studio DSP, synthesizer racks and a score DSL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add audio</code><button type="button" data-copy="blood pkg add audio" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="color" data-desc="Color science: spaces, conversions and parsing." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/color/">color</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/color/">Color science: spaces, conversions and parsing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add color</code><button type="button" data-copy="blood pkg add color" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="ffv1" data-desc="Encode or decode one lossless FFV1 video frame in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/ffv1/">ffv1</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/ffv1/">Encode or decode one lossless FFV1 video frame in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add ffv1</code><button type="button" data-copy="blood pkg add ffv1" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="flac" data-desc="Read and write native FLAC streams in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/flac/">flac</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/flac/">Read and write native FLAC streams in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add flac</code><button type="button" data-copy="blood pkg add flac" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

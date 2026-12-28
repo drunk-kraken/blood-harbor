@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>svg · Blood Harbor</title>
+<meta name="description" content="svg: SVG 1.1 parser and CPU renderer. Install with blood pkg add svg.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/svg/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="svg · Blood Harbor">
+<meta property="og:description" content="svg: SVG 1.1 parser and CPU renderer. Install with blood pkg add svg.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/svg/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="svg · Blood Harbor">
+<meta name="twitter:description" content="svg: SVG 1.1 parser and CPU renderer. Install with blood pkg add svg.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / svg</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">svg</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">SVG 1.1 parser and CPU renderer.</p></div>
+<div class="panel readme"><h1 id="svg">svg</h1>
+<p>Pure-Blood SVG 1.1 parser and analytic anti-aliased RGBA8 CPU renderer (<code>namespace svg</code>).</p>
+<p><strong>Status:</strong> alpha · <code>caps: []</code> · zero <code>unsafe</code> · zero FFI · reuses <code>pkg/xml</code></p>
+<h2 id="usage">Usage</h2>
+<p>Render an SVG directly to a tightly packed straight RGBA8 <code>Surface</code>. Pass <code>0</code> for <code>width</code> or <code>height</code> to use the document's intrinsic size or <code>viewBox</code> (preserving aspect ratio when only one side is given).</p>
+<pre><code class="language-blood">fn render_icon(doc: [u8]) -&gt; svg.Surface fails { svg.Error } {
+    svg.render(doc, 64, 64)?
+}</code></pre>
+<p>To encode the rendered pixels as PNG, hand the straight RGBA8 buffer to <code>pkg/image</code>:</p>
+<pre><code class="language-blood">fn render_png(doc: [u8]) -&gt; Vec&lt;u8&gt; fails { svg.Error, image.Error } {
+    let surf = svg.render(doc, 256, 256)?
+    image.png_encode(image.Image {
+        w: surf.width.to_u32(),
+        h: surf.height.to_u32(),
+        pixels: move surf.pixels,
+    })?
+}</code></pre>
+<p>For repeated renders without reallocating scratch buffers, allocate once with <code>svg.svg_context_new()</code> and <code>svg.canvas_try_new(vp.width, vp.height)</code>, call <code>svg.render_svg_into(...)</code>, and convert the premultiplied canvas with <code>svg.canvas_to_rgba8</code>. Unlike <code>render</code> and <code>render_with_background</code> (which fail with <code>Error.LimitExceeded</code>), <code>render_svg_into</code> cannot fail: exceeding the XML event or attribute cap renders only the scanned prefix and skips definition indexing (disabling gradients and <code>&lt;use&gt;</code>).</p>
+<h2 id="supported-vs-missing">Supported vs Missing</h2>
+<table><thead><tr><th>Area</th><th>Supported</th><th>Missing</th></tr></thead><tbody><tr><td><strong>Paths</strong></td><td>SVG 1.1 <code>d</code> (<code>M/L/H/V/C/S/Q/T/A/Z</code>, absolute and relative, implicit repeats, compact numbers/arc flags, implicit moveto after <code>Z</code>, XML entities)</td><td>—</td></tr><tr><td><strong>Shapes</strong></td><td><code>&lt;rect&gt;</code> (<code>rx</code>/<code>ry</code>), <code>&lt;circle&gt;</code>, <code>&lt;ellipse&gt;</code>, <code>&lt;line&gt;</code>, <code>&lt;polyline&gt;</code>, <code>&lt;polygon&gt;</code></td><td>—</td></tr><tr><td><strong>Transforms</strong></td><td><code>matrix</code>, <code>translate</code>, <code>scale</code>, <code>rotate</code>, <code>skewX</code>, <code>skewY</code> with finiteness guards</td><td>—</td></tr><tr><td><strong>Colors &amp; Fills</strong></td><td><code>#rgb</code>, <code>#rgba</code>, <code>#rrggbb</code>, <code>#rrggbbaa</code>, <code>rgb()</code>, <code>rgba()</code>, <code>transparent</code>, <code>none</code>, <code>currentColor</code>, all 148 SVG 1.1 / CSS3 named colors, <code>fill-opacity</code>, <code>fill-rule</code> (<code>nonzero</code>, <code>evenodd</code>)</td><td><code>hsl()</code> / <code>hsla()</code>, <code>url(#id)</code> fallback paint</td></tr><tr><td><strong>Gradients</strong></td><td><code>&lt;linearGradient&gt;</code> (<code>userSpaceOnUse</code>, <code>objectBoundingBox</code>, <code>pad</code>/<code>reflect</code>/<code>repeat</code>, <code>gradientTransform</code>, <code>href</code> inheritance up to 64 hops, <code>&lt;stop&gt;</code>)</td><td><code>&lt;radialGradient&gt;</code></td></tr><tr><td><strong>Strokes</strong></td><td><code>stroke</code>, <code>stroke-opacity</code>, <code>stroke-width</code>, <code>stroke-linecap</code> (<code>butt</code>, <code>round</code>, <code>square</code>), <code>stroke-linejoin</code> (<code>miter</code>, <code>round</code>, <code>bevel</code>), <code>stroke-miterlimit</code></td><td><code>stroke-dasharray</code>, <code>stroke-dashoffset</code></td></tr><tr><td><strong>Styling</strong></td><td>Presentation attributes, inline <code>style="..."</code>, <code>&lt;g&gt;</code>/<code>&lt;svg&gt;</code>/<code>&lt;a&gt;</code> inheritance, <code>display="none"</code>, <code>visibility</code></td><td><code>&lt;style&gt;</code> CSS stylesheets and selectors</td></tr><tr><td><strong>Viewport &amp; Clipping</strong></td><td><code>width</code>/<code>height</code> (<code>px</code>, <code>pt</code>, <code>pc</code>, <code>mm</code>, <code>cm</code>, <code>in</code>, <code>%</code>), <code>viewBox</code>, <code>preserveAspectRatio</code>, nested <code>&lt;svg&gt;</code> / <code>&lt;symbol&gt;</code> viewports with outward-rounded axis-aligned pixel-rect clipping (<code>overflow="visible"</code> or <code>"auto"</code> disables clipping)</td><td><code>&lt;clipPath&gt;</code> geometry clipping, non-axis-aligned viewport clips</td></tr><tr><td><strong>Compositing</strong></td><td>Offscreen premultiplied layers for group <code>opacity</code></td><td><code>&lt;mask&gt;</code>, <code>&lt;pattern&gt;</code>, <code>&lt;filter&gt;</code> (blur, drop-shadow, etc.), blend modes</td></tr><tr><td><strong>Reuse &amp; Safety</strong></td><td><code>&lt;defs&gt;</code>, <code>&lt;symbol&gt;</code>, <code>&lt;use href="#..."&gt;</code> / <code>xlink:href</code> with cycle/ancestor guard, max depth 16; per-render budgets of 1M element visits, 8M path-command units (covering parsed path commands, attribute counts, and scanned tag/attribute bytes at 1 unit per 64 bytes) and 64M derived path segments (rendering stops there and keeps what is painted); 1,048,576 commands per path and edges per fill; bounded XML 1.0 via <code>pkg/xml</code> (XML errors, including duplicate attributes, stop scanning rather than failing) and 2,097,152 events / 4,194,304 attributes per document (<code>render</code> / <code>render_with_background</code> fail with <code>Error.LimitExceeded</code>; <code>render_svg_into</code> renders the scanned prefix and skips definitions); 32,768 side / 256 MiB RGBA8 cap; cubic flattener drain</td><td>External references, DTD entity expansion (intentionally disabled)</td></tr><tr><td><strong>Text &amp; Media</strong></td><td>—</td><td><code>&lt;text&gt;</code> / <code>&lt;tspan&gt;</code> / fonts, <code>&lt;marker&gt;</code>, <code>&lt;image&gt;</code>, animations, scripts</td></tr><tr><td><strong>Output</strong></td><td>Straight RGBA8 <code>Surface</code>, premultiplied <code>Canvas</code>; optional PNG/WebP/JPEG via <code>pkg/image</code></td><td>Built-in image file encoders</td></tr></tbody></table>
+<h2 id="tests">Tests</h2>
+<pre><code class="language-sh">blood test pkg/svg/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/svg/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/svg/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add svg</code><button type="button" data-copy="blood pkg add svg" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/svg" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Graphics, audio and time</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/svg" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Graphics, audio and time</h2></div><div class="grid g4"><article class="card pcard" data-name="audio" data-desc="Zero-allocation studio DSP, synthesizer racks and a score DSL." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/audio/">audio</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/audio/">Zero-allocation studio DSP, synthesizer racks and a score DSL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add audio</code><button type="button" data-copy="blood pkg add audio" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="color" data-desc="Color science: spaces, conversions and parsing." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/color/">color</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/color/">Color science: spaces, conversions and parsing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add color</code><button type="button" data-copy="blood pkg add color" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="ffv1" data-desc="Encode or decode one lossless FFV1 video frame in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/ffv1/">ffv1</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/ffv1/">Encode or decode one lossless FFV1 video frame in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add ffv1</code><button type="button" data-copy="blood pkg add ffv1" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="flac" data-desc="Read and write native FLAC streams in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/flac/">flac</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/flac/">Read and write native FLAC streams in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add flac</code><button type="button" data-copy="blood pkg add flac" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

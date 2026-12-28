@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>kzg · Blood Harbor</title>
+<meta name="description" content="kzg: KZG commitments (cryptography, unaudited). Install with blood pkg add kzg.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/kzg/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="kzg · Blood Harbor">
+<meta property="og:description" content="kzg: KZG commitments (cryptography, unaudited). Install with blood pkg add kzg.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/kzg/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="kzg · Blood Harbor">
+<meta name="twitter:description" content="kzg: KZG commitments (cryptography, unaudited). Install with blood pkg add kzg.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / kzg</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">kzg</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">KZG commitments (cryptography, unaudited).</p></div>
+<div class="panel readme"><h1 id="kzg">kzg</h1>
+<blockquote><p><strong>Warning:</strong> <strong>The Blood <code>pkg/kzg</code> package is early pre-alpha and unaudited. Do not use it in production.</strong> APIs will change.</p></blockquote>
+<p>Protocol-agnostic KZG10 polynomial commitments, single-point and multi-point openings, homomorphic commitment/proof operations, and single/batch pairing verification over BLS12-381 (<code>namespace kzg</code>), backed by Supranational's established native <a href="https://github.com/supranational/blst" rel="noopener noreferrer"><code>blst</code></a> library via narrow, exact-allowlisted link-time FFI bindings (<code>BlstSys</code>).</p>
+<p><code>pkg/kzg</code> is intentionally protocol-agnostic: it contains <strong>no Ethereum EIP-4844 blob/root-of-unity domain conventions, no versioned hashes, and no EVM logic</strong>.</p>
+<h2 id="architecture">Architecture</h2>
+<ul><li><strong>Pure-Blood algorithms (<code>scalar.blood</code>, <code>poly.blood</code>, <code>setup.blood</code>, <code>kzg.blood</code>):</strong><ul><li><code>Scalar</code> implements canonical BLS12-381 scalar field arithmetic ($\mathbb{F}_r$) in Montgomery form with strict canonical byte decoding (<code>from_be_bytes</code> / <code>from_le_bytes</code>, rejecting values $\ge r$) and explicit wide modular reduction (<code>from_be_bytes_mod_order</code>, <code>from_le_bytes_mod_order</code>, <code>hash_to_scalar</code>).</li><li><code>Polynomial</code> implements canonical monomial-basis univariate polynomials over $\mathbb{F}_r[X]$ (Horner evaluation, synthetic Ruffini division <code>div_linear</code>, Euclidean <code>div_rem</code>, vanishing polynomials, and Lagrange interpolation).</li><li>Pure-Blood 4-bit windowed Pippenger multi-scalar multiplication (<code>msm_g1</code>, <code>msm_g2</code>), KZG10 commit/open/verify/batch/multi-point logic, and <code>BKZG01</code> SRS validation/serialization.</li></ul></li><li><strong>Direct link-time <code>libblst</code> bindings (<code>sys.blood</code>):</strong><ul><li>Zero bundled C source files, zero <code>dlopen</code>/runtime loading, zero <code>std.Unsafe</code>, and zero backend handles.</li><li><code>package.blood</code> links <code>-lblst</code> (<code>common: Link { libs: ["blst"] }</code>) with an explicit allowlist of the exact 29 <code>blst_*</code> symbols used by <code>BlstSys</code> (no <code>blst_*</code> wildcards).</li><li>Matches <code>blst</code> v0.3.17's compiled <code>src/server.c</code> C ABI (<code>int</code>/<code>i32</code> for <code>cbit</code> and predicate returns, <code>size_t</code>/<code>std.ffi.CSize</code> for <code>nbits</code>, 32-bit <code>BLST_ERROR</code>, 8-byte-aligned <code>@repr(C)</code> structs assuming 64-bit <code>limb_t</code>).</li></ul></li></ul>
+<h2 id="native-dependency-setup-libblst">Native dependency setup (<code>libblst</code>)</h2>
+<p><code>pkg/kzg/package.blood</code> links <code>-lblst</code> (<code>common: Link { libs: ["blst"] }</code>) with zero bundled C sources and zero headers required at compile time.</p>
+<h3 id="local--temporary-build-no-global-install">Local / temporary build (no global install)</h3>
+<p>Build <code>libblst.a</code> in a temporary directory and pass it to the linker via <code>LIBRARY_PATH</code>:</p>
+<pre><code class="language-sh">BLST_DIR="/tmp/blst-build"
+git clone --depth 1 --branch v0.3.17 https://github.com/supranational/blst.git "$BLST_DIR"
+(cd "$BLST_DIR" &amp;&amp; ./build.sh)
+
+blood --db /tmp/blood-kzg-db check pkg/kzg/
+blood --db /tmp/blood-kzg-db lint pkg/kzg/
+LIBRARY_PATH="$BLST_DIR" blood --db /tmp/blood-kzg-db test pkg/kzg/</code></pre>
+<h3 id="example">Example</h3>
+<p>Add <code>Dep { name: "kzg", allow_ffi: true }</code> in your package's <code>package.blood</code> (and <code>ffi: Ffi {}</code> on a root). Wire <code>provide { kzg.BlstSys }</code> inside <code>main()</code> (or a <code>test</code>):</p>
+<pre><code class="language-blood">pub fn main() {
+    let ok: bool = provide { kzg.BlstSys } {
+        try {
+            // Load a verified ceremony SRS via from_compressed or from_bytes.
+            let setup = kzg.Setup.from_compressed(g1_powers, g2_powers)?
+
+            let poly = kzg.Polynomial.from_coeffs([
+                kzg.Scalar.from_u64(7u64),
+                kzg.Scalar.from_u64(13u64),
+                kzg.Scalar.from_u64(42u64),
+            ])
+            let commitment = kzg.commit(setup, poly)?
+            let opening = kzg.open(setup, poly, kzg.Scalar.from_u64(17u64))?
+            kzg.verify_opening(setup, commitment, opening).is_valid()
+        } catch { _ =&gt; false }
+    }
+    assert ok
+}</code></pre>
+<h2 id="public-api--error-semantics">Public API &amp; Error Semantics</h2>
+<p><code>pkg/kzg</code> separates <strong>structural / decoding / precondition failures</strong> (<code>fails { Error }</code>) from <strong>cryptographic verification verdicts</strong> (<code>VerifyResult.Valid</code> / <code>VerifyResult.Invalid</code>):</p>
+<ul><li><strong>Sealed primitives:</strong> <code>Scalar</code> (canonical $\mathbb{F}_r$), <code>Polynomial</code> (canonical monomial $\mathbb{F}_r[X]$ with trailing zeros stripped), <code>G1Point</code>, <code>G2Point</code>, <code>Commitment</code>, and <code>Proof</code> (all curve values stored in canonical Zcash compressed form after strict encoding, on-curve, and prime-order subgroup validation).</li><li><strong>Commit &amp; open:</strong> <code>commit</code>, <code>commit_coeffs</code> (strictly checks <code>coeffs.len &lt;= setup.max_coeffs()</code>), <code>open</code>, and <code>open_multi</code> (distinct points, <code>1 &lt;= points.len &lt;= setup.max_g2_degree()</code>).</li><li><strong>Verify:</strong> <code>verify</code> / <code>verify_opening</code> (infallible on sealed inputs; returns <code>VerifyResult</code>), <code>verify_batch</code> / <code>verify_batch_with_challenge</code> (empty slice returns <code>VerifyResult.Valid</code>, 1-item slice delegates to <code>verify</code>, <code>challenge == 0</code> fails with <code>Error.InvalidScalar</code>, <code>items.len &gt; MAX_BATCH_OPENINGS</code> fails with <code>Error.InvalidInput</code>), and <code>verify_multi</code> / <code>verify_multi_opening</code> (returns <code>VerifyResult.Invalid</code> if the interpolated polynomial degree exceeds <code>setup.max_degree()</code>, and fails with <code>Error.InvalidPolynomial</code> / <code>Error.DegreeTooLarge</code> on invalid point sets).</li><li><strong>Error mapping:</strong> Point decoding fails with <code>Error.MalformedEncoding</code>, <code>Error.PointNotOnCurve</code>, or <code>Error.PointNotInSubgroup</code>; non-canonical scalars ($\ge r$), wrong scalar lengths, zero inverse, or zero batch challenge fail with <code>Error.InvalidScalar</code>.</li></ul>
+<h2 id="explicit-trusted-setup-srs">Explicit Trusted Setup (SRS)</h2>
+<p>KZG10 security relies on a <strong>Structured Reference String (SRS)</strong> of monomial powers of a secret $\tau \in \mathbb{F}_r^\times$:</p>
+<ul><li><code>g1_powers</code>: $[G_1, [\tau]G_1, \dots, [\tau^D]G_1]$ ($48 \cdot (D + 1)$ Zcash-compressed bytes, $1 \le D + 1 \le 2^{20}$).</li><li><code>g2_powers</code>: $[G_2, [\tau]G_2, \dots, [\tau^K]G_2]$ ($96 \cdot (K + 1)$ Zcash-compressed bytes, $2 \le K + 1 \le 2^{16}$).<ul><li>Single-point and batch verification require only $K \ge 1$ ($G_2, [\tau]G_2$).</li><li>Whenever $K \ge 2$ (<code>g2_count &gt;= 3</code>), $D \ge 1$ (<code>g1_count &gt;= 2</code>) is also required so higher $\mathbb{G}_2$ powers can be pairing-checked against $[\tau]G_1$.</li><li>Multi-point openings at $k$ distinct points (<code>open_multi</code> / <code>verify_multi</code>) require $K \ge k$.</li></ul></li></ul>
+<h3 id="validation-guarantees-on-setup-load">Validation guarantees on <code>Setup</code> load</h3>
+<p><code>Setup.from_compressed</code> and <code>Setup.from_bytes</code> default to <code>SetupValidation.FullPairingCheck</code>:</p>
+<ol><li>Enforces exact lengths, <code>BKZG01</code> header/reserved-zero/checksum rules, and upper bounds (<code>MAX_SRS_G1_POINTS</code>, <code>MAX_SRS_G2_POINTS</code>) — failing with <code>Error.InvalidSetup</code>.</li><li>Decodes every $\mathbb{G}_1$ and $\mathbb{G}_2$ point with strict Zcash canonical encoding, on-curve, and <strong>mandatory prime-order subgroup</strong> checks (<code>blst_p1_affine_in_g1</code> / <code>blst_p2_affine_in_g2</code>) — propagating <code>Error.MalformedEncoding</code>, <code>Error.PointNotOnCurve</code>, or <code>Error.PointNotInSubgroup</code>.</li><li>Verifies exact canonical BLS12-381 generators at index <code>0</code> (<code>g1[0] == G1</code>, <code>g2[0] == G2</code>).</li><li>Rejects $\tau = 0$ (<code>g2[1]</code> and <code>g1[1]</code> cannot be the point at infinity).</li><li>Verifies $e([\tau]G_1, G_2) = e(G_1, [\tau]G_2)$ (checked in both <code>FullPairingCheck</code> and <code>BasePairingOnly</code> when $D \ge 1$) and, under <code>FullPairingCheck</code>, runs a batched pairing consistency check across all $\mathbb{G}_1$ powers and all $\mathbb{G}_2$ powers. Pass caller-supplied randomness via <code>from_compressed_with</code> / <code>from_bytes_with</code> when verifying an untrusted SRS interactively. <code>BasePairingOnly</code> skips the higher-power pairing batch and should only be used for setups whose higher powers were already verified out-of-band.</li></ol>
+<h3 id="bkzg01-binary-srs-format"><code>BKZG01</code> binary SRS format</h3>
+<p><code>Setup.to_bytes</code> / <code>Setup.from_bytes</code> use a minimal, protocol-agnostic container:</p>
+<ul><li>6-byte magic <code>"BKZG01"</code> + 2 zero reserved bytes</li><li>8-byte little-endian <code>g1_count</code> + 8-byte little-endian <code>g2_count</code></li><li><code>48 * g1_count</code> Zcash-compressed <code>G1</code> points</li><li><code>96 * g2_count</code> Zcash-compressed <code>G2</code> points</li><li>32-byte trailing SHA-256 checksum over header and body</li></ul>
+<h3 id="testing-only-setup-generation">Testing-only setup generation</h3>
+<p><code>Setup.insecure_for_testing(max_degree, max_g2_degree, tau)</code> derives an SRS from a caller-known $\tau \neq 0$. <strong>Never use this in production:</strong> anyone who knows $\tau$ can forge valid KZG proofs for arbitrary false evaluations.</p>
+<h2 id="interoperability-verification">Interoperability Verification</h2>
+<p><code>pkg/kzg/kzg_tests.blood</code> pins byte-for-byte known-answer vectors against:</p>
+<ul><li>Zcash / IETF canonical BLS12-381 $\mathbb{G}_1$ and $\mathbb{G}_2$ generators and strict encoding/subgroup rejection rules.</li><li>Standalone C <code>supranational/blst</code> v0.3.17 (<code>bindings/blst.h</code>) commitment, single-point opening, and multi-point opening reference vectors.</li><li>Published Ethereum KZG Ceremony monomial powers ($\mathbb{G}_1, \mathbb{G}_2$) loaded through <code>Setup.from_compressed(..., FullPairingCheck)</code> and published Ethereum Consensus-Spec <code>verify_kzg_proof</code> known-answer vectors (valid, infinity, invalid, off-curve, cofactor, and malformed lengths) — verifying standard protocol-agnostic KZG10 compatibility without introducing EIP-4844 blob conventions.</li></ul>
+<h2 id="trust-boundaries">Trust boundaries</h2>
+<ul><li><strong>Native FFI is trusted code, not a sandbox.</strong> <code>pkg/kzg</code> declares <code>ffi: Ffi { ... }</code> in <code>package.blood</code> (<code>caps: []</code>, <code>test_caps: []</code>, <code>deps: []</code>). Any package depending on <code>kzg</code> must explicitly opt in with <code>Dep { name: "kzg", allow_ffi: true }</code> and wire <code>provide { kzg.BlstSys }</code> at an authorized root. Code inside <code>libblst</code> executes with host process privileges.</li><li><strong>Narrow, explicit symbol manifest.</strong> <code>package.blood</code> lists the exact 29 <code>blst_*</code> symbols used by <code>BlstSys</code> (no wildcards). All raw extern operations are <code>priv</code> on <code>BlstSys</code>, so external callers can only reach <code>libblst</code> through validated Blood wrappers.</li><li><strong>Zero <code>std.Unsafe</code> in Blood code.</strong> All FFI crossings use typed <code>@repr(C)</code> structs (<code>RawP1</code>, <code>RawP1Affine</code>, <code>RawP2</code>, <code>RawP2Affine</code>, <code>RawFp12</code>, assuming 64-bit <code>limb_t</code>), borrowed slices (<code>@ptr [u8]</code> / <code>@ptr mut [u8]</code>), <code>i32</code> flags/predicates matching <code>blst</code>'s compiled <code>src/server.c</code>, and <code>std.ffi.CSize</code>.</li><li><strong>Thread safety:</strong> <code>BlstSys</code> is <code>shareable</code>; every bound <code>blst_*</code> symbol operates solely on caller-owned buffers with no mutable library globals, and <code>Setup</code> is immutable after construction.</li></ul>
+<h2 id="limitations">Limitations</h2>
+<ol><li><strong>64-bit <code>limb_t</code> assumption &amp; <code>blst</code> v0.3.x ABI:</strong> <code>RawP1</code>, <code>RawP1Affine</code>, <code>RawP2</code>, <code>RawP2Affine</code>, and <code>RawFp12</code> match <code>blst</code> v0.3.x on 64-bit targets (<code>x86_64</code> / <code>arm64</code>, LP64/LLP64) and require <code>libblst</code> at link time (not available on Wasm without a compatible <code>libblst</code> archive).</li><li><strong>Monomial basis only:</strong> Commitments and openings operate on monomial coefficients $\sum c_i X^i$. Built-in Lagrange-basis SRS, FFT/NTT coset transforms, and protocol-specific domain encodings are intentionally out of scope.</li><li><strong>Unblinded KZG10 (not hiding / zero-knowledge):</strong> Standard KZG10 commitments are binding under the $q$-SDH assumption in the algebraic group model, not perfectly hiding for low-entropy polynomials.</li><li><strong>Side-channel scope:</strong> Curve operations rely on <code>blst</code>. Pure-Blood <code>Scalar</code> arithmetic uses branchless carry/borrow add/sub/mul, while <code>Scalar.inv</code> and <code>Scalar.pow_u64</code> branch on exponent bits (the exponent $r - 2$ in <code>inv</code> is public; <code>pow_u64</code> is intended for public exponents) and <code>Polynomial</code> / <code>msm_g1</code> / <code>msm_g2</code> skip zero coefficients.</li><li><strong>Unaudited wrapper:</strong> <code>pkg/kzg</code> is unaudited and unsuitable for production.</li></ol><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/kzg/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/kzg/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add kzg</code><button type="button" data-copy="blood pkg add kzg" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/kzg" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Cryptography</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/kzg" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Cryptography</h2></div><div class="grid g4"><article class="card pcard" data-name="bls" data-desc="BLS signatures (cryptography, unaudited)." data-kind="first-party" data-cat="Cryptography" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/bls/">bls</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/bls/">BLS signatures (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Cryptography</span></div>
+<div class="cmd"><code>blood pkg add bls</code><button type="button" data-copy="blood pkg add bls" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="merkle" data-desc="Merkle trees." data-kind="first-party" data-cat="Cryptography" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/merkle/">merkle</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/merkle/">Merkle trees.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Cryptography</span></div>
+<div class="cmd"><code>blood pkg add merkle</code><button type="button" data-copy="blood pkg add merkle" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="secp256k1" data-desc="secp256k1 (cryptography, unaudited)." data-kind="first-party" data-cat="Cryptography" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/secp256k1/">secp256k1</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/secp256k1/">secp256k1 (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Cryptography</span></div>
+<div class="cmd"><code>blood pkg add secp256k1</code><button type="button" data-copy="blood pkg add secp256k1" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

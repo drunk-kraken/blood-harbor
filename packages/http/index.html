@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>http · Blood Harbor</title>
+<meta name="description" content="http: HTTP client and server, routing, SSE and WebSocket. Install with blood pkg add http.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/http/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="http · Blood Harbor">
+<meta property="og:description" content="http: HTTP client and server, routing, SSE and WebSocket. Install with blood pkg add http.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/http/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="http · Blood Harbor">
+<meta name="twitter:description" content="http: HTTP client and server, routing, SSE and WebSocket. Install with blood pkg add http.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / http</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">http</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">HTTP client and server, routing, SSE and WebSocket.</p></div>
+<div class="panel readme"><h1 id="http">http</h1>
+<blockquote><p><strong>Warning:</strong> <strong>The Blood TLS and cryptography used by <code>pkg/http</code> are early pre-alpha and unaudited. Do not use them in production. Their APIs will change.</strong></p></blockquote>
+<p>WebSocket handshakes use <code>std.crypto</code> even without TLS.</p>
+<p><code>pkg/http</code> provides HTTP/1.1 and HTTP/2 clients and servers, HPACK, TLS 1.3 over <code>pkg/tls</code>, routing, forms, cookies, HTML and SSE, all in Blood over <code>std</code>, <code>pkg/html</code>, <code>pkg/tls</code>, <code>pkg/tls/io</code> and <code>pkg/schedule</code>; <code>Conn</code>, <code>Reader</code>, <code>H2Conn</code> and <code>Hpack</code> operate on bytes without sockets, clocks or randomness.</p>
+<h2 id="http11-client">HTTP/1.1 client</h2>
+<p>Run <code>blood pkg add http</code>, paste the lines it prints into the <code>deps</code> and <code>grants</code> lists in <code>package.blood</code> (in a workspace, <code>grants</code> go in <code>workspace.blood</code>), then run <code>blood pkg lock</code>. <a href="https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/packages.md" rel="noopener noreferrer">Packages</a> explains them.</p>
+<p>This program prints a GitHub repository's star count, and its test runs the same code without the network:</p>
+<pre><code class="language-blood">namespace app
+
+@derive(std.Json)
+struct Repo { full_name: str, stargazers_count: u64 }
+
+fn fetch_repo(name: str) -&gt; Repo needs { http.Client } fails { http.ClientError } {
+    let req = http.ClientRequest.get("https://api.github.com/repos/$name")
+    http.Client.execute(req)?.filter_status_ok()?.json&lt;Repo&gt;()?
+}
+
+pub fn main() fails { http.ClientError, std.sys.IoError } {
+    provide { http.Client.Host } {
+        let repo = fetch_repo("anomalyco/blood")?
+        std.sys.Stdio.write_out("${repo.full_name} has ${repo.stargazers_count} stars\n")?
+    }
+}
+
+test "a repository is read from the response" {
+    provide { http.Client.Stub(.empty()) } {
+        http.ClientStubCtrl.on_get("/repos/ada/engine", 200, r#"{"full_name": "ada/engine", "stargazers_count": 5}"#)
+        assert fetch_repo("ada/engine")?.stargazers_count == 5
+    }
+}</code></pre>
+<p><code>http.Client.Host</code> is for <code>main</code>: it brings the network, DNS, certificates, a task pool and the rest of <code>std.sys.Host</code>. Other functions only declare <code>needs { http.Client }</code>. In a test, <code>http.Client.Stub(.empty())</code> needs no host services. It answers with the replies you add through <code>http.ClientStubCtrl</code>, or list in its <code>ClientStubConfig</code>. A request that matches none of them gets the stub's default reply, or fails if you didn't set one. <code>filter_status_ok</code> turns any status outside 200 to 299 into an error.</p>
+<p>Timeouts and size limits belong to the request. To send single requests without a task pool, provide <code>ClientFetch</code> instead of <code>http.Client.Host</code>:</p>
+<pre><code class="language-blood">namespace app
+
+pub fn main() fails { http.ClientError, std.sys.IoError } {
+    provide { std.sys.Host, http.DnsLookup, http.ClientFetch(http.ClientFetchConfig.default()) } {
+        let req = http.ClientRequest.get("https://example.com/")
+            .with_timeout(http.ClientTimeout { total_ms: 5_000 })
+            .with_max_response_bytes(64 * 1024)
+        let resp = http.Client.execute(req)?
+        std.sys.Stdio.write_out("${resp.status}\n")?
+    }
+}</code></pre>
+<p><code>http.Client</code> is <code>shareable</code>. <code>ClientRequest</code> has <code>get</code>/<code>post</code>/<code>put</code>/<code>patch</code>/<code>delete</code>/<code>head</code>/<code>new</code> and <code>with_*</code> builders. <code>Client.execute(req)?</code> buffers a <code>ClientResponse</code> up to <code>req.max_response_bytes</code> (default <code>CLIENT_DEFAULT_MAX_RESPONSE_BYTES</code>, 8 MiB). <code>Client.execute_all(reqs, max_in_flight)</code> returns one result per request in input order: <code>0</code> uses the reactor's default upper bound of 256 in flight (<code>ClientFetch</code> and <code>Client.Stub</code> ignore <code>max_in_flight</code> and execute one request at a time), <code>Client.Reactor</code> caps per-host connections at 64 (or <code>cfg.max_conns_per_host</code>), and 256 MiB bounds bodies kept or in flight. <code>Client.open(req)?</code> returns a linear <code>OpenedResponse</code>. <code>status</code> is the code the server sent, from 100 to 999; treat one above 599 as a server error. For a header value that is not UTF-8, <code>headers.get</code> returns <code>None</code> and <code>headers.get_bytes</code> returns the bytes.</p>
+<ul><li><strong>ClientFetch:</strong> each <code>open</code> runs one single-hop HTTP/1.1 exchange on a fresh connection (no pooling or keep-alive reuse) and buffers the body. <code>ClientTimeout</code> (10 s connect, 30 s headers, 60 s total, 30 s idle; <code>0</code> disables a phase) enforces <code>connect_ms</code> (DNS, dial, and TLS), <code>headers_ms</code> (request send and response head), and <code>idle_ms</code> (each body read) independently, each capped by <code>total_ms</code> (falling back to <code>CLIENT_FETCH_NO_TIMEOUT_MS</code> when both the active phase and <code>total_ms</code> are <code>0</code>), reporting the expiring <code>TimeoutPhase</code>. Task-scope cancellation fails <code>RequestError.Cancelled</code>.</li><li><strong>Reactor and policy:</strong> <code>http.Client.Reactor(config)</code> (<code>ClientReactorConfig.default()</code>) adds streaming, keep-alive pooling and per-phase timeouts over one <code>std.sys.Poller</code>; <code>max_idle_per_host: 0</code> or <code>idle_pool_timeout_ms: 0</code> disables pooling and emits <code>Connection: close</code>. Defaults refuse cleartext <code>http://</code> with <code>RequestError.Insecure</code> unless <code>allow_http: true</code>, and private addresses with <code>RequestError.PrivateAddress</code> unless <code>allow_private_ips: true</code>; resolved addresses must pass strict <code>http.parse_ip</code> and be global RFC 6890 (<code>http.is_private</code>). The dialer tries IPv4 addresses first, then IPv6.</li><li><strong>Redirects and retries:</strong> <code>ClientFetch</code> is single-hop. <code>execute_with_redirects</code> (<code>RedirectConfig</code>: <code>301</code>/<code>302</code>/<code>303</code>/<code>307</code>/<code>308</code>, default <code>max_redirects</code> 10, <code>strip_sensitive_cross_origin: true</code>, <code>allow_https_downgrade: false</code> failing <code>RequestError.Downgrade</code>, rewriting <code>303</code> and <code>301</code>/<code>302</code> <code>POST</code> to <code>GET</code> without body or representation headers), <code>execute_with_retry</code> (<code>RetryConfig</code> over <code>pkg/schedule</code>: idempotent methods on <code>408</code>/<code>425</code>/<code>429</code>/<code>500</code>/<code>502</code>/<code>503</code>/<code>504</code>, <code>retry_non_idempotent: true</code> to widen, <code>Retry-After</code>) and <code>execute_with_retry_and_redirects</code>.</li><li><strong>Streaming:</strong> <code>http.HttpStream</code> streams HTTP/1.1 bodies and WHATWG §9.2.6 SSE over <code>http.Tls</code> or plain TCP <code>std.os.Fd</code>, with per-phase deadlines, task-scope cancellation and optional <code>std.tasks.CancelToken</code> abort. <code>StreamConfig.max_body_bytes</code> defaults to <code>None</code>; close linear streams with <code>defer http.HttpStream.close(move s)</code>.</li></ul>
+<h2 id="http11-server">HTTP/1.1 server</h2>
+<p>Write the API as a <code>service</code>. <code>@derive(http.Api)</code> generates its router and a typed client, and a layer answers the calls. This program keeps notes in memory:</p>
+<pre><code class="language-blood">namespace app
+
+@derive(std.Json, Eq, Show)
+struct Note { id: u64, text: str }
+
+@derive(std.Json)
+struct Note.Draft { text: str }
+
+@derive(http.Api)
+service Notes {
+    @http.get(path: "/notes")
+    fn list() -&gt; Vec&lt;Note&gt;
+
+    @http.get(path: "/notes/{id}")
+    fn get(id: u64) -&gt; Note fails { std.NotFound }
+
+    @http.post(path: "/notes", status: 201)
+    @http.body(note)
+    fn add(note: Note.Draft) -&gt; Note
+}
+
+layer Notes.Memory: Notes {
+    let notes: std.sync.Shared&lt;std.sync.Mutex&lt;Vec&lt;Note&gt;&gt;&gt; = std.sync.Shared.new_mutex&lt;Vec&lt;Note&gt;&gt;([])
+
+    fn list() -&gt; Vec&lt;Note&gt; { std.sync.Shared.with_mutex(notes, { ns =&gt; ns.clone() }) }
+
+    fn get(id: u64) -&gt; Note fails { std.NotFound } {
+        let found = std.sync.Shared.with_mutex(notes, { ns =&gt; ns.find({ n =&gt; n.id == id }) })
+        found ?? fail std.NotFound {}
+    }
+
+    fn add(note: Note.Draft) -&gt; Note {
+        std.sync.Shared.with_mutex(notes, { mut ns =&gt;
+            let made = Note { id: ns.len() + 1, text: note.text.clone() }
+            ns.push(made.clone())
+            made
+        })
+    }
+}
+
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host, Notes.Memory, Notes.Http.App } {
+        std.sys.Stdio.eprintln("http://localhost:8080/notes")
+        http.serve(8080)?
+    }
+}
+
+test "a new note can be read back" {
+    provide { Notes.Memory, Notes.Http.App, http.Call.Loopback } {
+        let api = Notes.Http.Client { base: "http://local" }
+        let made = api.add(Note.Draft { text: "milk" })?
+        assert api.get(made.id)? == made
+        assert api.list()?.len() == 1
+    }
+}</code></pre>
+<ul><li><strong>Errors:</strong> For derived handlers, typed <code>fails</code> errors stay scoped to the request: <code>std.NotFound</code> answers 404, <code>std.Malformed</code> and <code>std.Overflow</code> answer 400, <code>std.sys.IoError</code> answers 500, and a body that isn't the expected JSON answers 422. For your own error type, write an <code>impl http.Status</code>. Runtime traps are not caught; see <a href="#traps-and-recoverable-failures" rel="noopener noreferrer">Traps and recoverable failures</a>.</li><li><strong>Tests:</strong> <code>http.Call.Loopback</code> hands the client's requests straight to the app, without a socket. <code>http.call(.Get, "/notes")</code> does the same for a raw request.</li><li><strong>Address:</strong> <code>http.serve</code> listens on <code>127.0.0.1</code> only. To listen on every IPv4 address of the machine, call <code>http.serve_with(8080, http.ServeOptions { addr: http.ANY_ADDR }, { _ =&gt; .Continue })?</code>. The server calls the last argument while it runs, and stops once it returns <code>.Stop</code>. <code>blood show http.ServeOptions</code> says how often.</li></ul>
+<p>To stop cleanly on Ctrl-C or when a container is stopped, let <code>main</code> watch for the signals. Open requests then get up to 5 seconds to finish (<code>drain_ms</code> in <code>ServeOptions</code>). When the task scope around a server is cancelled, for example by <code>with_timeout</code>, the server ends at once. <code>http.listen</code> takes connections from this machine only, so in a container write <code>http.listen_on(http.ANY_ADDR, 8080)?</code>:</p>
+<pre><code class="language-blood">pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host, Notes.Memory, Notes.Http.App } {
+        let listener = http.listen(8080)?
+        defer { std.sys.Net.close(move listener) ?? () }
+        let signals = std.sys.Signals.open([.Int, .Term])?
+        defer signals.close() ?? ()
+        http.serve_on_signals(listener, signals, http.ServeOptions {}, { _ =&gt; .Continue })?
+    }
+}</code></pre>
+<p>To read requests and build responses yourself, write an <code>http.App</code> layer. <code>routes</code> gives each path a number, and <code>handle</code> answers it:</p>
+<pre><code class="language-blood">layer App.Hello: http.App {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        b.add(.Get, "/", 0)?
+        b.add(.Get, "/hello/{name}", 1)?
+    }
+
+    fn handle(mut req: http.Request) -&gt; http.Response {
+        if http.unmatched_response(req) is .Some(answer) { return answer }
+        match req.route_id {
+            1 =&gt; http.Response.text(200, "hello ${req.param(0) ?? "you"}\n")
+            _ =&gt; http.Response.text(200, "try /hello/ada\n")
+        }
+    }
+}</code></pre>
+<p><code>main</code> provides it the same way: <code>provide { std.sys.Host, App.Hello } { http.serve(8080)? }</code>.</p>
+<h3 id="traps-and-recoverable-failures">Traps and recoverable failures</h3>
+<p>A <a href="https://github.com/anomalyco/blood/blob/v0.0.25/docs/guide/traps.md" rel="noopener noreferrer">runtime trap</a> in a handler or server callback exits the entire server process with status <code>101</code>, even on a <code>WorkerPool</code>. The runtime prints the trap to stderr and skips <code>defer</code> and graceful drain. All open connections close. A process supervisor can restart the server, but in-flight requests are lost.</p>
+<p>For request data that might be invalid, use operations that return recoverable errors. For example, <code>checked_add</code> reports <code>std.Overflow</code> where <code>+</code> would trap on overflow in both dev and release builds. For a <code>Vec</code>, <code>v.get(i)?</code> reports <code>std.NotFound</code> and clones the element on success. Use <code>v.get_view(i)</code> to borrow it as an <code>Option</code> instead.</p>
+<p>Handlers derived with <code>@derive(http.Api)</code> or <code>@derive(http.Route)</code> map declared failures to responses through <code>http.Status</code>. In a manual handler, catch the failure with <code>try</code>/<code>catch</code> or <code>??</code> and send an error response.</p>
+<h3 id="handlers-and-limits">Handlers and limits</h3>
+<p><code>serve_handler</code> drives a <code>Handler</code> through the poll reactor. <code>check_head</code> runs once per request; a refusal closes the connection before the body is buffered. An accepted incomplete request with <code>Expect: 100-continue</code> gets one interim response after framing and size checks; its original read deadline holds across partial writes. <code>handle</code> receives a contiguous body, including for chunked input; use <code>header_in(rx, req.trailers, name)</code> for trailers and <code>req.wire_len()</code> for the pipeline boundary.</p>
+<p>Head limits default to 8 KiB (<code>Config.max_head</code>) and 32 fields (<code>Config.max_headers</code>); <code>Config</code> also controls decoded bytes (1 MiB default), chunked wire bytes, timeouts and request count. The parser validates origin-form, HTTP(S) absolute-form and <code>OPTIONS *</code>; only one chunked transfer coding is decoded. <code>write_bytes_response</code> writes binary replies; <code>PreparedReply.new(status, content_type, move bytes)</code> implements <code>Handler</code>, reuses its serialized head only while Date and persistence agree, and omits HEAD bodies. <code>begin_chunks</code>/<code>write_chunk</code>/<code>finish_chunks</code> stream chunks; only the final call emits the zero chunk.</p>
+<ul><li><strong>Routing, forms, cookies, SSE:</strong> <code>Endpoint</code> tables match via <code>resolve</code> and generate OpenAPI via <code>openapi</code>; <code>serve</code>/<code>serve_with</code>/<code>serve_on</code>/<code>serve_on_signals</code> serve an <code>App</code> layer; <code>@derive(http.Route)</code>/<code>@derive(http.Api)</code> generate typed handlers and clients. Forms decode <code>application/x-www-form-urlencoded</code> and read <code>Cookie</code>; RFC 6265 <code>Set-Cookie</code> defaults to <code>HttpOnly; Secure; SameSite=Lax; Path=/</code> and rejects CR/LF/<code>;</code>; signed cookies use keyed BLAKE3 with constant-time <code>std.crypto.ct_eq</code>. <code>CookieJar</code> keeps cookies in memory with caller-supplied epoch seconds and RFC 6265 scope, path and <code>Secure</code>/<code>__Secure-</code>/<code>__Host-</code> checks. <code>sse_writer</code> writes <code>text/event-stream</code> and Datastar frames, sanitizing line breaks.</li><li><strong>Exchange and lifecycle:</strong> <code>http.Exchange</code> is non-<code>shareable</code> (middleware hooks delegate via trailing <code>..</code>); for optional offload, <code>Outcome.Pipe</code> returns <code>501 Not Implemented</code> under <code>PipeLane.None</code>; <code>BodyPlan.Worker</code> runs inline on <code>Exchange.handle</code> under <code>WorkerLane.None</code> and returns <code>501</code> under <code>WorkerHandler.None</code> (or when a worker returns <code>Outcome.Upgrade</code>); <code>SseHub.None</code> returns <code>false</code> from <code>subscribe</code>; overload sheds <code>503 Service Unavailable</code> with optional <code>Retry-After</code>; <code>WorkerPool.new</code> requires <code>std.tasks.Tasks</code> (<code>WorkerLimitExceeded</code> above <code>max_workers()</code>). Each in-memory <code>SseHub</code> and <code>WorkerPool</code> attaches to one reactor at a time, and <code>ServerHandle</code> / <code>WorkerPool</code> handles are non-<code>Discard</code> and require explicit <code>share</code>/<code>release</code>. <code>BoundServer.bind</code>/<code>bind_unix</code>/<code>from_listener</code> return <code>(BoundServer, ServerHandle)</code>, where linear <code>BoundServer</code> runs via <code>run</code>/<code>run_tls</code> variants or <code>close</code>; <code>run_tls*</code> serve HTTP/1.1 over TLS 1.3 (absent or <code>http/1.1</code> ALPN only, <code>IoKind.Invalid</code> for Unix sockets); <code>ServerHandle</code> is <code>shareable</code>/<code>Portable</code> with immediate <code>addr</code>/<code>port</code> including the resolved ephemeral port when bound to <code>0</code>.</li></ul>
+<h2 id="http2">HTTP/2</h2>
+<p>For HTTPS the client verifies the certificate and requires ALPN <code>h2</code>; cleartext prior knowledge requires <code>H2Policy { allow_http: true }</code>; private addresses opt in separately. The dialer connects to IPv4 only; synchronous <code>HostLookup</code> is outside the deadline.</p>
+<p>Call <code>socket.next(deadline)</code> until streams complete; match replies by stream ID. <code>Informational</code> is not final, <code>Reset</code> ends one exchange, <code>GoAway</code> reports the last stream the peer might have processed, and a nonzero <code>H2Error.stream</code> is local. Close after a connection/transport error or EOF; drain with <code>drain</code>, finish active streams, <code>flush</code>, then <code>close</code>.</p>
+<p><code>H2Socket.accept(move fd, config)</code> serves clear listeners. For TLS configure <code>tls.TlsServer</code> with <code>alpn: ["h2", "http/1.1"]</code> and call <code>http.accept_tls(move fd, server, config, deadline)</code>: <code>Negotiated.Http1</code> owns an <code>H1Server</code> whose <code>serve(mut handler, config)</code> runs HTTP/1.1 and closes the peer; <code>Negotiated.Http2</code> owns an <code>H2Socket</code> whose <code>respond(stream, move reply)</code> plus flush answers requests.</p>
+<h3 id="incremental-full-duplex-streaming-is-opt-in">Incremental full-duplex streaming is opt-in</h3>
+<p><code>H2Config { mode: .Streaming }</code> (or <code>H2Config.streaming()</code>: 4 MiB + 64 KiB stream window, 16 MiB connection window) switches from the default <code>.Buffered</code> mode. <code>H2Conn.receive_stream</code>/<code>H2Socket.next_stream</code> emit <code>H2StreamEvent</code> values. Both expose <code>open_stream</code>, <code>send_headers</code>, <code>send_continue</code>, <code>expects_continue</code>, <code>send_data</code>, <code>send_trailers</code>, <code>release_stream_capacity</code> and <code>reset</code>. Streaming servers using <code>receive_stream</code>, <code>H2Socket.poll_stream</code> or <code>H2Socket.next_stream</code> defer <code>Expect: 100-continue</code> until the caller sends <code>100 Continue</code>; <code>receive_grpc</code> retains automatic <code>100 Continue</code>. Received request content bytes or <code>END_STREAM</code> cancel the pending expectation and make <code>send_continue</code> fail, so a final response does not reset that request stream; empty or padding-only nonterminal <code>DATA</code> frames leave it pending. While it remains pending, committing a final response's <code>END_STREAM</code> without <code>100 Continue</code> reserves a <code>max_resets</code> slot before emitting (refunded if request content, peer completion or <code>RST_STREAM</code> arrives before a stalled <code>END_STREAM</code> drains) and appends <code>RST_STREAM(NO_ERROR)</code> after <code>END_STREAM</code>; exhaustion queues <code>GOAWAY(ENHANCE_YOUR_CALM)</code> and aborts the connection. Connection credit returns on frame acceptance; stream credit waits for <code>release_stream_capacity</code> to emit WINDOW_UPDATE. <code>poll_stream(deadline)</code> returns <code>H2Poll.Event</code>, <code>.Progress</code>, <code>.Timeout</code> or <code>.Eof</code>; a read <code>.Timeout</code> is non-terminal, write failures are terminal.</p>
+<h3 id="bounds-and-protocol-choices">Bounds and protocol choices</h3>
+<ul><li>Buffered defaults: 256 active streams, 1 MiB per body, 8 MiB queued body bytes per direction; streaming uses explicit credit and caller-owned events/output.</li><li>Frames are at most 16 KiB; field blocks permit 64 KiB compressed and decoded including HPACK overhead, 128 fields and 64 continuations; <code>Hpack</code> decoder: 4 KiB dynamic table and RFC 7541 Huffman; <code>Hpack</code> encoder: static indices and uncompressed never-indexed literals with a zero-sized dynamic table.</li><li>An oversized field list normally resets only its stream while HPACK stays synchronized. To bound decoder work, copying dynamic names for incremental indexing spends a connection-wide allowance: 128 KiB of burst, 64 bytes per compressed byte decoded and 4 KiB per cleanly completed stream, with at most 128 KiB saved between blocks. Exhaustion closes the connection with <code>ENHANCE_YOUR_CALM</code>, including for ignored/reset streams; fully indexed fields do not spend this allowance.</li><li>Push is disabled; no HTTP/1.1 Upgrade to h2c, CONNECT tunnel, priority tree or automatic fallback; gRPC framing/metadata/compression live outside <code>pkg/http</code>; no transparent content decompression.</li></ul>
+<h2 id="tls-13-package-shape-and-tests">TLS 1.3, package shape and tests</h2>
+<p>TLS 1.3 comes from <code>pkg/tls</code> and <code>pkg/tls/io</code>, used by <code>ClientFetch</code>, <code>HttpStream</code> (via <code>http.Tls</code>/<code>http.tls.Live</code>), <code>H2Socket</code>, <code>http.accept_tls</code> and <code>BoundServer.run_tls</code>/<code>run_tls_on_signals</code>; <code>http.TlsNone</code> omits native TLS. <code>pkg/http</code> declares <code>caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]</code> and depends on <code>html</code>, <code>schedule</code>, <code>tls</code> and <code>tls.io</code>. Explore with <code>blood map pkg/http</code> / <code>blood show &lt;sym&gt;</code>.</p>
+<pre><code class="language-sh">blood test pkg/http/</code></pre>
+<p>Caveats: TLS and cryptography are pre-alpha and unaudited; WebSocket handshakes use <code>std.crypto</code> even without TLS. <code>ClientFetch</code> is single-hop and dials IPv4 only. gRPC framing and compression live outside <code>pkg/http</code>.</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/http/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/http/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add http</code><button type="button" data-copy="blood pkg add http" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/http" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Networking</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/http" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Networking</h2></div><div class="grid g4"><article class="card pcard" data-name="grpc" data-desc="gRPC support." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/grpc/">grpc</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/grpc/">gRPC support.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add grpc</code><button type="button" data-copy="blood pkg add grpc" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="jsonrpc" data-desc="Transport-independent JSON-RPC 2.0." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/jsonrpc/">jsonrpc</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/jsonrpc/">Transport-independent JSON-RPC 2.0.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add jsonrpc</code><button type="button" data-copy="blood pkg add jsonrpc" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="jwt" data-desc="JSON Web Tokens (cryptography, unaudited)." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/jwt/">jwt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/jwt/">JSON Web Tokens (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add jwt</code><button type="button" data-copy="blood pkg add jwt" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="mcp" data-desc="Model Context Protocol server core." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/mcp/">mcp</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/mcp/">Model Context Protocol server core.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add mcp</code><button type="button" data-copy="blood pkg add mcp" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

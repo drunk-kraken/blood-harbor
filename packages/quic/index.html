@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>quic · Blood Harbor</title>
+<meta name="description" content="quic: QUIC v1 transport. Install with blood pkg add quic.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/quic/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="quic · Blood Harbor">
+<meta property="og:description" content="quic: QUIC v1 transport. Install with blood pkg add quic.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/quic/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="quic · Blood Harbor">
+<meta name="twitter:description" content="quic: QUIC v1 transport. Install with blood pkg add quic.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / quic</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">quic</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">QUIC v1 transport.</p></div>
+<div class="panel readme"><h1 id="quic">quic</h1>
+<p>Interoperable QUIC v1 transport (RFC 9000, RFC 9001, RFC 9002, RFC 9221, RFC 9287) for Blood (<code>namespace quic</code>), backed by <a href="https://github.com/ngtcp2/ngtcp2" rel="noopener noreferrer"><code>libngtcp2</code></a>, <code>libngtcp2_crypto_ossl</code>, and OpenSSL via a narrow C11 shim (<code>quic_shim.c</code>) and explicit <code>quic.Native</code> FFI bindings.</p>
+<p>Zero bespoke cryptography and zero <code>std.Unsafe</code> in Blood code: TLS 1.3 handshake, X.509 certificate chain and hostname/IP verification, CSPRNG (<code>RAND_bytes</code>), AEAD packet protection, header protection, and 1-RTT key updates are all delegated to OpenSSL and <code>libngtcp2_crypto_ossl</code>.</p>
+<h2 id="layered-architecture">Layered architecture</h2>
+<ol><li><strong>Pure RFC 9000 wire primitives (<code>varint.blood</code>, <code>packet.blood</code>, <code>types.blood</code>, no capabilities):</strong><ul><li><code>encode_varint</code> / <code>decode_varint</code> / <code>varint_len</code> (RFC 9000 §16, shared directly with HTTP/3 RFC 9114 framing and QPACK).</li><li><code>parse_packet_header</code> (RFC 9000 §17 long/short header parser with RFC 9287 <code>fixed_bit</code> preservation for DCID routing and Version Negotiation).</li><li><code>StreamId</code> (62-bit validated ID with RFC 9000 §2.1 initiator/direction helpers), <code>ConnectionId</code> (0..=20 bytes), <code>TransportConfig</code>, <code>ClientConfig</code>, <code>ServerConfig</code>, <code>Error</code>, <code>Event</code>, and RFC 9000 §20.1 transport error constants.</li></ul></li><li><strong>Capability-free sans-I/O engine (<code>conn.blood</code>, <code>needs { quic.Native }</code> only):</strong><ul><li>Linear <code>ClientTlsCtx</code>, <code>ServerTlsCtx</code>, and <code>Connection</code> handles with zero sockets or clocks.</li><li><code>read_packet</code>, <code>write_packet</code>, <code>write_packets_batch</code>, <code>next_expiry_ns</code>, <code>handle_expiry</code>, <code>close</code>, <code>initiate_key_update</code>, <code>write_version_negotiation</code>.</li><li>Full stream API: <code>open_bidi_stream</code>, <code>open_uni_stream</code>, <code>stream_write</code>, <code>stream_finish</code>, <code>stream_read</code>, <code>stream_reset</code> (<code>RESET_STREAM</code>), <code>stream_stop_sending</code> (<code>STOP_SENDING</code>), <code>stream_state</code>, automatic <code>MAX_STREAMS</code> replenishment once a closed remote stream is drained, discarded, or reset by the peer, and coalesced FIFO <code>next_event</code>.</li><li>Unreliable datagrams (RFC 9221): <code>send_datagram</code>, <code>recv_datagram</code>, <code>max_datagram_size</code>.</li></ul></li><li><strong>Live UDP endpoints (<code>endpoint.blood</code>, <code>needs { quic.Native, std.sys.Net, std.sys.Clock, std.sys.Poll }</code>):</strong><ul><li>Linear <code>Client</code> (<code>Client.connect</code>, <code>stream_write_all</code>, <code>stream_read_to_end</code>, <code>drive_once</code>, <code>flush</code>, <code>close</code>) and multi-connection <code>Server</code> (<code>Server.bind</code>, DCID demultiplexing across IPv4/IPv6, automatic <code>&lt; 1200B</code> Initial filtering, automatic Version Negotiation, <code>drive_once</code>, <code>flush_all</code>, <code>close</code>).</li><li>Uses batched UDP syscalls (<code>sendmsg_x</code> / <code>recvmsg_x</code> on macOS, <code>sendmmsg</code> / <code>recvmmsg</code> on Linux) when backed by <code>std.sys.Net.Live</code> with standard MTU (<code>&lt;= 2048B</code>), falling back transparently to <code>std.sys.Net.send_to</code> / <code>recv_from</code> on non-native layers or jumbo payloads.</li></ul></li></ol>
+<h2 id="building-http3-on-top">Building HTTP/3 on top</h2>
+<p><a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/http/h3/README.md" rel="noopener noreferrer"><code>pkg/http/h3</code></a> is an HTTP/3 client and server built on this package. To write your own, build on either the sans-I/O <code>Connection</code> (for deterministic tests and custom reactors) or the live <code>Client</code> / <code>Server</code>:</p>
+<ul><li><strong>Manifest &amp; capabilities:</strong> <code>blood Package { name: "h3" caps: [.Net, .Clock, .Fs] deps: [Dep { name: "quic", allow_ffi: true, caps: [.Net, .Clock, .Fs] }] } </code> Program roots wire <code>provide { quic.Native, std.sys.Net.Live, std.sys.Clock.Live, std.sys.Poll.Live }</code>. The <code>.Fs</code> grant is required by <code>pkg/tls</code>, which supplies the service-free reference-name parser.</li><li><strong>ALPN:</strong> Configure <code>alpn: ["h3"]</code> on <code>ClientConfig</code> and <code>ServerConfig</code>; inspect <code>negotiated_alpn()</code> after handshake completion.</li><li><strong>Stream mapping (RFC 9114 §6):</strong><ul><li>Open unidirectional control + QPACK encoder/decoder streams via <code>open_uni_stream()</code> (<code>2, 6, 10, ...</code> on client; <code>3, 7, 11, ...</code> on server) and classify peer streams via <code>stream_id.is_unidirectional()</code> / <code>stream_id.is_bidirectional()</code>.</li><li>Open client request/response streams via <code>open_bidi_stream()</code> (<code>0, 4, 8, ...</code>).</li><li>Cancel/abort streams with HTTP/3 application error codes via <code>stream_reset(id, code)</code> and <code>stream_stop_sending(id, code)</code>; close connections with <code>close(app_code, reason)</code>.</li><li>Reuse <code>quic.encode_varint</code>, <code>quic.decode_varint</code>, and <code>quic.varint_len</code> for HTTP/3 frame headers and QPACK integer prefixes.</li><li>Enable <code>TransportConfig { enable_datagrams: true, .. }</code> for HTTP/3 datagrams (RFC 9297 / WebTransport).</li></ul></li></ul>
+<h2 id="native-dependency-setup">Native dependency setup</h2>
+<p><code>pkg/quic/package.blood</code> compiles <code>quic_shim.c</code> (<code>-std=c11 -Wall -Wextra -O2</code>) and links:</p>
+<ul><li><code>libngtcp2</code> (<code>&gt;= 1.16</code>, tested on <code>1.25.0</code>)</li><li><code>libngtcp2_crypto_ossl</code></li><li>OpenSSL <code>libssl</code> + <code>libcrypto</code> (<code>&gt;= 3.5</code> with <code>SSL_set_quic_tls_cbs</code>, tested on OpenSSL <code>4.1.0</code>)</li></ul>
+<p>On Apple Silicon macOS with Homebrew (<code>brew install libngtcp2 openssl</code>), headers and libraries under <code>/opt/homebrew/include</code> and <code>/opt/homebrew/lib</code> are searched automatically. On Linux, install <code>libngtcp2</code> (with OpenSSL crypto backend) and OpenSSL 3.5+ into <code>/usr/include</code> + <code>/usr/lib</code> or <code>/usr/local/include</code> + <code>/usr/local/lib</code>.</p>
+<pre><code class="language-sh"># Check, lint, and run focused debug &amp; release tests (isolated store DB):
+BLOOD_JOBS=2 blood --db /tmp/blood-quic-db check pkg/quic/
+BLOOD_JOBS=2 blood --db /tmp/blood-quic-db lint pkg/quic/
+BLOOD_JOBS=2 blood --db /tmp/blood-quic-db test pkg/quic/
+BLOOD_JOBS=2 blood --db /tmp/blood-quic-db test --release pkg/quic/</code></pre>
+<h2 id="trust-boundaries--limitations">Trust boundaries &amp; limitations</h2>
+<ul><li><strong>Trusted native FFI (<code>allow_ffi: true</code>):</strong> <code>quic_shim.c</code>, <code>libngtcp2</code>, <code>libngtcp2_crypto_ossl</code>, and OpenSSL run as native C code with host process privileges; Blood does not sandbox foreign C libraries. <code>package.blood</code> explicitly enumerates all 36 <code>blood_quic_*</code> symbols (no wildcards), all <code>Native</code> extern ops are <code>priv</code>, and Blood code uses zero <code>std.Unsafe</code>.</li><li><strong>Safe defaults:</strong> <code>ClientConfig.verify</code> defaults to <code>VerifyMode.VerifyPeer</code> and refuses empty <code>server_name</code>. <code>VerifyMode.InsecureSkipVerify</code> is an explicit opt-in for local test harnesses only. <code>ServerConfig.max_connections</code> defaults to <code>1024</code> (must be <code>&gt;= 1</code>), <code>Server</code> advertises <code>disable_active_migration</code>, and unread server events drop oldest once <code>65_536</code> are queued.</li><li><strong>Current scope &amp; limitations:</strong><ul><li>Targets QUIC v1 (<code>0x00000001</code>) over macOS and Linux (Windows <code>Link</code> block and Wasm are not supported).</li><li>Does not yet expose 0-RTT session resumption / early data, client certificates (mTLS), server Retry token issuance, or active client connection migration.</li><li><code>Server</code> is single-socket, single-threaded event-driven (<code>drive_once</code>); callers needing multi-core accept scaling should run multiple <code>Server</code> instances or shard connections above <code>Connection</code>.</li></ul></li><li><strong>Memory safety in <code>quic_shim.c</code>:</strong> TX stream queues use fixed-address 64 KiB chunks recycled via a per-connection freelist so pointers held by <code>ngtcp2</code> until <code>acked_stream_data_offset</code> never move or dangle; completed streams are unlinked and freed once closed and drained.</li></ul>
+<h2 id="interoperability">Interoperability</h2>
+<ul><li><strong>Interoperability:</strong> Verified bidirectionally over live loopback UDP with real X.509 ECDSA P-256 CA + hostname verification (<code>ALPN: h3</code>, concurrent bidi streams, uni control stream, 1 MiB bulk stream, RFC 9221 datagrams, graceful <code>CONNECTION_CLOSE</code>) against <strong>Quinn 0.11.12</strong> (<code>rustls 0.23.48</code> + <code>ring 0.17.14</code> + <code>tokio 1.54.1</code>) in both directions (<code>Blood Client -&gt; Quinn Server</code> and <code>Quinn Client -&gt; Blood Server</code>).</li></ul><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/quic/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/quic/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add quic</code><button type="button" data-copy="blood pkg add quic" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/quic" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Networking</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/quic" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Networking</h2></div><div class="grid g4"><article class="card pcard" data-name="grpc" data-desc="gRPC support." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/grpc/">grpc</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/grpc/">gRPC support.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add grpc</code><button type="button" data-copy="blood pkg add grpc" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="http" data-desc="HTTP client and server, routing, SSE and WebSocket." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/http/">http</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/http/">HTTP client and server, routing, SSE and WebSocket.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add http</code><button type="button" data-copy="blood pkg add http" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="jsonrpc" data-desc="Transport-independent JSON-RPC 2.0." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/jsonrpc/">jsonrpc</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/jsonrpc/">Transport-independent JSON-RPC 2.0.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add jsonrpc</code><button type="button" data-copy="blood pkg add jsonrpc" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="jwt" data-desc="JSON Web Tokens (cryptography, unaudited)." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/jwt/">jwt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/jwt/">JSON Web Tokens (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add jwt</code><button type="button" data-copy="blood pkg add jwt" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

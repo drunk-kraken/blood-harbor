@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tree_sitter · Blood Harbor</title>
+<meta name="description" content="tree_sitter: Tree-sitter parser runtime. Install with blood pkg add tree_sitter.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/tree_sitter/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="tree_sitter · Blood Harbor">
+<meta property="og:description" content="tree_sitter: Tree-sitter parser runtime. Install with blood pkg add tree_sitter.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/tree_sitter/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="tree_sitter · Blood Harbor">
+<meta name="twitter:description" content="tree_sitter: Tree-sitter parser runtime. Install with blood pkg add tree_sitter.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / tree_sitter</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">tree_sitter</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Tree-sitter parser runtime.</p></div>
+<div class="panel readme"><h1 id="tree_sitter">tree_sitter</h1>
+<p>An incremental GLR parser runtime for Tree-sitter ABI 14/15 <code>.bstb</code> v2 tables, building full concrete syntax trees for navigation, folding, structural editing, and syntax highlighting. Complements <code>pkg/syntax</code>, which is a lightweight, zero-allocation, line-oriented lexer for fast coloring without a tree.</p>
+<p><strong>Status:</strong> <code>alpha</code> · <code>deps: []</code> · zero <code>unsafe</code> · zero FFI · parsing and <code>query_new*_with_key</code> are pure; <code>query_new</code> / <code>query_new_bytes</code> need <code>std.sys.Random</code></p>
+<h2 id="quick-start">Quick start</h2>
+<pre><code class="language-blood">fn parse_and_edit(table_bytes: [u8], old_src: [u8], new_src: [u8]) -&gt; std.bytes.Bytes fails { tree_sitter.BadTable } {
+    let lang = tree_sitter.load_language(table_bytes)?
+    let p = tree_sitter.parser_new()
+    let _ = tree_sitter.parser_set_scanner(mut p, lang)
+
+    let tree = tree_sitter.parse_fresh(mut p, lang, old_src)
+    let old_root = tree_sitter.tree_root(tree) ?? return std.bytes.Bytes.new()
+
+    let edit = tree_sitter.InputEdit {
+        start_byte: 4,
+        old_end_byte: 5,
+        new_end_byte: 7,
+        start_point: tree_sitter.point_for_offset(old_src, 4),
+        old_end_point: tree_sitter.point_for_offset(old_src, 5),
+        new_end_point: tree_sitter.point_for_offset(new_src, 7),
+    }
+    let edited = tree_sitter.parser_edit_tree(mut p, mut tree, old_root, edit)
+    // Persistent COW reparse keeps `old_root` intact in `tree`; use `parse_incremental`
+    // instead when you no longer need prior snapshots and want suffix compaction.
+    let new_root = tree_sitter.parse_incremental_from(mut p, mut tree, lang, new_src, edited)
+
+    let out = std.bytes.Bytes.with_capacity(256)
+    tree_sitter.write_sexp_root(tree, new_root, lang, mut out)
+    out
+}</code></pre>
+<h2 id="supported-vs-missing">Supported vs Missing</h2>
+<table><thead><tr><th>Area</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>Full GLR split and merge</td><td>Supported</td><td>Flat deterministic stack (<code>det_stack</code>) promotes lazily to an arena-indexed GSS on shift/reduce or reduce/reduce conflicts and demotes once versions merge.</td></tr><tr><td>Dynamic precedence</td><td>Supported</td><td>Signed <code>i16</code> per-action <code>dynamic_precedence</code> with sparse parallel storage when a grammar uses it.</td></tr><tr><td>Tree-sitter ABI 14 &amp; 15 tables</td><td>Supported</td><td>Compact <code>.bstb</code> v2 binary loader (<code>load_language</code>) with dense expansion under <code>DENSE_TABLE_LIMIT</code> and <code>small_parse_table</code> fallback.</td></tr><tr><td>Load-time &amp; parse-time hardening</td><td>Supported</td><td><code>MAX_LARGE_TABLE_CELLS</code> (16M) cap, incremental RLE decode with expansion-bound check, empty non-EOF start rejection, <code>O(n)</code> prefix-sum Unicode range and <code>small_parse_table</code> validation, and zero-width step progress guards (<code>MAX_ZERO_WIDTH_STEPS = 4096</code>).</td></tr><tr><td>Keyword lexing &amp; reserved words</td><td>Supported</td><td><code>keyword_capture_token</code> extraction, <code>keyword_lex</code> DFA, and ABI 15 <code>reserved_word_set_id</code> filtering.</td></tr><tr><td><code>Point</code> (<code>TSPoint</code>) tracking</td><td>Supported</td><td>32-byte <code>Node</code> with inline sparse <code>PointExtent</code> (zero overhead for single-line nodes), <code>point_add</code>/<code>point_sub</code>/<code>point_sat_sub</code>/<code>point_for_offset</code>, and <code>write_points_root</code>.</td></tr><tr><td>Persistent COW edits &amp; reuse</td><td>Supported</td><td><code>parser_edit_tree</code> clones only the edited spine; <code>parse_incremental_from</code> preserves prior roots, while <code>parse_incremental</code> compacts live suffixes. Day-Stout-Warren balancing keeps repetition spines balanced.</td></tr><tr><td>External scanner interface</td><td>Supported</td><td><code>ExtScanner</code> dispatch with per-node serialized state across GLR forks, reuse, and compaction.</td></tr><tr><td>Upstream grammar parity</td><td>Supported</td><td>Verified byte-identical S-expressions against <code>libtree-sitter</code> on JSON (ABI 14), regex (ABI 15), C (ABI 15), and JavaScript (ABI 15).</td></tr><tr><td><code>TSQuery</code> engine</td><td>Supported</td><td>Iterative <code>.scm</code> query compiler (<code>query_new</code> / <code>query_new_bytes</code> keyed via <code>std.sys.Random</code>, plus pure deterministic <code>query_new_with_key</code> / <code>query_new_bytes_with_key</code> taking a <code>std.crypto.SipKey</code>) and lazy <code>QueryCursor</code> matcher (<code>query_cursor_next_match</code> / <code>query_cursor_next_capture</code>) with explicit depth/table/match limits, byte/point/containing ranges, <code>query_disable_pattern</code> / <code>query_disable_capture</code>, and zero-dep predicate evaluation (<code>query_eval_predicates</code>, with caller-supplied <code>TextMatcher</code> and <code>PropertyProvider</code> hooks for regex and property predicates).</td></tr><tr><td>Minimum-cost error recovery</td><td>Missing</td><td>Uses deterministic panic-mode fallback rather than full minimum-cost repair.</td></tr><tr><td>Non-contiguous included ranges</td><td>Missing</td><td>Parses a single contiguous byte slice (<code>[u8]</code>).</td></tr><tr><td>UTF-16 input</td><td>Missing</td><td>Expects UTF-8 byte slices.</td></tr><tr><td>Bundled external scanners beyond JS</td><td>Missing</td><td>Only the pure-Blood JavaScript scanner is bundled; other grammars requiring external scanners return <code>false</code> from <code>parser_set_scanner</code>.</td></tr><tr><td>Runtime grammar compilation</td><td>Missing</td><td>Grammars must be pre-extracted into <code>.bstb</code> v2 tables ahead of time.</td></tr></tbody></table>
+<h2 id="choosing-between-pkgtree_sitter-and-pkgsyntax">Choosing between <code>pkg/tree_sitter</code> and <code>pkg/syntax</code></h2>
+<p>Use <code>pkg/tree_sitter</code> when you need a concrete syntax tree, named/field-indexed nodes, incremental reparsing after edits, code folding, or structural navigation. Use <code>pkg/syntax</code> when you only need fast, single-pass, line-oriented token tones for display.</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/tree_sitter/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/tree_sitter/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add tree_sitter</code><button type="button" data-copy="blood pkg add tree_sitter" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/tree_sitter" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Text and search</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/tree_sitter" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Text and search</h2></div><div class="grid g4"><article class="card pcard" data-name="ansi" data-desc="Terminal control sequence scanner shared by renderers and the TTY host." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/ansi/">ansi</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/ansi/">Terminal control sequence scanner shared by renderers and the TTY host.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add ansi</code><button type="button" data-copy="blood pkg add ansi" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="diff" data-desc="Compare bytes, write and apply unified patches." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/diff/">diff</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/diff/">Compare bytes, write and apply unified patches.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add diff</code><button type="button" data-copy="blood pkg add diff" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="fuzzy" data-desc="Scored Smith-Waterman fuzzy matcher and ranker for pickers." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/fuzzy/">fuzzy</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/fuzzy/">Scored Smith-Waterman fuzzy matcher and ranker for pickers.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add fuzzy</code><button type="button" data-copy="blood pkg add fuzzy" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="grammar" data-desc="Constrained decoding with JSON Schema, regex and EBNF grammars." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/grammar/">grammar</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/grammar/">Constrained decoding with JSON Schema, regex and EBNF grammars.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add grammar</code><button type="button" data-copy="blood pkg add grammar" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

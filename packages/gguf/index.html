@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gguf · Blood Harbor</title>
+<meta name="description" content="gguf: GGUF v2/v3 header, metadata and tensor-table reader. Install with blood pkg add gguf.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/gguf/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="gguf · Blood Harbor">
+<meta property="og:description" content="gguf: GGUF v2/v3 header, metadata and tensor-table reader. Install with blood pkg add gguf.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/gguf/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="gguf · Blood Harbor">
+<meta name="twitter:description" content="gguf: GGUF v2/v3 header, metadata and tensor-table reader. Install with blood pkg add gguf.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / gguf</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">gguf</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">GGUF v2/v3 header, metadata and tensor-table reader.</p></div>
+<div class="panel readme"><h1 id="gguf">gguf</h1>
+<p>Pure-Blood, zero-copy GGUF v2/v3 header, KV metadata, and tensor-table validator and reader (<code>namespace gguf</code>, <code>caps: []</code>, zero <code>unsafe</code>, zero FFI, zero dependencies). <code>inspect</code>, tensor lookup/iteration, and all KV readers except <code>Span.to_str</code>, <code>KvEntry.to_str</code>, and <code>get_str</code> allocate zero heap memory (verified with <code>@budget(max_heap_allocs: 0)</code> test wrappers in <code>gguf_tests.blood</code>).</p>
+<p>Every read is bounds-checked and integer-overflow-safe against <code>u64</code> wraparound, nested array depth bombs, excessive counts/lengths, invalid booleans, non-power-of-two alignments, and malformed tensor descriptors. Callers pass a <code>[u8]</code> slice (full file or leading header prefix) and receive typed values or <code>None</code> instead of traps.</p>
+<h2 id="files">Files</h2>
+<ul><li><code>gguf.blood</code> — wire constants and safety limits (<code>MAGIC_LE</code>, <code>DEFAULT_ALIGNMENT</code>, <code>MAX_TENSORS</code>, <code>MAX_KV</code>, <code>MAX_ARRAY_DEPTH</code>, <code>MAX_ARRAY_LEN</code>, <code>MAX_STR_LEN</code>, <code>MAX_DIMS</code>, <code>MAX_GGML_TYPE</code>), core types (<code>Status</code>, <code>ValueType</code>, <code>Span</code>, <code>BlockLayout</code>, <code>Info</code>, <code>TensorInfo</code>), <code>block_layout</code>, <code>inspect</code>, <code>inspect_strict</code>, and zero-allocation tensor iteration/lookup (<code>TensorIter</code>, <code>find_tensor</code>, <code>find_tensor_bytes</code>, <code>tensor_data_span</code>).</li><li><code>gguf_kv.blood</code> — zero-allocation KV metadata streaming, lookup, and decoding (<code>KvEntry</code> with <code>as_*</code> / <code>to_str</code> decoders, <code>ArrayInfo</code>, <code>StrRead</code>, <code>KvIter</code>, <code>find_kv</code>, <code>find_kv_bytes</code>, <code>get_u8</code>, <code>get_i8</code>, <code>get_u16</code>, <code>get_i16</code>, <code>get_u32</code>, <code>get_i32</code>, <code>get_u64</code>, <code>get_i64</code>, <code>get_f32</code>, <code>get_f64</code>, <code>get_bool</code>, <code>get_str_span</code>, <code>get_str</code>, <code>get_array_info</code>, <code>read_str_span</code>, <code>skip_value</code>).</li><li><code>gguf_tests.blood</code> — unit, truncation, adversarial-limit, KV-decoding/iteration, tensor-lookup/iteration, zero-allocation budget, and seeded mutated-header tests.</li></ul>
+<h2 id="notes">Notes</h2>
+<ul><li><code>inspect(buf, file_size)</code> returns <code>Status.Ok</code> when the header, KV metadata, and full tensor table are valid (and fit within <code>file_size</code> when non-zero; pass <code>0</code> when inspecting a standalone header buffer without a known file size). <code>Status.NeedMoreBytes</code> indicates the prefix is valid so far and preserves <code>version</code>, <code>tensor_count</code>, <code>kv_count</code>, <code>kv_parsed</code>, <code>tensor_table_offset</code> (once all KV entries are parsed), <code>tensors_checked</code>, and any already-read <code>general.*</code> fields.</li><li><code>TensorInfo.dims</code> stores up to <code>MAX_DIMS</code> (4) extents with unused trailing entries (<code>&gt;= n_dims</code>) set to <code>1</code> (matching <code>ggml</code>'s <code>ne[4]</code> convention). <code>TensorIter.new(info)</code> and <code>KvIter.new(info)</code> return empty iterators when <code>info.status != Status.Ok</code> and fuse to <code>None</code> on exhaustion or truncated/malformed input. <code>tensor_data_span(info, t)</code> computes the overflow-checked absolute payload <code>Span</code> (<code>info.data_offset + t.offset</code>, <code>t.byte_len</code>) for slicing via <code>Span.slice</code>.</li><li><code>KvIter.next</code> skips the previous entry's value payload lazily on the following call so stopping early on a match (as in <code>find_kv_bytes</code>) does not scan a large matched array.</li><li><code>Span.to_str</code>, <code>KvEntry.to_str</code>, and <code>get_str</code> validate UTF-8 via <code>std.text.from_utf8_slice</code> and return an owned <code>str</code> (or <code>None</code> on invalid UTF-8). All other readers allocate nothing; <code>get_str_span</code> / <code>KvEntry.as_str_span</code> return a byte <code>Span</code> into <code>buf</code>.</li><li><code>get_u8</code>, <code>get_u16</code>, <code>get_u32</code>, and <code>get_u64</code> (and matching <code>KvEntry.as_*</code>) accept the matching unsigned tag or a non-negative same-width signed tag; <code>get_i8</code>, <code>get_i16</code>, <code>get_i32</code>, and <code>get_i64</code> (and matching <code>KvEntry.as_*</code>) accept the matching signed tag or a same-width unsigned tag that fits without overflow.</li><li><code>get_array_info</code> validates the array header (<code>elem_type</code> and <code>count &lt;= MAX_ARRAY_LEN</code>) in O(1) without scanning element payloads; iterate string arrays with <code>read_str_span</code> or skip values with <code>skip_value</code>.</li><li><code>inspect</code> permits unordered or overlapping tensor data offsets, duplicate tensor names, and nested arrays up to <code>MAX_ARRAY_DEPTH</code> (4) while remaining strictly zero-allocation. Duplicate or wrongly typed reserved <code>general.*</code> keys (<code>general.architecture</code>, <code>general.name</code>, <code>general.alignment</code>, <code>general.file_type</code>) are rejected.</li><li><code>inspect_strict(buf, file_size)</code> enforces the additional <code>ggml</code> <code>gguf.cpp</code> header/layout rules: rejects empty, NUL-containing, or duplicate KV keys (<code>Status.BadType</code>); rejects nested arrays including empty <code>Array</code>-of-<code>Array</code> headers (<code>Status.LimitExceeded</code>); rejects tensor names <code>&gt; 63</code> bytes (<code>STRICT_MAX_TENSOR_NAME_LEN</code>, i.e. <code>GGML_MAX_NAME - 1</code>) or containing a NUL byte (<code>Status.BadTensor</code>); rejects duplicate tensor names (<code>Status.BadTensor</code>); requires each tensor offset to equal <code>align_up(prev_end, alignment)</code> starting from <code>0</code> (<code>Status.BadTensor</code>); and requires <code>file_size</code> (when non-zero) to include the final tensor's alignment padding without <code>u64</code> overflow (<code>Status.TruncatedFile</code>). Unlike <code>inspect</code>, it allocates temporary span <code>Vec</code>s (plus <code>std.slice.sort_by</code> scratch for large counts) proportional to parsed KV entries and tensor descriptors (nothing when counts are <code>0</code>). It does not check UTF-8 validity of non-reserved strings or future <code>ggml</code>-specific tensor semantics.</li></ul>
+<h2 id="tests">Tests</h2>
+<pre><code class="language-sh">blood check pkg/gguf/
+blood test pkg/gguf/gguf_tests.blood --engine native
+blood lint pkg/gguf/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/gguf/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/gguf/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add gguf</code><button type="button" data-copy="blood pkg add gguf" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/gguf" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Data formats</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/gguf" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Data formats</h2></div><div class="grid g4"><article class="card pcard" data-name="arrow" data-desc="Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/arrow/">arrow</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/arrow/">Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add arrow</code><button type="button" data-copy="blood pkg add arrow" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cbor" data-desc="RFC 8949 CBOR encoder and bounded decoder." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cbor/">cbor</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cbor/">RFC 8949 CBOR encoder and bounded decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add cbor</code><button type="button" data-copy="blood pkg add cbor" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="config" data-desc=".env and TOML configuration with provenance and layered merging." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/config/">config</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/config/">.env and TOML configuration with provenance and layered merging.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add config</code><button type="button" data-copy="blood pkg add config" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="csv" data-desc="Byte-oriented CSV and TSV reader and writer." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/csv/">csv</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/csv/">Byte-oriented CSV and TSV reader and writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add csv</code><button type="button" data-copy="blood pkg add csv" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

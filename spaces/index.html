@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spaces · Blood Harbor</title>
+<meta name="description" content="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/spaces/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Spaces · Blood Harbor">
+<meta property="og:description" content="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/spaces/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Spaces · Blood Harbor">
+<meta name="twitter:description" content="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../packages/">Packages</a><a href="../spaces/" class="on">Spaces</a><a href="../examples/">Examples</a><a href="../kits/">Kits</a><a href="../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<h1>Spaces</h1>
+<p class="lead">Playable Blood demos that run in the browser. Board one, poke around, then read the source.</p>
+<div class="toolbar">
+<div class="search"><span class="ico" aria-hidden="true"></span><input id="space-search" type="search" placeholder="Filter Spaces" autocomplete="off" aria-label="Filter Spaces"></div>
+<div class="chips"><button class="chip on" data-filter-space="all">All</button><button class="chip" data-filter-space="ours">By The Drunk Kraken</button><button class="chip" data-filter-space="community">Community</button></div>
+</div>
+<p class="count" id="space-count"></p>
+<div class="grid g3" id="space-list"><article class="space" data-name="Angiogen" data-desc="A slime mold grown in Blood. Tens of thousands of agents in a 47 KB WebAssembly module. Drag to feed it and swap its genome with provide." data-kind="ours" data-author="The Drunk Kraken" data-tags="simulation,wasm,effects">
+<a class="thumb" href="https://drunk-kraken.github.io/angiogen/" rel="noopener noreferrer" target="_blank"><img src="../assets/thumbs/angiogen.jpg" alt="Angiogen thumbnail" loading="lazy"></a>
+<div class="body"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>Angiogen</h3><span class="pill fp">By The Drunk Kraken</span></div>
+<p>A slime mold grown in Blood. Tens of thousands of agents in a 47 KB WebAssembly module. Drag to feed it and swap its genome with provide.</p>
+<div class="meta"><span>by The Drunk Kraken</span><span class="pill cat">simulation</span><span class="pill cat">wasm</span><span class="pill cat">effects</span></div>
+<div class="actions"><a class="btn primary" href="../spaces/angiogen/"><span class="tri"></span>Play</a><a class="btn" href="https://github.com/drunk-kraken/angiogen" rel="noopener noreferrer">Source</a></div></div>
+</article><article class="space" data-name="Ghosthold" data-desc="A first-person 3D game written in Blood. Take the helm of a ghost ship hold, grab five cursed coins, banish the ghosts, and escape through the hatch." data-kind="ours" data-author="The Drunk Kraken" data-tags="game,3d,raycaster">
+<a class="thumb" href="https://drunk-kraken.github.io/ghosthold/" rel="noopener noreferrer" target="_blank"><img src="../assets/thumbs/ghosthold.jpg" alt="Ghosthold thumbnail" loading="lazy"></a>
+<div class="body"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>Ghosthold</h3><span class="pill fp">By The Drunk Kraken</span></div>
+<p>A first-person 3D game written in Blood. Take the helm of a ghost ship hold, grab five cursed coins, banish the ghosts, and escape through the hatch.</p>
+<div class="meta"><span>by The Drunk Kraken</span><span class="pill cat">game</span><span class="pill cat">3d</span><span class="pill cat">raycaster</span></div>
+<div class="actions"><a class="btn primary" href="../spaces/ghosthold/"><span class="tri"></span>Play</a><a class="btn" href="https://github.com/drunk-kraken/ghosthold" rel="noopener noreferrer">Source</a></div></div>
+</article><article class="space" data-name="Bloodopolis" data-desc="The city simulation of 1989, written anew in Blood. A thousand living cities in one browser tab, with mayors written by AIs." data-kind="community" data-author="SuarezPM" data-tags="game,simulation,wasm">
+<a class="thumb" href="https://bloodopolis.vercel.app" rel="noopener noreferrer" target="_blank"><img src="../assets/thumbs/bloodopolis.jpg" alt="Bloodopolis thumbnail" loading="lazy"></a>
+<div class="body"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>Bloodopolis</h3><span class="pill com">Community</span></div>
+<p>The city simulation of 1989, written anew in Blood. A thousand living cities in one browser tab, with mayors written by AIs.</p>
+<div class="meta"><span>by SuarezPM</span><span class="pill cat">game</span><span class="pill cat">simulation</span><span class="pill cat">wasm</span></div>
+<div class="actions"><a class="btn primary" href="https://bloodopolis.vercel.app" target="_blank" rel="noopener noreferrer"><span class="tri"></span>Play</a><a class="btn" href="https://github.com/SuarezPM/bloodopolis" rel="noopener noreferrer">Source</a></div></div>
+</article><article class="space" data-name="BloodMesh" data-desc="Reconstructs photos one shape at a time in the browser, using a Blood search engine compiled to WebAssembly." data-kind="community" data-author="saahiyo" data-tags="graphics,wasm">
+<a class="thumb" href="https://bloodmesh.pages.dev" rel="noopener noreferrer" target="_blank"><img src="../assets/thumbs/bloodmesh.jpg" alt="BloodMesh thumbnail" loading="lazy"></a>
+<div class="body"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>BloodMesh</h3><span class="pill com">Community</span></div>
+<p>Reconstructs photos one shape at a time in the browser, using a Blood search engine compiled to WebAssembly.</p>
+<div class="meta"><span>by saahiyo</span><span class="pill cat">graphics</span><span class="pill cat">wasm</span></div>
+<div class="actions"><a class="btn primary" href="https://bloodmesh.pages.dev" target="_blank" rel="noopener noreferrer"><span class="tri"></span>Play</a><a class="btn" href="https://github.com/saahiyo/BloodMesh" rel="noopener noreferrer">Source</a></div></div>
+</article><article class="space" data-name="BloodDOOM" data-desc="A DOOM .wad engine written in pure Blood, running in the browser as zero-import WebAssembly." data-kind="community" data-author="ilyasakin" data-tags="game,wasm">
+<a class="thumb" href="https://ilyasakin.dev/blooddoom" rel="noopener noreferrer" target="_blank"><img src="../assets/thumbs/blooddoom.jpg" alt="BloodDOOM thumbnail" loading="lazy"></a>
+<div class="body"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>BloodDOOM</h3><span class="pill com">Community</span></div>
+<p>A DOOM .wad engine written in pure Blood, running in the browser as zero-import WebAssembly.</p>
+<div class="meta"><span>by ilyasakin</span><span class="pill cat">game</span><span class="pill cat">wasm</span></div>
+<div class="actions"><a class="btn primary" href="https://ilyasakin.dev/blooddoom" target="_blank" rel="noopener noreferrer"><span class="tri"></span>Play</a><a class="btn" href="https://github.com/ilyasakin/blooddoom" rel="noopener noreferrer">Source</a></div></div>
+</article><article class="space" data-name="Vita" data-desc="Conway&#x27;s Game of Life in WebAssembly, with a Go engine and a Blood engine you can switch between." data-kind="community" data-author="acifani" data-tags="simulation,wasm">
+<a class="thumb" href="https://acifani.github.io/vita/" rel="noopener noreferrer" target="_blank"><img src="../assets/thumbs/vita.jpg" alt="Vita thumbnail" loading="lazy"></a>
+<div class="body"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>Vita</h3><span class="pill com">Community</span></div>
+<p>Conway&#x27;s Game of Life in WebAssembly, with a Go engine and a Blood engine you can switch between.</p>
+<div class="meta"><span>by acifani</span><span class="pill cat">simulation</span><span class="pill cat">wasm</span></div>
+<div class="actions"><a class="btn primary" href="https://acifani.github.io/vita/" target="_blank" rel="noopener noreferrer"><span class="tri"></span>Play</a><a class="btn" href="https://github.com/acifani/vita" rel="noopener noreferrer">Source</a></div></div>
+</article></div>
+<p class="note" style="margin-top:18px">Community Spaces belong to their authors and open on their own sites. Built a Blood demo that runs in the browser? <a href="../submit/">Add it.</a></p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

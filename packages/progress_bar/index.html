@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>progress_bar · Blood Harbor</title>
+<meta name="description" content="progress_bar: Progress bars and spinners for the terminal. Install with blood pkg add github:satyakwok/progress_bar@v0.1.0.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/progress_bar/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="progress_bar · Blood Harbor">
+<meta property="og:description" content="progress_bar: Progress bars and spinners for the terminal. Install with blood pkg add github:satyakwok/progress_bar@v0.1.0.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/progress_bar/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="progress_bar · Blood Harbor">
+<meta name="twitter:description" content="progress_bar: Progress bars and spinners for the terminal. Install with blood pkg add github:satyakwok/progress_bar@v0.1.0.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / progress_bar</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">progress_bar</h1><span class="pill com">Community</span></div><p class="lead" style="margin:6px 0 0">Progress bars and spinners for the terminal.</p></div>
+<div class="panel readme"><h1 id="progress_bar">progress_bar</h1>
+<p>Progress bars and spinners for the terminal. For <a href="https://github.com/anomalyco/blood" rel="noopener noreferrer">Blood</a>.</p>
+<h2 id="what-you-get">What you get</h2>
+<pre><code class="language-text">Halfway there
+Download  [============================]  100%  50 MB/50 MB  in 4s
+Search     420  in 2s
+Parse    [====================&gt;       ]   76%  46/60  33/s  1s left
+Compile  [=========&gt;                  ]   37%  34/90  24/s  3s left
+Link     [=============&gt;              ]   50%  20/40  14/s  2s left</code></pre>
+<p>This is <code>blood run demo.main</code> in a terminal of 90 columns, while its three tasks still run. In a file or a pipe the same program writes this:</p>
+<pre><code class="language-text">Halfway there
+Download  100%  50 MB/50 MB  in 4s
+Search  420  in 2s
+Parse  100%  60/60  in 1s
+Link  100%  40/40  in 2s
+Compile  100%  90/90  in 3s</code></pre>
+<h2 id="install">Install</h2>
+<pre><code class="language-sh">blood pkg add github:satyakwok/progress_bar@v0.1.0 --caps Clock,Stdio,Tty</code></pre>
+<p>The library needs three capabilities: the clock, standard error, and the size of the terminal. It cannot touch files or the network, and the compiler checks that. It has no dependencies.</p>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">namespace short
+
+pub fn main() needs { std.sys.Clock, std.sys.Stdio, std.sys.Tty } {
+    let bar = progress_bar.Bar.start(50, label: "Copy")
+    defer bar.finish()
+    for _ in 0..50 {
+        std.sys.Clock.sleep(std.time.millis(40))
+        bar.add(1)
+    }
+}</code></pre>
+<p>Run it with <code>blood run short.main</code>. A test compares this block with <code>examples/short/main.blood</code>.</p>
+<p>Forgetting <code>finish</code> is a compile error. <code>defer bar.finish()</code> covers every way out of the function.</p>
+<h2 id="api">API</h2>
+<table><thead><tr><th>Call</th><th>What it does</th></tr></thead><tbody><tr><td><code>Bar.start(total, label: "Copy", unit: .Bytes)</code></td><td>starts a bar</td></tr><tr><td><code>Bar.spinner(label: "Search")</code></td><td>starts a spinner, when the total is not known</td></tr><tr><td><code>bar.add(n)</code>, <code>bar.set(done)</code></td><td>moves it, <code>set</code> may go back</td></tr><tr><td><code>bar.done()</code></td><td>what is done so far</td></tr><tr><td><code>bar.tick()</code></td><td>draws again while you wait</td></tr><tr><td><code>bar.set_total(n)</code>, <code>bar.set_label(s)</code></td><td>changes it, a spinner with a total becomes a bar</td></tr><tr><td><code>bar.print(text)</code></td><td>writes a line above the bar</td></tr><tr><td><code>bar.finish()</code></td><td>ends it and leaves the real numbers, also at 40%</td></tr><tr><td><code>bar.clear()</code></td><td>ends it and takes it off the terminal</td></tr><tr><td><code>Bars.start()</code></td><td>starts a group of lines</td></tr><tr><td><code>bars.bar(total, label: "a")</code>, <code>bars.spinner(label: "b")</code></td><td>adds a line, returns a <code>Line</code></td></tr><tr><td><code>bars.add(line, n)</code>, <code>bars.set(line, done)</code></td><td>moves one line</td></tr><tr><td><code>bars.set_total(line, n)</code>, <code>bars.set_label(line, s)</code></td><td>changes one line</td></tr><tr><td><code>bars.end(line)</code></td><td>ends one line, its time stops</td></tr><tr><td><code>bars.tick()</code>, <code>bars.print(text)</code>, <code>bars.finish()</code>, <code>bars.clear()</code></td><td>the same as for <code>Bar</code></td></tr><tr><td><code>format_bytes(n)</code>, <code>format_duration(secs)</code></td><td><code>4.2 MB</code>, <code>3m 05s</code></td></tr></tbody></table>
+<p>Options come last and all have a default: <code>label</code>, <code>unit</code> (<code>.Count</code> or <code>.Bytes</code>) and, for <code>Bar</code>, <code>draw</code>. <code>Bars.start(.Never)</code> sets it for a group.</p>
+<p>Tasks can share <code>Bars</code> in a <code>std.sync.Mutex</code>. See <a href="https://github.com/satyakwok/progress_bar/blob/v0.1.0/examples/demo/main.blood" rel="noopener noreferrer">examples/demo</a>.</p>
+<h2 id="how-it-behaves">How it behaves</h2>
+<ul><li>Everything goes to standard error, so standard output stays clean.</li><li>It draws at most once in 100 ms. <code>print</code>, <code>finish</code> and <code>clear</code> do not wait.</li><li>Without a terminal it writes one plain line per bar, when the bar ends, and no escape codes. With <code>draw: .Never</code> only <code>print</code> writes.</li><li>No call can fail. If standard error breaks, the drawing stops and your program goes on.</li><li>The rate looks back about 10 seconds, so it falls when work stops. That needs calls: use <code>tick</code> while you wait.</li><li>In a narrow window parts go from the right. The percent stays.</li><li>With more bars than rows, running bars go before ended ones. The others do not show, also not after <code>finish</code>.</li><li>Control characters in a label become spaces. Text for <code>print</code> is written as it is.</li><li>Bytes go in steps of 1000 and round down.</li></ul>
+<h2 id="when-not-to-use-it">When not to use it</h2>
+<ul><li>You draw the full screen. Use the <code>tui</code> package of Blood.</li><li>Other code writes to the terminal at the same time. Send that text through <code>print</code>, or it will mix with the bars.</li><li>The terminal cannot do escape codes (<code>TERM=dumb</code>). The library does not look at <code>TERM</code>. Use <code>draw: .Never</code>.</li></ul>
+<h2 id="what-is-tested">What is tested</h2>
+<p>Run <code>blood check</code>, <code>blood test</code> and <code>blood lint</code>. The tests cover the exact lines, every width from 20 to 130 columns, the draw limit, a broken standard error, more bars than rows, labels with escape codes, and tasks that share bars. The demo was looked at in tmux at 90 and 45 columns, and through <code>cat</code>.</p>
+<p>Not tested: Windows, macOS, and terminals other than tmux. The size of the window is read once, at the start. If you make it narrower later, lines are cut at the edge.</p>
+<p>Tested on Blood 0.0.23.</p>
+<p>Experimental: Blood is pre-alpha and may break this.</p>
+<p>See <a href="https://github.com/satyakwok/progress_bar/blob/v0.1.0/CONTRIBUTING.md" rel="noopener noreferrer">CONTRIBUTING.md</a> to send a change and <a href="https://github.com/satyakwok/progress_bar/blob/v0.1.0/SECURITY.md" rel="noopener noreferrer">SECURITY.md</a> to report a security problem.</p>
+<h2 id="license">License</h2>
+<p>MIT</p><p class="note">README from <a href="https://github.com/satyakwok/progress_bar/blob/v0.1.0/README.md" rel="noopener noreferrer">satyakwok/progress_bar/blob/v0.1.0/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add github:satyakwok/progress_bar@v0.1.0</code><button type="button" data-copy="blood pkg add github:satyakwok/progress_bar@v0.1.0" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>Community</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/satyakwok/progress_bar" rel="noopener noreferrer">satyakwok/progress_bar</a></span></div><div class="kv"><span>Pin</span><span><code>v0.1.0</code></span></div><div class="kv"><span>GitHub stars</span><span>1</span></div><div class="kv"><span>Last push</span><span>2026-12-25</span></div><div class="kv"><span>Category</span><span>Community</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/satyakwok/progress_bar" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Community</h2></div><div class="grid g4"><article class="card pcard" data-name="humanize" data-desc="Numbers, byte sizes, durations and times as readable text." data-kind="community" data-cat="Community" data-repo="infinitytmbots/humanize.blood" data-stars="7" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/humanize/">humanize</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/humanize/">Numbers, byte sizes, durations and times as readable text.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/humanize.blood">★ 7</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize</code><button type="button" data-copy="blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="amqp" data-desc="RabbitMQ and AMQP 0-9-1 client." data-kind="community" data-cat="Community" data-repo="infinitytmbots/amqp.blood" data-stars="2" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/amqp/">amqp</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/amqp/">RabbitMQ and AMQP 0-9-1 client.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/amqp.blood">★ 2</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp</code><button type="button" data-copy="blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="aorte" data-desc="CLI layer: man pages, completions, config provenance and argv scanning." data-kind="community" data-cat="Community" data-repo="elcoosp/aorte" data-stars="1" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/aorte/">aorte</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/aorte/">CLI layer: man pages, completions, config provenance and argv scanning.</a></p>
+<div class="meta"><span>Apache-2.0 OR MIT</span><span title="GitHub stars on elcoosp/aorte">★ 1</span></div>
+<div class="cmd"><code>blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte</code><button type="button" data-copy="blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="batatui" data-desc="Terminal UI library, a rewrite of Ratatui." data-kind="community" data-cat="Community" data-repo="orhun/batatui" data-stars="101" data-updated="2026-12-23">
+<div class="row1"><h3><a href="../../packages/batatui/">batatui</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/batatui/">Terminal UI library, a rewrite of Ratatui.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on orhun/batatui">★ 101</span></div>
+<div class="cmd"><code>blood pkg add github:orhun/batatui@v0.1.0</code><button type="button" data-copy="blood pkg add github:orhun/batatui@v0.1.0" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

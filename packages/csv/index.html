@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>csv · Blood Harbor</title>
+<meta name="description" content="csv: Byte-oriented CSV and TSV reader and writer. Install with blood pkg add csv.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/csv/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="csv · Blood Harbor">
+<meta property="og:description" content="csv: Byte-oriented CSV and TSV reader and writer. Install with blood pkg add csv.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/csv/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="csv · Blood Harbor">
+<meta name="twitter:description" content="csv: Byte-oriented CSV and TSV reader and writer. Install with blood pkg add csv.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / csv</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">csv</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Byte-oriented CSV and TSV reader and writer.</p></div>
+<div class="panel readme"><h1 id="csv">csv</h1>
+<p>A byte-oriented CSV and TSV reader and writer in pure Blood (<code>caps: []</code>). Pass a slice for in-memory data or feed chunks from a file, pipe, or socket. No UTF-8 conversion is required. Pick an API by how long the fields need to live.</p>
+<h2 id="read-one-record-at-a-time">Read one record at a time</h2>
+<p>Use an <code>OwnedRecord</code> to keep decoded bytes beyond the next read. It reuses one backing buffer and a table of offsets; <code>field(i)</code> returns a view. Check <code>i &lt; rec.len()</code> if you need to distinguish a missing column from an empty one. <code>raw()</code> includes delimiters and outer quotes but excludes the record terminator. Only a successful pull replaces the previous record.</p>
+<pre><code class="language-blood">let opts = csv.Options.rfc4180()
+let cur = csv.Cursor.new(csv.bom_len(data), 1)
+let rec = csv.OwnedRecord.new()
+let out = std.bytes.Bytes.new()
+while cur.next_record(data, opts, mut rec)? is .Some(row) {
+    if row.fields &gt;= 2 { csv.write_record(mut out, rec, csv.Options.tsv()) }
+}</code></pre>
+<p>A <code>Cursor</code> caches structural masks. Use it with the <strong>same immutable input</strong> until EOF. For a new buffer create a new cursor, or use <code>parse_record</code> / <code>parse_row</code> at a known byte offset. <code>Row.next</code> is the next byte offset; <code>Row.line</code> is the next physical line number.</p>
+<h2 id="feed-arbitrary-chunks">Feed arbitrary chunks</h2>
+<p>A split <code>""</code>, split CRLF, or newline inside quotes needs no special handling by the caller. Drain after each <code>feed</code>, call <code>finish</code> once, then drain the last unterminated record. This example also skips whole comment lines. Omit <code>skip_comments</code> for ordinary CSV.</p>
+<pre><code class="language-blood">let r = csv.StreamReader.new(csv.Options { delimiter: ';', strict_quotes: true })
+let rec = csv.OwnedRecord.new()
+for chunk in chunks {
+    r.feed(chunk)
+    while r.skip_comments('#') &amp;&amp; r.next_record(mut rec)? is .Row { .. } {
+        csv.write_record(mut out, rec, csv.Options.rfc4180())
+    }
+}
+r.finish()
+while r.skip_comments('#') &amp;&amp; r.next_record(mut rec)? is .Row { .. } {
+    csv.write_record(mut out, rec, csv.Options.rfc4180())
+}</code></pre>
+<ul><li><code>NeedMore</code> means feed more bytes or signal EOF; <code>Eof</code> is final. <code>skip_comments</code> returns false when it needs more input. Call it <strong>before each pull</strong> with the same marker. It checks only the very first byte of a record, never a line inside a quoted field. It discards comment fragments as they arrive, including malformed quotes. Choose a marker distinct from the delimiter, quote, CR and LF. It is an input convention; writers emit ordinary CSV.</li><li>For counts, sum <code>r.feed_count(chunk)?</code> and <strong>add <code>r.finish_count()?</code></strong>. These are incremental counts. <code>count_rows(data, opts)</code> handles one complete slice. <code>count_rows_prefix</code> returns the safe cut point and physical line for callers that manage their own carry buffer.</li><li>Sinks implementing <code>PlainSink + QuotedSink + FieldSink</code> can use <code>feed_projected</code> to accelerate complete LF batches: quote-free runs without CR try <code>PlainSink</code> first (128+ bytes), and if <code>PlainSink</code> declines or does not apply, <code>QuotedSink</code> handles LF-only runs (65+ bytes, quoted or quote-free, rolling back via <code>rollback_row</code> on CR, errors, or partial tails). Either fast path can be skipped by returning <code>false</code> from <code>accepts</code> or <code>accepts_quoted</code>. <code>next_column</code> is the zero-based target for the current row on <code>PlainSink</code> (<code>next_quoted_col</code> on <code>QuotedSink</code>); return <code>.None</code> to skip its remaining cells. <code>on_plain_row</code> receives the original bytes including LF even for blanks. Rejected batches, split records and other dialects follow the ordinary field callbacks.</li><li>For a <code>FieldSink</code>, use <code>feed_sink</code> and <code>finish_sink</code>. They scan complete chunks directly and carry incomplete records. <code>drain_sink</code> processes bytes already buffered. <code>scan_row</code> delivers just one complete row. <code>unescape</code> requests decoded bytes, otherwise doubled quotes are raw.</li><li><code>consumed_bytes()</code> is absolute. Streaming spans and <code>Row.next</code> index the current buffer, <strong>not</strong> the original file. Read <code>r.buffer()</code> before feeding or draining again.</li><li>Memory depends on chunk size, the largest pending record, and scratch space for fields. Reused buffers keep their high-water capacity. Flush your own output regularly, too.</li></ul>
+<h2 id="borrow-spans-instead">Borrow spans instead</h2>
+<p>For projections, <code>Cursor.next_row</code> reuses a <code>Vec&lt;csv.FieldSpan&gt;</code>. <code>for_each_row</code> and <code>scan_rows</code> batch rows on the stack, spilling for wide records. Plain and quoted spans borrow the input without allocating field strings. <code>FieldSpan.slice(data)</code> excludes outer quotes and returns an empty view for invalid bounds. For <code>Quoting.Escaped</code>, use <code>unescape_into</code> or <code>unescape_to_slice</code> to collapse doubled quotes. Pass the latter at least as much space as the raw field.</p>
+<pre><code class="language-blood">let spans: Vec&lt;csv.FieldSpan&gt; = []
+let cur = csv.Cursor.new(0, 1)
+while cur.next_row(data, opts, mut spans)? is .Some(row) {
+    if row.fields &gt; 0 { csv.write_row(mut out, data, spans, opts) }
+}</code></pre>
+<p><code>write_row</code> accepts a span slice (including a borrowed <code>RowSink</code> batch) and uses the original quote byte. <code>write_record</code> transcodes decoded data into any dialect. Both use LF and distinguish a blank row from a single empty field (<code>""</code>). <code>write_field</code> accepts decoded bytes; <code>write_span</code> accepts a parsed span. They append one field without delimiters or terminators.</p>
+<p>For whole-buffer callbacks, use <code>for_each_record</code> for decoded records, <code>scan_all</code> / <code>fold_all</code> for <code>FieldSink</code>, or <code>scan_rows</code> / <code>fold_rows</code> for <code>RowSink</code>. The folds return <code>(ScanStats, S)</code>. <code>NoopSink</code> validates without storing fields. Whole-buffer field callbacks can precede a later error in that row; use a streaming pull when only complete records may be published.</p>
+<h2 id="dialect-and-errors">Dialect and errors</h2>
+<p><code>Options.rfc4180()</code> uses comma and <code>"</code>, <code>Options.tsv()</code> uses tab and <code>"</code>. Both default to <strong>permissive quotes</strong>. Set <code>strict_quotes: true</code> to reject bare quotes in plain fields and text after a closing quote. Permissive mode preserves those malformed fields literally, including the outer quotes in <code>"a"tail</code>. Unclosed quoted fields are always errors at EOF. Delimiter and quote must be distinct single bytes other than CR and LF.</p>
+<p>LF, CRLF and bare CR terminate records; inside quotes they are preserved byte for byte. Empty input has zero records. A blank line has zero fields; a final delimiter adds an empty field. Ragged rows are allowed. The default limits are 16 MiB of raw field contents (doubled quotes count twice, outer quotes excluded) and 65,536 fields per record. Override <code>max_field_bytes</code> or <code>max_fields_per_row</code> for your data. A BOM is data unless you skip <code>bom_len(data)</code> at the start.</p>
+<p><code>Error</code> reports a 1-based physical line and 1-based byte offset: <code>UnclosedQuote</code>, <code>BareQuote</code>, <code>TrailingAfterQuote</code>, <code>FieldTooLarge</code> or <code>TooManyFields</code>. <code>Error.shifted(n)</code> accounts for a skipped byte prefix. <code>track_lines: false</code> skips routine line counting on whole buffers and cursors (<code>Row.line</code> and <code>ScanStats.line</code> become zero); errors still compute exact lines. <code>StreamReader</code> always tracks physical lines.</p>
+<h2 id="bcsv">bcsv</h2>
+<pre><code class="language-sh">bcsv --comment '#' --strict count events.csv
+bcsv --jobs 4 stats amount orders.csv
+bcsv -d ';' -q "'" select account,total invoices.csv
+bcsv filter amount '&gt;=' -7 orders.csv | bcsv slice --start 0 --len 20
+bcsv --max-field-bytes 67108864 to-json messages.csv &gt; messages.ndjson</code></pre>
+<p>The <a href="https://github.com/anomalyco/blood/blob/v0.0.25/apps/bcsv/" rel="noopener noreferrer">CLI</a> reads one file or stdin (<code>-</code>); <code>-- -</code> names a literal file. It strips one leading UTF-8 BOM unless <code>--keep-bom</code> is set. Use <code>--</code> before a flag-like filter value. CSV transforms preserve arbitrary bytes, while JSON requires valid UTF-8. Errors exit 2, including failed writes through shell redirection; a closed pipeline exits 0.</p>
+<table><thead><tr><th>Command</th><th>Result</th></tr></thead><tbody><tr><td><code>count</code></td><td>Data rows, tab, first-record width. <code>--no-headers</code> includes row one in the count.</td></tr><tr><td><code>stats COL</code></td><td>One CSV summary: count, sum, min, max, mean and population stddev of finite numeric values. Missing and nonnumeric cells are skipped.</td></tr><tr><td><code>headers</code></td><td>Numbered names; stops after the first record.</td></tr><tr><td><code>select COLS</code></td><td>Comma-separated 1-based positions or names; repeats and reordering allowed, missing cells become empty.</td></tr><tr><td><code>filter COL OP VAL</code></td><td><code>==</code>, <code>!=</code>, <code>contains</code> compare bytes. Ordering operators compare numbers for numeric VAL (skip nonnumeric cells), otherwise bytes.</td></tr><tr><td><code>slice [--start N] [--len M]</code></td><td>Zero-based data window, header retained; still validates later records.</td></tr><tr><td><code>to-tsv</code></td><td>Tab delimiter, double quotes, LF.</td></tr><tr><td><code>to-json</code></td><td>One object per nonblank data row. Duplicate names get collision-free suffixes, extra cells get <code>_extra_N</code>, missing cells become <code>""</code>. <code>--no-headers</code> emits arrays.</td></tr><tr><td><code>dump</code></td><td>One array per record, including the header and <code>[]</code> for blank rows.</td></tr></tbody></table>
+<p><code>stats</code> accumulates in binary64. With no observations it prints a zero count and sum, leaving the other four cells empty. As with other floating-point reductions, rounding and overflow are possible. For files without comments, <code>--jobs N</code> (1–32, default 1) enables parallel reads for <code>count</code> and <code>stats</code>. Each worker reads a separate range from the open file in 64 KiB blocks and buffers any unfinished record. Workers validate the proposed cuts before merging their summaries in input order. A cut inside quotes or a parse error sends the remaining input through the ordinary reader. Small or non-seekable inputs use that reader directly. The last digits can differ across job counts.</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/csv/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/csv/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add csv</code><button type="button" data-copy="blood pkg add csv" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/csv" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Data formats</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/csv" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Data formats</h2></div><div class="grid g4"><article class="card pcard" data-name="arrow" data-desc="Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/arrow/">arrow</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/arrow/">Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add arrow</code><button type="button" data-copy="blood pkg add arrow" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cbor" data-desc="RFC 8949 CBOR encoder and bounded decoder." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cbor/">cbor</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cbor/">RFC 8949 CBOR encoder and bounded decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add cbor</code><button type="button" data-copy="blood pkg add cbor" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="config" data-desc=".env and TOML configuration with provenance and layered merging." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/config/">config</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/config/">.env and TOML configuration with provenance and layered merging.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add config</code><button type="button" data-copy="blood pkg add config" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="gguf" data-desc="GGUF v2/v3 header, metadata and tensor-table reader." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/gguf/">gguf</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/gguf/">GGUF v2/v3 header, metadata and tensor-table reader.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add gguf</code><button type="button" data-copy="blood pkg add gguf" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

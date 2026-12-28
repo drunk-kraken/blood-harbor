@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gpu · Blood Harbor</title>
+<meta name="description" content="gpu: Core primitives for GPU hosts. Install with blood pkg add gpu.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/gpu/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="gpu · Blood Harbor">
+<meta property="og:description" content="gpu: Core primitives for GPU hosts. Install with blood pkg add gpu.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/gpu/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="gpu · Blood Harbor">
+<meta name="twitter:description" content="gpu: Core primitives for GPU hosts. Install with blood pkg add gpu.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / gpu</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">gpu</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Core primitives for GPU hosts.</p></div>
+<div class="panel readme"><h1 id="gpu">gpu</h1>
+<p>Pure-Blood, zero-FFI core primitives designed for GPU hosts (such as <code>pkg/ui</code> and native or WebGPU backends; used in-repo by <code>pkg/ui/render_plan</code> and <code>pkg/ui</code>). <code>caps: []</code>, zero dependencies beyond <code>std</code>, zero <code>unsafe</code>, and every post-construction hot path in the core modules (<code>layout</code>, <code>lease</code>, <code>ring</code>, <code>cache</code>, including <code>CacheKey.hash_bytes</code> and <code>CacheKey.hash_pair</code>) carries <code>@budget(max_heap_allocs: 0)</code>. The in-memory <code>Gpu.Sim</code> test layer allocates backing byte vectors and command records for simulation and does not rasterize render-pass attachment ops (<code>ClearColor</code> / <code>LoadOp</code> / <code>StoreOp</code>) or scan index-buffer contents / <code>base_vertex</code> values during <code>draw_indexed</code> (it validates index-buffer offset/range and vertex-buffer slot 0 presence). Each <code>provide { Gpu.Sim }</code> automatically mints a unique <code>SIM_ISSUER_TAG</code>-tagged issuer ID via <code>std.sync.next_unique_id()</code>; passing a <code>move</code>-consumed handle into another scope traps instead of silently leaking it.</p>
+<p>Backend drivers (Metal, D3D12, Vulkan/wgpu, browser WebGPU) stay outside this package and own the hardware last mile.</p>
+<h2 id="modules">Modules</h2>
+<table><thead><tr><th>File</th><th>Responsibility</th></tr></thead><tbody><tr><td><code>layout.blood</code></td><td>Checked power-of-two alignment, <code>RowLayout</code> 2D texture pitch math, <code>copy_rows</code>, <code>next_cap_pow2</code>, and <code>DeviceBox</code> clipped device-pixel boxes.</td></tr><tr><td><code>lease.blood</code></td><td>Exact-fence, generational <code>LeaseTracker</code> (<code>ResourceId</code>, <code>Fence</code>) stamped with a caller-supplied tracker <code>epoch</code>, separating slot reuse from deferred release under out-of-order completion.</td></tr><tr><td><code>ring.blood</code></td><td><code>FrameRing</code>: N-slot per-frame bump allocator tracking unique busy fences and idle-only growth, decoupled from GPU buffer pointers.</td></tr><tr><td><code>cache.blood</code></td><td><code>CacheKey</code> (streaming domain-separated 128-bit BLAKE3), bounded <code>LruIndex</code> with optional byte budget, and 48-byte <code>CacheHeader</code> binary-cache envelope.</td></tr><tr><td><code>handles.blood</code></td><td>Linear handles (<code>Buffer</code>, <code>Texture</code>, <code>Shader</code>, <code>Pipeline</code>, <code>ComputePipeline</code>, <code>BindGroup</code>, <code>BindGroupBuilder</code>, <code>Encoder</code>, <code>ComputePass</code>, <code>RenderPass</code>, <code>CommandBuffer</code>), usage masks, descriptors, and <code>Error</code>.</td></tr><tr><td><code>service.blood</code></td><td>Capability-safe <code>service Gpu</code> contract with typestate encoder/pass transitions and explicit <code>Fence</code> submission.</td></tr><tr><td><code>sim/sim.blood</code> (with <code>sim/{ops,state}.blood</code>)</td><td>Sealed multi-service <code>Gpu.Sim</code> layer (<code>provide { Gpu.Sim }</code> supplies both <code>Gpu</code> and <code>SimGpuTape</code>) with automatic <code>SIM_ISSUER_TAG</code>-tagged issuer IDs, fault injection, deferred fences, device loss, and canonical <code>SimOp</code> tracing.</td></tr></tbody></table>
+<h2 id="conventions">Conventions</h2>
+<ul><li>All alignment arguments must be non-zero powers of two (<code>WEBGPU_ROW_ALIGN = 256</code>, <code>WEBGPU_COPY_ALIGN = 4</code>). Invalid alignments, overflows, and non-finite coordinates fail closed with <code>.None</code> / <code>false</code> rather than wrapping or trapping. <code>RowLayout</code> and <code>DeviceBox</code> keep their fields private so invariants hold on every value.</li><li>Pass a fresh monotonic <code>epoch</code> whenever creating a new <code>LeaseTracker</code> so delayed callbacks from a prior incarnation sharing <code>device_gen</code> cannot retire or release new leases.</li><li><code>LeaseTracker</code> and <code>FrameRing</code> never assume GPU completions arrive in submission order; callers match exact <code>(epoch, device_gen, serial)</code> <code>Fence</code> values.</li><li><code>LruIndex.insert</code> never evicts implicitly: check <code>peek</code>/<code>touch</code> for a miss first (so a duplicate key never displaces an existing entry), then loop on <code>next_evict</code>, retire the underlying GPU resource (destroying it only after <code>LeaseTracker.reclaim</code> confirms no fence still holds it), call <code>remove</code>, and call <code>insert</code>.</li></ul><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/gpu/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/gpu/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add gpu</code><button type="button" data-copy="blood pkg add gpu" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/gpu" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Graphics, audio and time</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/gpu" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Graphics, audio and time</h2></div><div class="grid g4"><article class="card pcard" data-name="audio" data-desc="Zero-allocation studio DSP, synthesizer racks and a score DSL." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/audio/">audio</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/audio/">Zero-allocation studio DSP, synthesizer racks and a score DSL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add audio</code><button type="button" data-copy="blood pkg add audio" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="color" data-desc="Color science: spaces, conversions and parsing." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/color/">color</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/color/">Color science: spaces, conversions and parsing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add color</code><button type="button" data-copy="blood pkg add color" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="ffv1" data-desc="Encode or decode one lossless FFV1 video frame in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/ffv1/">ffv1</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/ffv1/">Encode or decode one lossless FFV1 video frame in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add ffv1</code><button type="button" data-copy="blood pkg add ffv1" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="flac" data-desc="Read and write native FLAC streams in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/flac/">flac</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/flac/">Read and write native FLAC streams in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add flac</code><button type="button" data-copy="blood pkg add flac" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

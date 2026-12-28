@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mail · Blood Harbor</title>
+<meta name="description" content="mail: Email over SMTP or 11 provider APIs, with HTML templates. Install with blood pkg add github:simciudev/blood-mail@v0.2.0 --name mail --path mail.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/mail/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="mail · Blood Harbor">
+<meta property="og:description" content="mail: Email over SMTP or 11 provider APIs, with HTML templates. Install with blood pkg add github:simciudev/blood-mail@v0.2.0 --name mail --path mail.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/mail/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="mail · Blood Harbor">
+<meta name="twitter:description" content="mail: Email over SMTP or 11 provider APIs, with HTML templates. Install with blood pkg add github:simciudev/blood-mail@v0.2.0 --name mail --path mail.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / mail</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">mail</h1><span class="pill com">Community</span></div><p class="lead" style="margin:6px 0 0">Email over SMTP or 11 provider APIs, with HTML templates.</p></div>
+<div class="panel readme"><p><img src="https://raw.githubusercontent.com/simciudev/blood-mail/v0.2.0/assets/banner.png" alt="blood-mail: a flying envelope sealed with a drop of blood" loading="lazy"></p>
+<h1 id="blood-mail">blood-mail</h1>
+<p>Email for <a href="https://github.com/anomalyco/blood" rel="noopener noreferrer">Blood</a>. Write a message once, then send it through any of 15 providers or your own SMTP server.</p>
+<p><a href="#for-agents" rel="noopener noreferrer">For agents</a> · <a href="#providers" rel="noopener noreferrer">Providers</a> · <a href="#quick-start" rel="noopener noreferrer">Quick start</a> · <a href="#html" rel="noopener noreferrer">HTML</a> · <a href="#smtp" rel="noopener noreferrer">SMTP</a> · <a href="#errors" rel="noopener noreferrer">Errors</a> · <a href="#testing" rel="noopener noreferrer">Testing</a></p>
+<blockquote><p><strong>Warning:</strong> Blood is pre-alpha and its TLS code is unaudited. Do not use this for mail that matters yet.</p></blockquote>
+<h2 id="for-agents">For agents</h2>
+<p>Teach your coding agent to install, use and test blood-mail:</p>
+<pre><code class="language-sh">npx skills add simciudev/blood-mail</code></pre>
+<p>It works with Claude Code, Codex and other agents. Without Node.js, paste this to your agent:</p>
+<pre><code class="language-text">Read https://raw.githubusercontent.com/simciudev/blood-mail/main/skills/blood-mail/SKILL.md and use it to add email to this project.</code></pre>
+<h2 id="providers">Providers</h2>
+<p>| Provider | Set up with | Send later | Tags | Inline images | |---|---|:-:|:-:|:-:| | <a href="https://aws.amazon.com/ses/" rel="noopener noreferrer">Amazon SES</a> | <code>mail.api.ses(region, key_id, secret)</code> | no | 50 | yes | | <a href="https://www.brevo.com" rel="noopener noreferrer">Brevo</a> | <code>mail.api.brevo(key)</code> | yes | any | no | | <a href="https://www.mailersend.com" rel="noopener noreferrer">MailerSend</a> | <code>mail.api.mailersend(token)</code> | yes | 5 | yes | | <a href="https://www.mailjet.com" rel="noopener noreferrer">Mailjet</a> | <code>mail.api.mailjet(key, secret)</code> | no | 1 | yes | | <a href="https://mailpace.com" rel="noopener noreferrer">MailPace</a> | <code>mail.api.mailpace(token)</code> | no | any | yes | | <a href="https://mailtrap.io" rel="noopener noreferrer">Mailtrap</a> | <code>mail.api.mailtrap(token)</code> | no | 1 | yes | | <a href="https://postmarkapp.com" rel="noopener noreferrer">Postmark</a> | <code>mail.api.postmark(token)</code> | no | 1 | yes | | <a href="https://resend.com" rel="noopener noreferrer">Resend</a> | <code>mail.api.resend(key)</code> | yes | any | yes | | <a href="https://sendgrid.com" rel="noopener noreferrer">SendGrid</a> | <code>mail.api.sendgrid(key)</code> | yes | 10 | yes | | <a href="https://www.smtp2go.com" rel="noopener noreferrer">SMTP2GO</a> | <code>mail.api.smtp2go(key)</code> | yes | no | yes | | <a href="https://www.zoho.com/zeptomail/" rel="noopener noreferrer">ZeptoMail</a> | <code>mail.api.zeptomail(token)</code> | no | no | yes | | <a href="https://learn.microsoft.com/en-us/rest/api/communication/email/email/send" rel="noopener noreferrer">Azure Communication Services</a> | <code>mail.api.azure(resource, token)</code> | no | no | no | | <a href="https://developers.cloudflare.com/email-service/get-started/send-emails/" rel="noopener noreferrer">Cloudflare Email Service</a> | <code>mail.api.cloudflare(account_id, token)</code> | no | no | yes | | <a href="https://developers.google.com/workspace/gmail/api/guides/sending" rel="noopener noreferrer">Gmail</a> | <code>mail.api.gmail(token)</code> | no | no | yes | | <a href="https://learn.microsoft.com/en-us/graph/api/user-sendmail" rel="noopener noreferrer">Microsoft Graph</a> | <code>mail.api.graph(token)</code> | no | no | yes | | Any SMTP server | <code>mail.smtp.server(host)</code> | no | no | yes |</p>
+<p>All of them send HTML, plain text, attachments, cc, bcc and reply-to. If a message uses something its provider lacks, it fails with a clear error. Nothing is dropped silently.</p>
+<p>Azure, Cloudflare, Gmail and Graph need <code>v0.2.0</code> or newer. Supply current access tokens from your application and refresh them there.</p>
+<ul><li>Azure takes the resource name alone and a Microsoft Entra access token for Communication Services. Use a bare sender address and configure its display name in Azure. The receipt ID tracks the send operation.</li><li>Cloudflare needs an account ID and an Email Sending Write token. Check recipient outcomes before retrying an <code>Unknown</code> result.</li><li>Gmail needs a user token with <code>gmail.send</code>. Graph uses delegated <code>Mail.Send</code> with <code>/me/sendMail</code> and returns an empty receipt ID on acceptance.</li><li>Gmail and Graph extract recipients from the submitted MIME, including Bcc. Use the normal <code>mail.encode</code> for direct delivery to keep Bcc private.</li></ul>
+<p>So far only Resend has been tested with a real account. SMTP is tested with a local server, and the other providers with simulated answers.</p>
+<p><strong>Does not work:</strong> Mailgun, and Postmark over SMTP. Blood only speaks TLS 1.3, and these servers did not accept it when checked in December 2026.</p>
+<h2 id="quick-start">Quick start</h2>
+<p><strong>1. Add the packages.</strong> This <code>package.blood</code> is for the providers above. For SMTP, see <a href="#other-setups" rel="noopener noreferrer">other setups</a>.</p>
+<pre><code class="language-blood">Package {
+    name: "app"
+    entry: "app.main"
+    caps: [.Clock, .Env, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio]
+    deps: [
+        Dep { name: "mail", source: .Git { url: "https://github.com/simciudev/blood-mail.git", tag: "v0.2.0", path: "mail" }, caps: [.Clock] }
+        Dep { name: "mail.html", source: .Git { url: "https://github.com/simciudev/blood-mail.git", tag: "v0.2.0", path: "mail/html" }, caps: [.Clock] }
+        Dep { name: "mail.api", source: .Git { url: "https://github.com/simciudev/blood-mail.git", tag: "v0.2.0", path: "mail/api" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+    // Blood asks you to approve network and file access by hand.
+    grants: [
+        Grant { via: ["http", "schedule"], caps: [.Clock] }
+        Grant { via: ["http", "tls"], caps: [.Fs] }
+        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+    ]
+}</code></pre>
+<p><strong>2. Send a message.</strong> Put this in <code>main.blood</code>:</p>
+<pre><code class="language-blood">namespace app
+
+fn send_welcome(name: str, to: str) -&gt; mail.Receipt needs { mail.Mailer } fails { mail.Error } {
+    let body = mail.html.page([
+        mail.html.heading("Welcome, $name"),
+        mail.html.text("Your account is ready."),
+        mail.html.button("Open Acme", "https://acme.com"),
+    ], preview: "Your account is ready")?
+
+    mail.Mailer.send(mail.Message.new("Acme &lt;hi@acme.com&gt;", to, "Welcome").with_body(body))?
+}
+
+pub fn main() fails { mail.Error, NotFound, std.sys.IoError } {
+    provide { std.sys.Host } {
+        let provider = mail.api.resend(std.os.env("RESEND_API_KEY")?)
+
+        provide { http.DnsLookup, http.ClientFetch(http.ClientFetchConfig.default()), mail.api.Api(provider) } {
+            let receipt = send_welcome("Ana", "ana@example.com")?
+            std.sys.Stdio.write_out("sent: ${receipt.id}\n")?
+        }
+    }
+}</code></pre>
+<p><strong>3. Run it.</strong> Use a sender address your provider has verified.</p>
+<pre><code class="language-sh">blood pkg lock
+RESEND_API_KEY=re_... blood run</code></pre>
+<p>To change provider, change the one line that starts with <code>let provider</code>. <code>send_welcome</code> stays the same.</p>
+<h2 id="html">HTML</h2>
+<p><code>mail.html.page</code> turns blocks into an email that works on phones and in dark mode, with a plain text version.</p>
+<table><thead><tr><th>Block</th><th>Shows</th></tr></thead><tbody><tr><td><code>heading(text)</code>, <code>text(text)</code>, <code>note(text)</code></td><td>A title, a paragraph, small print</td></tr><tr><td><code>button(label, url)</code>, <code>link(label, url)</code></td><td>A button, a link</td></tr><tr><td><code>image(src, alt, width)</code></td><td>A picture, never wider than the text</td></tr><tr><td><code>list(items)</code></td><td>A bulleted list</td></tr><tr><td><code>code(text)</code></td><td>A large one-time code</td></tr><tr><td><code>divider()</code></td><td>A line</td></tr><tr><td><code>raw(html)</code>, <code>embed(body)</code></td><td>Your own HTML, a filled template</td></tr></tbody></table>
+<p>Change colors, font and width with <code>page([...], theme: mail.html.Theme { button: "#b00d1a" })</code>.</p>
+<details>
+<summary>Where the blocks were tested</summary>
+<p>Every block was sent through real mail apps with <a href="https://unspam.email/email-preview" rel="noopener noreferrer">Unspam</a> in December 2026.</p>
+<table><thead><tr><th>Mail app</th><th>Result</th></tr></thead><tbody><tr><td>Outlook 2010, 2013</td><td>Centered layout, visible bullets, padded buttons and images within the column. Square corners</td></tr><tr><td>Outlook 2007</td><td>Centered layout and square corners. Button font and list indent changed after the preview</td></tr><tr><td>Outlook 2003, Windows Live Mail 2012</td><td>Readable. Content is as wide as the window, with square corners</td></tr><tr><td>Windows 10 Mail, light and dark</td><td>Good. Square corners, and the button's label is underlined</td></tr><tr><td>iCloud, Android 9, Thunderbird, eM Client, Postbox, Zimbra Desktop</td><td>Good</td></tr><tr><td>Mailbird and Zoho, light and dark</td><td>Good. In dark mode they pick some colors themselves</td></tr><tr><td>Roundcube, Onet, o2, Seznam</td><td>Good</td></tr></tbody></table>
+<p>We checked Outlook 2016 in plain text only. HTML rendering remains unverified in classic Outlook 2016 and later, new Outlook, Gmail, Apple Mail and Yahoo. The dark mode rules for Outlook.com and Outlook mobile also need testing.</p>
+</details>
+<p><strong>Your own HTML with fields:</strong></p>
+<pre><code class="language-blood">let t = mail.html.Template.parse("&lt;h1&gt;Invoice {{number}}&lt;/h1&gt;")?
+let body = t.fill([("number", "42")])?</code></pre>
+<p><code>{{number}}</code> is escaped, so it is safe for text from users. <code>{{{number}}}</code> goes in as it is, so only use it for HTML you trust.</p>
+<h2 id="smtp">SMTP</h2>
+<pre><code class="language-blood">let config = mail.smtp.server("smtp.example.com").with_login(user, password)
+
+provide { mail.smtp.Smtp(config) } { send_welcome("Ana", "ana@example.com")? }</code></pre>
+<table><thead><tr><th>Option</th><th>What it does</th></tr></thead><tbody><tr><td>none</td><td>TLS on port 465</td></tr><tr><td><code>.with_starttls()</code></td><td>STARTTLS on port 587. Stops if the server does not offer it</td></tr><tr><td><code>.with_port(port)</code></td><td>Another port</td></tr><tr><td><code>.with_ca_pem(pem)</code></td><td>Trusts a private certificate authority</td></tr><tr><td><code>.with_plain(port)</code></td><td>No TLS. Only sends a password to a server on this machine</td></tr><tr><td><code>.check_login()</code></td><td>Tests the settings without sending</td></tr></tbody></table>
+<p>If the server refuses one recipient, nobody gets the message.</p>
+<h2 id="errors">Errors</h2>
+<table><thead><tr><th>Error</th><th>Was it sent?</th><th>What to do</th></tr></thead><tbody><tr><td><code>Invalid</code></td><td>No</td><td>Fix the message</td></tr><tr><td><code>Rejected</code></td><td>No</td><td>Check the key, the sender's domain and the recipient</td></tr><tr><td><code>Unavailable</code></td><td>No</td><td>Try again later</td></tr><tr><td><code>Unknown</code></td><td>Maybe</td><td>Check the provider's dashboard before sending again</td></tr></tbody></table>
+<p>Two layers handle failures for you. Add them after the first one in <code>provide</code>:</p>
+<ul><li><code>mail.Mailer.Retry(mail.RetryPolicy {})</code> tries again after <code>Unavailable</code>.</li><li><code>mail.api.Backup(provider)</code> or <code>mail.smtp.Backup(config)</code> sends through a second service after <code>Unavailable</code> or <code>Rejected</code>.</li></ul>
+<p>Neither sends again after <code>Unknown</code>, so nobody gets the same email twice.</p>
+<h2 id="testing">Testing</h2>
+<p>Validate a message and its provider options without connecting or sending. This checks message fields and supported features only. It cannot verify credentials or deliverability.</p>
+<pre><code class="language-blood">mail.check(message)?
+mail.api.resend("test").check(message)?</code></pre>
+<p><code>Memory</code> keeps messages instead of sending them:</p>
+<pre><code class="language-blood">test "sends a welcome" {
+    provide { mail.Mailer.Memory } {
+        let _ = send_welcome("Ana", "ana@example.com")?
+        assert mail.Outbox.sent()[0].subject == "Welcome"
+    }
+}</code></pre>
+<p>On a staging server, add <code>mail.Mailer.Redirect("team@acme.com")</code> last, and every message goes to that inbox.</p>
+<h2 id="other-setups">Other setups</h2>
+<details>
+<summary>SMTP only</summary>
+<pre><code class="language-blood">Package {
+    name: "app"
+    entry: "app.main"
+    caps: [.Clock, .Env, .Fs, .Net, .Random, .Stdio]
+    deps: [
+        Dep { name: "mail", source: .Git { url: "https://github.com/simciudev/blood-mail.git", tag: "v0.2.0", path: "mail" }, caps: [.Clock] }
+        Dep { name: "mail.html", source: .Git { url: "https://github.com/simciudev/blood-mail.git", tag: "v0.2.0", path: "mail/html" }, caps: [.Clock] }
+        Dep { name: "mail.smtp", source: .Git { url: "https://github.com/simciudev/blood-mail.git", tag: "v0.2.0", path: "mail/smtp" }, caps: [.Clock, .Fs, .Net, .Random] }
+    ]
+    grants: [
+        Grant { via: ["mail.smtp", "tls"], caps: [.Fs] }
+        Grant { via: ["mail.smtp", "tls.io"], caps: [.Fs, .Net] }
+    ]
+}</code></pre>
+</details>
+<details>
+<summary>Providers and SMTP together</summary>
+<pre><code class="language-blood">Package {
+    name: "app"
+    entry: "app.main"
+    caps: [.Clock, .Env, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio]
+    deps: [
+        Dep { name: "mail", source: .Git { url: "https://github.com/simciudev/blood-mail.git", tag: "v0.2.0", path: "mail" }, caps: [.Clock] }
+        Dep { name: "mail.html", source: .Git { url: "https://github.com/simciudev/blood-mail.git", tag: "v0.2.0", path: "mail/html" }, caps: [.Clock] }
+        Dep { name: "mail.smtp", source: .Git { url: "https://github.com/simciudev/blood-mail.git", tag: "v0.2.0", path: "mail/smtp" }, caps: [.Clock, .Fs, .Net, .Random] }
+        Dep { name: "mail.api", source: .Git { url: "https://github.com/simciudev/blood-mail.git", tag: "v0.2.0", path: "mail/api" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+    grants: [
+        Grant { via: ["mail.smtp", "tls"], caps: [.Fs] }
+        Grant { via: ["mail.smtp", "tls.io"], caps: [.Fs, .Net] }
+        Grant { via: ["http", "schedule"], caps: [.Clock] }
+    ]
+}</code></pre>
+<p><a href="https://github.com/simciudev/blood-mail/blob/v0.2.0/examples/main.blood" rel="noopener noreferrer">examples/main.blood</a> is a program that uses both.</p>
+</details>
+<details>
+<summary>Provider details: regions, headers, reply-to</summary>
+<ul><li><strong>Regions:</strong> add <code>.with_base_url(url)</code>. SendGrid EU is <code>https://api.eu.sendgrid.com</code>, ZeptoMail EU is <code>https://api.zeptomail.eu</code>, and Mailtrap's bulk mail is <code>https://bulk.api.mailtrap.io</code>. Newer ZeptoMail docs use <code>https://cpaas.zoho.com</code>.</li><li><strong>Temporary AWS credentials:</strong> add <code>.with_session_token(token)</code>.</li><li><strong>Custom headers:</strong> every provider except MailPace.</li><li><strong>More than one reply-to address:</strong> Amazon SES, Postmark, Resend, ZeptoMail and SMTP.</li><li><strong><code>with_idempotency_key</code>:</strong> only has an effect at Resend.</li></ul>
+</details>
+<h2 id="license">License</h2>
+<p><a href="https://github.com/simciudev/blood-mail/blob/v0.2.0/LICENSE" rel="noopener noreferrer">MIT</a></p><p class="note">README from <a href="https://github.com/simciudev/blood-mail/blob/v0.2.0/README.md" rel="noopener noreferrer">simciudev/blood-mail/blob/v0.2.0/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add github:simciudev/blood-mail@v0.2.0 --name mail --path mail</code><button type="button" data-copy="blood pkg add github:simciudev/blood-mail@v0.2.0 --name mail --path mail" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>Community</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/simciudev/blood-mail" rel="noopener noreferrer">simciudev/blood-mail</a></span></div><div class="kv"><span>Pin</span><span><code>v0.2.0</code></span></div><div class="kv"><span>Folder</span><span><code>mail</code></span></div><div class="kv"><span>GitHub stars</span><span>6</span></div><div class="kv"><span>Last push</span><span>2026-12-28</span></div><div class="kv"><span>Category</span><span>Community</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/simciudev/blood-mail" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Community</h2></div><div class="grid g4"><article class="card pcard" data-name="humanize" data-desc="Numbers, byte sizes, durations and times as readable text." data-kind="community" data-cat="Community" data-repo="infinitytmbots/humanize.blood" data-stars="7" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/humanize/">humanize</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/humanize/">Numbers, byte sizes, durations and times as readable text.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/humanize.blood">★ 7</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize</code><button type="button" data-copy="blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="amqp" data-desc="RabbitMQ and AMQP 0-9-1 client." data-kind="community" data-cat="Community" data-repo="infinitytmbots/amqp.blood" data-stars="2" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/amqp/">amqp</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/amqp/">RabbitMQ and AMQP 0-9-1 client.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/amqp.blood">★ 2</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp</code><button type="button" data-copy="blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="aorte" data-desc="CLI layer: man pages, completions, config provenance and argv scanning." data-kind="community" data-cat="Community" data-repo="elcoosp/aorte" data-stars="1" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/aorte/">aorte</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/aorte/">CLI layer: man pages, completions, config provenance and argv scanning.</a></p>
+<div class="meta"><span>Apache-2.0 OR MIT</span><span title="GitHub stars on elcoosp/aorte">★ 1</span></div>
+<div class="cmd"><code>blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte</code><button type="button" data-copy="blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="batatui" data-desc="Terminal UI library, a rewrite of Ratatui." data-kind="community" data-cat="Community" data-repo="orhun/batatui" data-stars="101" data-updated="2026-12-23">
+<div class="row1"><h3><a href="../../packages/batatui/">batatui</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/batatui/">Terminal UI library, a rewrite of Ratatui.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on orhun/batatui">★ 101</span></div>
+<div class="cmd"><code>blood pkg add github:orhun/batatui@v0.1.0</code><button type="button" data-copy="blood pkg add github:orhun/batatui@v0.1.0" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

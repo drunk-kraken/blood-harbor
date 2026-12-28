@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>time · Blood Harbor</title>
+<meta name="description" content="time: TZif reader, POSIX TZ and named time zones. Install with blood pkg add time.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/time/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="time · Blood Harbor">
+<meta property="og:description" content="time: TZif reader, POSIX TZ and named time zones. Install with blood pkg add time.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/time/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="time · Blood Harbor">
+<meta name="twitter:description" content="time: TZif reader, POSIX TZ and named time zones. Install with blood pkg add time.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / time</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">time</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">TZif reader, POSIX TZ and named time zones.</p></div>
+<div class="panel readme"><h1 id="time">time</h1>
+<p>Pure-Blood RFC 8536 / RFC 9636 TZif (v1–v4) reader, POSIX TZ footer evaluator, and named time-zone loader. Zero <code>unsafe</code>, zero FFI.</p>
+<p><code>TimeZone.parse</code>, <code>TimeZone.utc</code>, <code>TimeZone.fixed</code>, and all lookup methods are pure (<code>needs {}</code>) and operate on byte slices so they work identically on native, VM, and Wasm targets. <code>load_from_dir</code> and <code>load_system</code> are the only functions that require <code>std.sys.Fs</code>.</p>
+<h2 id="key-exports">Key exports</h2>
+<ul><li><code>tzif.blood</code> — <code>TimeZone</code>, <code>ZoneInfo</code>, <code>LocalResolve</code>, <code>TzError</code>, <code>TzErrorKind</code>, <code>MAX_TZIF_BYTES</code><ul><li><code>TimeZone.parse(bytes)</code> — strict TZif v1–v4 parser (overflow-checked bounds, <code>typecnt &lt;= 256</code>, shared NUL-terminated designation table, strictly increasing transitions, <code>isut</code>/<code>isstd</code> consistency, and trailing POSIX TZ footers validated against the final explicit transition); leap-second (<code>right/*</code>) files with <code>leapcnt != 0</code> are rejected with <code>TzErrorKind.UnsupportedLeapSeconds</code>. For compatibility, v2 footers accept v3+ signed <code>-167..=167</code> transition hours (an RFC 8536/9636 section 3.3.2 relaxation).</li><li><code>TimeZone.utc()</code>, <code>TimeZone.fixed(offset_secs, abbrev)</code> — fixed-offset constructors</li><li><code>TimeZone.offset_at(unix_secs)</code>, <code>TimeZone.offset_at_timestamp(t)</code>, <code>TimeZone.date_time_at(t)</code> — <code>O(log N)</code> transition lookup (time type <code>0</code> before the first transition per RFC 8536/9636 §3.2) with exact proleptic-Gregorian POSIX footer evaluation across the full <code>i64</code> second range</li><li><code>TimeZone.resolve_local(local_unix_secs)</code>, <code>TimeZone.resolve_civil(dt)</code> — maps a wall-clock time to <code>Unique</code>, <code>Ambiguous</code> (fall-back fold), or <code>Gap</code> (spring-forward skip)</li><li><code>TimeZone.version()</code>, <code>TimeZone.transition_count()</code>, <code>TimeZone.footer()</code> — metadata accessors</li></ul></li><li><code>load.blood</code> — <code>DEFAULT_ZONEINFO_DIR</code>, <code>is_valid_zone_name</code>, <code>load_from_dir</code>, <code>load_system</code><ul><li>Validates zone names against path traversal (non-empty, <code>&lt;= 255</code> bytes, printable ASCII, no leading/trailing <code>/</code>, no empty/<code>./..</code> segment, no <code>\</code> or <code>:</code>)</li><li><code>load_from_dir</code> reads through <code>std.sys.Fs.read_regular_bounded_nofollow</code> capped at <code>MAX_TZIF_BYTES</code> (1 MiB) and refuses final-component symlinks; <code>load_system</code> resolves symlinks via <code>std.sys.Fs.resolve</code>, requires the final resolved target to lie strictly inside the canonical <code>DEFAULT_ZONEINFO_DIR</code> (failing <code>IoKind.Denied</code> otherwise, while propagating earlier resolution errors such as <code>ELOOP</code>), and reads the resolved file with <code>read_regular_bounded_nofollow</code></li></ul></li></ul>
+<h2 id="tests">Tests</h2>
+<pre><code class="language-sh">blood check pkg/time/
+blood test pkg/time/tzif_tests.blood pkg/time/load_tests.blood</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/time/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/time/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add time</code><button type="button" data-copy="blood pkg add time" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/time" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Graphics, audio and time</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/time" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Graphics, audio and time</h2></div><div class="grid g4"><article class="card pcard" data-name="audio" data-desc="Zero-allocation studio DSP, synthesizer racks and a score DSL." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/audio/">audio</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/audio/">Zero-allocation studio DSP, synthesizer racks and a score DSL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add audio</code><button type="button" data-copy="blood pkg add audio" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="color" data-desc="Color science: spaces, conversions and parsing." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/color/">color</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/color/">Color science: spaces, conversions and parsing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add color</code><button type="button" data-copy="blood pkg add color" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="ffv1" data-desc="Encode or decode one lossless FFV1 video frame in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/ffv1/">ffv1</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/ffv1/">Encode or decode one lossless FFV1 video frame in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add ffv1</code><button type="button" data-copy="blood pkg add ffv1" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="flac" data-desc="Read and write native FLAC streams in memory." data-kind="first-party" data-cat="Graphics, audio and time" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/flac/">flac</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/flac/">Read and write native FLAC streams in memory.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Graphics, audio and time</span></div>
+<div class="cmd"><code>blood pkg add flac</code><button type="button" data-copy="blood pkg add flac" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>amqp · Blood Harbor</title>
+<meta name="description" content="amqp: RabbitMQ and AMQP 0-9-1 client. Install with blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/amqp/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="amqp · Blood Harbor">
+<meta property="og:description" content="amqp: RabbitMQ and AMQP 0-9-1 client. Install with blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/amqp/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="amqp · Blood Harbor">
+<meta name="twitter:description" content="amqp: RabbitMQ and AMQP 0-9-1 client. Install with blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / amqp</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">amqp</h1><span class="pill com">Community</span></div><p class="lead" style="margin:6px 0 0">RabbitMQ and AMQP 0-9-1 client.</p></div>
+<div class="panel readme"><div align="center">
+<h1 id="amqp">amqp</h1>
+<p><strong>A RabbitMQ client for Blood.</strong></p>
+<p><a href="https://amqp.bloodpkgs.org/" rel="noopener noreferrer">Documentation</a> · <a href="#get-started" rel="noopener noreferrer">Get started</a> · <a href="#examples" rel="noopener noreferrer">Examples</a> · <a href="#reference" rel="noopener noreferrer">Reference</a> · <a href="#security" rel="noopener noreferrer">Security</a> · <a href="#limits" rel="noopener noreferrer">Limits</a> · <a href="https://github.com/infinitytmbots/amqp.blood/blob/v0.1.2/CHANGELOG.md" rel="noopener noreferrer">Changelog</a></p>
+</div>
+<blockquote><p><strong>Warning:</strong> <strong>Not for production yet.</strong> Blood is early pre-alpha, and its cryptography and TLS, which <code>amqps://</code> relies on, are unaudited. This version is built and tested with Blood 0.0.25 and RabbitMQ 4.4.2 and 3.13.7.</p></blockquote>
+<p>amqp is a library for the <a href="https://github.com/anomalyco/blood" rel="noopener noreferrer">Blood</a> programming language. It speaks AMQP 0-9-1 with RabbitMQ's extensions: it declares queues and exchanges, publishes and consumes.</p>
+<ul><li><strong>Publisher confirms.</strong> <code>unconfirmed()</code> lists unanswered publishes. Refused and unanswered messages may have reached a queue. Deduplicate retries and check mandatory returns for unroutable messages.</li><li><strong>Recovers.</strong> <a href="#carry-on-after-a-failure" rel="noopener noreferrer"><code>with_recovery</code></a> connects again and sets everything up again.</li><li><strong>Clear errors.</strong> A mistake closes its channel, a failure the connection, and the error tells which.</li><li><strong>Easy to test.</strong> <a href="#test-without-a-server" rel="noopener noreferrer"><code>amqp.Fake</code></a> is a small broker in memory, so your app's tests need no RabbitMQ.</li><li><strong>Shares well.</strong> Many tasks can use one connection, and even one channel. No background task is needed.</li><li><strong>Hard to leak.</strong> Forgetting to close a connection or channel is a compile error.</li></ul>
+<h2 id="get-started">Get started</h2>
+<p>You need a RabbitMQ server. This starts one for trying things out:</p>
+<pre><code class="language-sh">docker run --rm -p 127.0.0.1:5672:5672 rabbitmq:4</code></pre>
+<p>A client needs the network, so Blood asks you to allow that. Put this in your <code>package.blood</code>, then run <code>blood pkg lock</code>:</p>
+<pre><code class="language-rust">Package {
+    name: "app"
+    entry: "app.main"
+    deps: [
+        Dep {
+            name: "amqp"
+            source: .Git { url: "https://github.com/infinitytmbots/amqp.blood", tag: "v0.1.2" }
+            caps: [.Clock, .Fs, .Net, .Random]
+        }
+    ]
+    grants: [
+        Grant { via: ["amqp", "tls"], caps: [.Fs] }
+        Grant { via: ["amqp", "tls.io"], caps: [.Fs, .Net] }
+    ]
+}</code></pre>
+<pre><code class="language-rust">namespace app
+
+pub fn main() fails { std.sys.IoError, amqp.Error } {
+    provide { std.sys.Host } {
+        let connection = amqp.Connection.connect("amqp://localhost")?
+        defer connection.close()
+        let channel = connection.create_channel()?
+        defer channel.close()
+
+        channel.queue_declare("hello")?
+        channel.publish("", "hello", "Hello, Blood!")?
+
+        let consumer = channel.consume("hello")?
+        if consumer.next()? is .Some(message) {
+            std.sys.Stdio.write_out("${std.text.from_utf8_lossy(message.body)}\n")?
+            channel.ack(message)?
+        }
+    }
+}</code></pre>
+<p>This prints <code>Hello, Blood!</code>.</p>
+<p><code>blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp</code> prints the same lines to approve.</p>
+<h2 id="examples">Examples</h2>
+<p>Functions that use the client declare <code>needs { amqp.Io }</code>.</p>
+<h3 id="work-through-a-queue">Work through a queue</h3>
+<pre><code class="language-rust">fn resize_images(channel: amqp.Channel) needs { amqp.Io } fails { amqp.Error } {
+    channel.queue_declare("images")?
+    // At most ten images at a time wait here.
+    channel.qos(10)?
+    let consumer = channel.consume("images")?
+    while consumer.next()? is .Some(message) {
+        if resize(message.body) { channel.ack(message)? } else { channel.reject(message, false)? }
+    }
+}</code></pre>
+<p>Messages without an answer are delivered again when the channel closes. If the server cancels the consumer, <code>next</code> fails, so your app can't stop working without a word. <code>channel.next_event</code> serves all consumers of a channel from one task.</p>
+<h3 id="know-that-a-message-arrived">Know that a message arrived</h3>
+<pre><code class="language-rust">fn place_order(channel: amqp.Channel, order: str) needs { amqp.Io } fails { amqp.Error } {
+    channel.confirm_select()?
+    channel.publish("shop", "order.placed", order, amqp.Properties { delivery_mode: .Some(.Persistent) })?
+    channel.wait_for_confirms()?
+}</code></pre>
+<p>For speed, publish many messages before you wait.</p>
+<h3 id="set-up-queues-and-exchanges">Set up queues and exchanges</h3>
+<pre><code class="language-rust">fn set_up(channel: amqp.Channel) needs { amqp.Io } fails { amqp.Error } {
+    channel.exchange_declare("shop", "topic")?
+    channel.exchange_declare("shop.failed", "fanout")?
+    let arguments = amqp.Table.new().with("x-queue-type", "quorum").with("x-dead-letter-exchange", "shop.failed")
+    channel.queue_declare("orders", amqp.QueueDeclareOptions { arguments })?
+    channel.queue_bind("orders", "shop", "order.*")?
+}</code></pre>
+<h3 id="ask-and-answer">Ask and answer</h3>
+<pre><code class="language-rust">fn ask(channel: amqp.Channel, question: str) -&gt; str needs { amqp.Io } fails { amqp.Error } {
+    let inbox = channel.queue_declare("", amqp.QueueDeclareOptions { exclusive: true, durable: false })?.name
+    let replies = channel.consume(inbox, amqp.ConsumeOptions { no_ack: true })?
+    channel.publish("", "questions", question, amqp.Properties { reply_to: .Some(inbox), correlation_id: .Some("1") })?
+    while replies.next()? is .Some(reply) {
+        if reply.properties.correlation_id == .Some("1") { return std.text.from_utf8_lossy(reply.body) }
+    }
+    ""
+}</code></pre>
+<h3 id="carry-on-after-a-failure">Carry on after a failure</h3>
+<pre><code class="language-rust">fn work(connection: amqp.Connection) needs { amqp.Io } fails { amqp.Error } {
+    let channel = connection.create_channel()?
+    defer channel.close()
+    set_up(channel)?
+    resize_images(channel)?
+}
+
+fn work_for_ever(config: amqp.Config) needs { amqp.Io, std.sys.Stdio } fails { amqp.Error } {
+    amqp.with_recovery(config, amqp.Recovery {}, { why, delay_ms =&gt;
+        std.sys.Stdio.eprintln("$why. Trying again in $delay_ms ms.")
+    }) { connection =&gt; try work(connection) }?
+}</code></pre>
+<p><code>work</code> runs again from the start with each new connection. Messages that weren't acknowledged come again, so handling one twice must do no harm.</p>
+<h3 id="take-your-time">Take your time</h3>
+<p>The connection stays alive while some task waits in a call to it. If your code can be busy for longer than the heartbeat, a minute by default, let another task run the connection:</p>
+<pre><code class="language-rust">fn work_slowly(connection: amqp.Connection) needs { amqp.Io, std.tasks.Tasks } fails { amqp.Error } {
+    race {
+        connection.run()?,
+        work(connection)?,
+    }
+}</code></pre>
+<h3 id="tell-errors-apart">Tell errors apart</h3>
+<pre><code class="language-rust">fn has_queue(connection: amqp.Connection, name: str) -&gt; bool needs { amqp.Io } fails { amqp.Error } {
+    let channel = connection.create_channel()?
+    defer channel.close()
+    match (try channel.queue_declare_passive(name)) {
+        .Ok(_) =&gt; true,
+        .Err(.ChannelClosed(why)) if why.code == 404 =&gt; false,
+        .Err(e) =&gt; fail e.clone(),
+    }
+}</code></pre>
+<p>After <code>Error.ChannelClosed</code>, open a new channel. <code>e.is_connection_lost()</code> tells when the whole connection is gone.</p>
+<h3 id="test-without-a-server">Test without a server</h3>
+<pre><code class="language-rust">test "an order reaches its queue" {
+    provide { std.sys.Host } {
+        let fake = amqp.Fake.new()
+        defer fake.close()
+        let connection = fake.connect()?
+        defer connection.close()
+        let channel = connection.create_channel()?
+        defer channel.close()
+        set_up(channel)?
+        place_order(channel, "three apples")?
+        assert fake.ready("orders") == .Some(1)
+        // Anything can go wrong on a real network.
+        fake.disconnect()
+        assert (try place_order(channel, "a pear")) is .Err(e) &amp;&amp; e.is_connection_lost()
+    }
+}</code></pre>
+<p>The fake routes, redelivers and dead-letters like RabbitMQ: this package runs the same tests on both. <a href="https://amqp.bloodpkgs.org/testing.html" rel="noopener noreferrer">Testing</a> lists what it leaves out.</p>
+<h2 id="reference">Reference</h2>
+<table><thead><tr><th><code>Connection</code></th><th></th></tr></thead><tbody><tr><td><code>connect</code>, <code>connect_with</code>, <code>close</code></td><td></td></tr><tr><td><code>create_channel</code>, <code>create_confirm_channel</code></td><td>open a channel with optional publisher confirms</td></tr><tr><td><code>run</code></td><td>keep it alive while other tasks are busy</td></tr><tr><td><code>is_open</code>, <code>blocked</code>, <code>next_event</code></td><td>is it usable, and does the server take messages</td></tr></tbody></table>
+<table><thead><tr><th><code>Channel</code></th><th></th></tr></thead><tbody><tr><td><code>queue_declare</code>, <code>queue_declare_passive</code>, <code>queue_bind</code>, <code>queue_unbind</code>, <code>queue_purge</code>, <code>queue_delete</code></td><td></td></tr><tr><td><code>exchange_declare</code>, <code>exchange_declare_passive</code>, <code>exchange_bind</code>, <code>exchange_unbind</code>, <code>exchange_delete</code></td><td></td></tr><tr><td><code>publish</code>, <code>take_returns</code></td><td>send, and get back what no queue wanted</td></tr><tr><td><code>confirm_select</code>, <code>wait_for_confirms</code>, <code>wait_for_confirm</code>, <code>unconfirmed</code></td><td>track broker replies to publishes</td></tr><tr><td><code>qos</code>, <code>consume</code>, <code>cancel</code>, <code>next_event</code>, <code>get</code></td><td>receive</td></tr><tr><td><code>ack</code>, <code>nack</code>, <code>reject</code></td><td>answer</td></tr><tr><td><code>tx_select</code>, <code>tx_commit</code>, <code>tx_rollback</code></td><td>transactions</td></tr><tr><td><code>is_open</code>, <code>close</code></td><td></td></tr></tbody></table>
+<p><code>Consumer</code> has <code>next</code>, <code>next_timeout</code>, <code>tag</code> and <code>is_cancelled</code>. The <a href="https://amqp.bloodpkgs.org/reference/" rel="noopener noreferrer">reference</a> has every type and field.</p>
+<h3 id="connection-settings">Connection settings</h3>
+<table><thead><tr><th>Option in the address</th><th>Default</th><th></th></tr></thead><tbody><tr><td><code>heartbeat</code></td><td>60</td><td>seconds, 0 turns it off</td></tr><tr><td><code>connection_timeout</code></td><td>30,000</td><td>milliseconds, with TLS and login</td></tr><tr><td><code>channel_max</code>, <code>frame_max</code></td><td>2047, 131,072</td><td>channels at once, and bytes in a frame</td></tr><tr><td><code>cacertfile</code></td><td>the system's</td><td>PEM file with the authorities to trust, for <code>amqps://</code></td></tr></tbody></table>
+<p>To set more in code, such as <code>timeout_ms</code> or <code>connection_name</code>, change the fields of <code>amqp.Config.from_url(url)?</code> and pass it to <code>amqp.Connection.connect_with</code>.</p>
+<h2 id="security">Security</h2>
+<ul><li><code>amqp://</code> is <strong>plain text</strong>. The login sends the password itself, so anybody on the way can read it, and all messages. Use <code>amqps://</code> for everything but your own machine or a private network.</li><li>With TLS, the server's certificate and host name are always checked. There is no option to skip that, and no fallback to plain text.</li><li>Printing a <code>Config</code> hides the password. Printing a <code>Delivery</code> or <code>Return</code> omits the body and headers. Other errors carry the server's text, with names of queues and exchanges.</li><li>Everything from the server is checked and limited: frames, message sizes, and the nesting of headers. The decoder is fuzzed.</li><li>Set a prefetch limit with <code>qos</code>. Without one, the server sends the whole queue.</li></ul>
+<p>Please report vulnerabilities <a href="https://github.com/infinitytmbots/amqp.blood/security/advisories/new" rel="noopener noreferrer">privately</a>.</p>
+<h2 id="limits">Limits</h2>
+<p>Because Blood doesn't have what they need yet:</p>
+<ul><li><strong>TLS 1.2.</strong> Blood's TLS speaks 1.3 only.</li><li><strong>Client certificates</strong>, and with them the login mechanism <code>EXTERNAL</code>.</li></ul>
+<p>Not built so far:</p>
+<ul><li>Renewing OAuth 2 tokens on an open connection, several server addresses, proxies, <code>basic.recover</code>, and AMQP 1.0.</li><li>Remembering what was declared before a connection broke. Your function sets it up again.</li></ul>
+<p>Good to know:</p>
+<ul><li>RabbitMQ 4.3 and later treat <code>qos(count, true)</code>, the limit for a whole channel, as one for each consumer, and don't report it. <code>deprecated_features.permit.global_qos = true</code> in the server's configuration brings it back, but not for quorum queues. <a href="https://amqp.bloodpkgs.org/queues-and-exchanges.html#what-rabbitmq-4-changed" rel="noopener noreferrer">More changes in RabbitMQ 4</a>.</li><li>Tested on one server. Clusters, Windows and other AMQP 0-9-1 servers are unverified.</li><li>Looking up a host name can't be interrupted by a time limit.</li></ul>
+<h2 id="speed">Speed</h2>
+<p>Processor time that each client needs for a message of 200 bytes, in microseconds. Lower is better.</p>
+<table><thead><tr><th></th><th>amqp.blood</th><th>amqplib 2.4.4</th><th>amqp091-go 1.17.0</th><th>lapin 4.13.0</th></tr></thead><tbody><tr><td>Publish</td><td>3.0</td><td>4.0</td><td>8.7</td><td>45.6</td></tr><tr><td>Publish, wait for confirms every 1000 messages</td><td>5.7</td><td>5.1</td><td>19.7</td><td>49.0</td></tr><tr><td>Publish, wait for each confirm</td><td>26.6</td><td>88.5</td><td>53.6</td><td>47.5</td></tr><tr><td>Publish with confirms, then consume and acknowledge</td><td>11.5</td><td>16.1</td><td>47.5</td><td>158.3</td></tr></tbody></table>
+<p>In messages per second, the server was the limit. This library was about level with <code>amqplib</code> and <code>amqp091-go</code>, except that <code>amqplib</code> was faster at publishing without confirms: 111,000 against 75,000. It collects small messages, while this library sends each one at once.</p>
+<p>Medians of five rounds with default settings, on an Apple M4 Pro with Blood 0.0.20, Node 24.22, Go 1.26, Rust 1.97 and RabbitMQ 4.4.2 in Docker. The computer was busy with other work, so messages per second varied a lot. The processor time was similar in two runs. <code>bash bench/run.sh amqp://127.0.0.1:5672</code> repeats it.</p>
+<h2 id="testing">Testing</h2>
+<p>Run <code>blood pkg lock</code> once, then <code>blood check</code>, <code>blood lint *.blood internal/*.blood</code> and <code>blood test</code>. Most tests run on the fake. With Docker and OpenSSL, these run them on a real server, on 127.0.0.1:35691:</p>
+<pre><code class="language-sh">bash .github/scripts/integration.sh plain
+bash .github/scripts/integration.sh alarm
+bash .github/scripts/integration.sh tls
+bash .github/scripts/integration.sh restart</code></pre>
+<p>They cut connections with messages unacknowledged and unconfirmed, let the server go silent, raise a memory alarm, check certificates, and kill the server in the middle of work.</p>
+<h2 id="coming-from-amqplib">Coming from amqplib</h2>
+<table><thead><tr><th><a href="https://amqp-node.github.io/amqplib/" rel="noopener noreferrer"><code>amqplib</code></a></th><th>This library</th></tr></thead><tbody><tr><td><code>connect(url)</code></td><td><code>amqp.Connection.connect(url)?</code></td></tr><tr><td><code>connection.createChannel()</code></td><td><code>connection.create_channel()?</code></td></tr><tr><td><code>createConfirmChannel()</code></td><td><code>connection.create_confirm_channel()?</code></td></tr><tr><td><code>assertQueue(q, { arguments })</code>, <code>checkQueue(q)</code></td><td><code>queue_declare(q, amqp.QueueDeclareOptions { arguments })?</code>, <code>queue_declare_passive(q)?</code></td></tr><tr><td><code>assertExchange(e, "topic")</code>, <code>bindQueue(q, e, key)</code></td><td><code>exchange_declare(e, "topic")?</code>, <code>queue_bind(q, e, key)?</code></td></tr><tr><td><code>sendToQueue(q, body)</code></td><td><code>publish("", q, body)?</code></td></tr><tr><td><code>prefetch(10)</code></td><td><code>qos(10)?</code></td></tr><tr><td><code>consume(q, (message) =&gt; ..)</code></td><td><code>let consumer = channel.consume(q)?</code>, then <code>consumer.next()?</code></td></tr><tr><td><code>ack(message)</code>, <code>nack(message, false, false)</code></td><td><code>ack(message)?</code>, <code>reject(message, false)?</code></td></tr><tr><td>the <code>recovery</code> option with <code>setup</code></td><td><code>amqp.with_recovery</code></td></tr></tbody></table>
+<p>In <code>lapin</code> and <code>pika</code>, most names are the same with <code>basic_</code> in front of <code>publish</code>, <code>consume</code>, <code>ack</code> and the like.</p>
+<h2 id="issues-and-license">Issues and license</h2>
+<p>Bug reports and ideas are welcome in <a href="https://github.com/infinitytmbots/amqp.blood/issues" rel="noopener noreferrer">issues</a>. This is an independent project, not made by the Blood team or RabbitMQ.</p>
+<p>amqp is <a href="https://github.com/infinitytmbots/amqp.blood/blob/v0.1.2/LICENSE" rel="noopener noreferrer">MIT licensed</a>.</p><p class="note">README from <a href="https://github.com/infinitytmbots/amqp.blood/blob/v0.1.2/README.md" rel="noopener noreferrer">infinitytmbots/amqp.blood/blob/v0.1.2/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp</code><button type="button" data-copy="blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>Community</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/infinitytmbots/amqp.blood" rel="noopener noreferrer">infinitytmbots/amqp.blood</a></span></div><div class="kv"><span>Pin</span><span><code>v0.1.2</code></span></div><div class="kv"><span>GitHub stars</span><span>2</span></div><div class="kv"><span>Last push</span><span>2026-12-27</span></div><div class="kv"><span>Category</span><span>Community</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/infinitytmbots/amqp.blood" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Community</h2></div><div class="grid g4"><article class="card pcard" data-name="humanize" data-desc="Numbers, byte sizes, durations and times as readable text." data-kind="community" data-cat="Community" data-repo="infinitytmbots/humanize.blood" data-stars="7" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/humanize/">humanize</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/humanize/">Numbers, byte sizes, durations and times as readable text.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/humanize.blood">★ 7</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize</code><button type="button" data-copy="blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="aorte" data-desc="CLI layer: man pages, completions, config provenance and argv scanning." data-kind="community" data-cat="Community" data-repo="elcoosp/aorte" data-stars="1" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/aorte/">aorte</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/aorte/">CLI layer: man pages, completions, config provenance and argv scanning.</a></p>
+<div class="meta"><span>Apache-2.0 OR MIT</span><span title="GitHub stars on elcoosp/aorte">★ 1</span></div>
+<div class="cmd"><code>blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte</code><button type="button" data-copy="blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="batatui" data-desc="Terminal UI library, a rewrite of Ratatui." data-kind="community" data-cat="Community" data-repo="orhun/batatui" data-stars="101" data-updated="2026-12-23">
+<div class="row1"><h3><a href="../../packages/batatui/">batatui</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/batatui/">Terminal UI library, a rewrite of Ratatui.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on orhun/batatui">★ 101</span></div>
+<div class="cmd"><code>blood pkg add github:orhun/batatui@v0.1.0</code><button type="button" data-copy="blood pkg add github:orhun/batatui@v0.1.0" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="mail" data-desc="Email over SMTP or 11 provider APIs, with HTML templates." data-kind="community" data-cat="Community" data-repo="simciudev/blood-mail" data-stars="6" data-updated="2026-12-28">
+<div class="row1"><h3><a href="../../packages/mail/">mail</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/mail/">Email over SMTP or 11 provider APIs, with HTML templates.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on simciudev/blood-mail">★ 6</span></div>
+<div class="cmd"><code>blood pkg add github:simciudev/blood-mail@v0.2.0 --name mail --path mail</code><button type="button" data-copy="blood pkg add github:simciudev/blood-mail@v0.2.0 --name mail --path mail" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

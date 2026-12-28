@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tls · Blood Harbor</title>
+<meta name="description" content="tls: TLS (unaudited). Install with blood pkg add tls.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/tls/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="tls · Blood Harbor">
+<meta property="og:description" content="tls: TLS (unaudited). Install with blood pkg add tls.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/tls/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="tls · Blood Harbor">
+<meta name="twitter:description" content="tls: TLS (unaudited). Install with blood pkg add tls.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / tls</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">tls</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">TLS (unaudited).</p></div>
+<div class="panel readme"><h1 id="tls">tls</h1>
+<blockquote><p><strong>Warning:</strong> <strong>Blood TLS is early pre-alpha and unaudited. Do not use it in production.</strong> APIs will change. See <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/tls/tls-audit-onboarding.md" rel="noopener noreferrer">audit onboarding</a>.</p></blockquote>
+<p>Sans-I/O TLS 1.3 and X.509 path validation in Blood.</p>
+<p>Caller supplies incoming bytes, verification time and 32 fresh random bytes per handshake. <code>step</code> consumes complete records from <code>rx</code> and appends outgoing records to <code>tx</code>. Pure Blood over <code>std</code>, with no foreign symbols or package C sources. <code>pkg/tls/package.blood</code> currently declares <code>caps: [.Fs]</code> solely because <code>TrustStore.system()</code> requests <code>std.sys.TlsRoots</code> (which currently widens from <code>.Fs</code> because manifests have no dedicated <code>.TlsRoots</code> word; the manifest therefore permits <code>.Fs</code>, though no non-test function in <code>pkg/tls</code> requests <code>std.sys.Fs</code> or any other host service).</p>
+<p>Both roles support all three RFC 8446 §B.4 suites, X25519/P-256, at most one HelloRetryRequest and ALPN. The server selects an SNI identity with optional fallback and signs CertificateVerify with Ed25519, ECDSA P-256/P-384 (RFC 6979), or RSA-PSS (<code>rsa_pss_rsae_sha256/384/512</code>) for 2048–4096-bit two-prime keys. RSA-PSS signing is blinded and post-checked (a failed post-check wipes the candidate signature before returning <code>BadSignature</code>); signing failures (blinding exhaustion, failed <code>r * r^-1 == 1 mod n</code>, malformed packed RSA keys, mismatched key/scheme pairs) fail <code>BadSignature</code> rather than trapping, and in a server handshake fail <code>Rule.InternalError</code> (<code>internal_error</code>) before <code>ServerHello</code>. Client verifies Ed25519, ECDSA P-256/P-384, RSA-PSS (<code>rsa_pss_rsae_*</code>, <code>rsa_pss_pss_*</code>); PKCS#1 v1.5 is certificate-only.</p>
+<p><code>ServerIdentity.from_pem</code> loads a leaf-first chain (up to 8 certificates) and an unencrypted key: PKCS#8 (Ed25519, P-256/P-384, two-prime RSA), SEC1 (P-256/P-384), or PKCS#1 (two-prime RSA); encrypted keys are rejected. It checks links, CA/usage constraints, RSA CRT relations and key correspondence. <code>ServerKey</code> is a public type with private fields wrapped behind linear <code>WipeGuard</code> (cleared via <code>wipe</code>); RSA needs an <code>rsaEncryption</code> leaf key. The client checks chain, trust store, time and SAN DNS/IP; common names never establish identity.</p>
+<p>TLS 1.3 only; NewSessionTicket is parsed and discarded. No resumption, 0-RTT, client certificate authentication, <code>rsa_pss_pss_*</code> leaf signing or OCSP/CRL checking.</p>
+<h2 id="using-it">Using it</h2>
+<p><code>Net</code> is the transport: <code>read</code> appends arrived bytes and returns how many (0 at EOF); <code>write</code> sends a buffer and empties it.</p>
+<pre><code class="language-blood">fn connect(move cfg: ClientConfig, seed: [u8; 32], now: std.time.Timestamp, mut rx: std.bytes.Bytes, mut tx: std.bytes.Bytes) -&gt; Session needs { Net } fails { Error } {
+    defer Net.write(mut tx) // a step that fails leaves its alert in `tx`: send it on every way out
+    loop (hs: TlsHandshake = TlsHandshake.client(move cfg, seed, now)) {
+        match hs.step(mut rx, mut tx)? {
+            Progress.Established { session, peer } =&gt; break session
+            Progress.NeedMore { hs: waiting } =&gt; {
+                Net.write(mut tx)
+                if Net.read(mut rx) == 0 { fail Error.Truncated { at: waiting.abort() } }
+                continue(waiting)
+            }
+        }
+    }
+}</code></pre>
+<p><code>TlsHandshake.client</code> consumes its configuration without copying the trust store. To reuse one configuration for several connections, build a <code>Client.from_config(move cfg)</code>, start each with <code>client.handshake(seed, now)</code>, and call <code>client.close()</code> when done. In-flight handshakes keep the shared roots alive independently of the client owner.</p>
+<p>Call <code>tx.reserve(tls.sealed_len(plain.len))</code> before <code>session.seal(plain, mut tx)</code>. Writes become records of at most 16,384 content bytes. The receiver checks the 16,640-byte ciphertext ceiling before opening, then the 16,385-byte inner limit <strong>including</strong> type and padding after authentication.</p>
+<p><code>session.update_keys(.Requested, mut tx)</code> appends KeyUpdate under the current write key then switches to the next at sequence zero; <code>.NotRequested</code> rotates only sending. <code>open</code> handles peer updates, replying in <code>tx</code>; flush <code>tx</code> even with no app data. Writes rotate at 2²³ records; <code>open</code> requests <code>KeyUpdate(update_requested)</code> once per epoch at 2²³ and fails <code>SeqOverflow</code> (<code>internal_error</code>) before decrypting at 2²⁴ (§5.5).</p>
+<p>A peer <code>KeyUpdate(update_requested)</code> is answered once. While its answer sits at <code>tx</code>'s tail (<code>0 &lt; tx.len() &lt;= saved.len</code>, tag unsent), further requests ratchet the read key without a reply (§4.6.3). <code>open</code> checks the saved answer's trailing 16-byte AEAD tag (or remaining suffix &lt;16); partial drains set <code>saved.len = tx.len()</code>; the note clears on full drain (<code>tx.len() == 0</code>), growth past <code>saved.len</code>, another buffer with nonmatching tail, or an appended trailing record (<code>.Requested</code>, <code>seal</code>, <code>seal_pair</code>, <code>seal_empty</code>, teardown).</p>
+<p>A session ends with <code>close_notify</code> or <code>abort</code>. EOF before authenticated <code>close_notify</code> is truncation: <code>mark_failed</code> wipes both keys and exhausts both sequence numbers in place, so later <code>seal</code>/<code>open</code> fails <code>SeqOverflow</code>. On <code>open</code> failure, send the pending alert and abort.</p>
+<pre><code class="language-sh">blood map pkg/tls
+blood test pkg/tls/</code></pre>
+<h2 id="rules">Rules</h2>
+<ul><li>One namespace: free <code>priv fn</code> items share its one-owner rule; use clear names or file-local <code>priv fn Type.helper</code>. A test title matching a definition's (<code>test "be16"</code>) is <code>duplicate_definition</code>.</li><li>Secrets use <code>std.crypto</code> constant-time helpers for compares, selects and copies, never bare <code>==</code>, <code>if</code> or table indexes; public values may take any time.</li><li>Docs and tests cite the RFC section; it decides, both fixed in one commit.</li></ul>
+<h2 id="record-protection">Record protection</h2>
+<p>Plain Blood with no C sources and no secret-indexed memory table lookups. Both AES-GCM and ChaCha20-Poly1305 check the whole 16-byte tag in constant time with <code>ct_eq16</code> (stitched SIMD <code>chacha20_poly1305_open</code> writes into <code>out</code>'s spare tail then calls <code>Bytes.truncate_zeroize</code> on tag mismatch before returning).</p>
+<h2 id="using-another-tls-library">Using another TLS library</h2>
+<p>Only <code>http.HttpStream</code> and its helpers use the <code>http.Tls</code> service and can swap libraries via another layer. Other HTTP clients/servers and <code>pkg/pg</code> call <code>pkg/tls</code> directly: <code>http.ClientFetch</code>, <code>http.Client.Reactor</code>, <code>http.H2Socket</code>, <code>http.accept_tls</code>.</p>
+<h2 id="ci-verification-coverage">CI verification coverage</h2>
+<p>These automated checks are not an independent audit. The push and pull request workflows do not run for <code>compiler/**</code> changes, and they build with the pinned seed compiler. <code>compiler-release.yml</code> runs <code>tools/binsec</code>, <code>tools/ctgrind</code>, <code>tools/wycheproof</code>, and <code>tools/tls-limbo</code> against the compiler being released (all four are required gates for <code>release</code> and <code>publish</code>).</p>
+<p>The automated cryptography workflows cover <code>std.crypto</code> and <code>pkg/tls</code> together (repo-wide counts, not <code>pkg/tls</code>-only):</p>
+<ul><li><strong><code>tools/binsec</code></strong> (<code>.github/workflows/crypto-binsec.yml</code> and <code>.github/workflows/compiler-release.yml</code>): every target in <code>tools/binsec/targets.tsv</code> (<code>secure</code> checks covering <code>pkg/tls</code> and <code>std.crypto</code>, including secret erasure, plus <code>insecure</code> negative controls), run with BINSEC/Rel on the Linux baseline <code>x86-64</code> (SSE2) software path (6-way sharded in <code>compiler-release.yml</code>) with <code>BLOOD_LTO=off</code> in automated CI (<code>thin</code>/<code>full</code> are manual <code>workflow_dispatch</code> only). CPUID latches pin off AES-NI, PCLMULQDQ, and SHA-NI, and results hold only for the fixed public lengths tested. <code>x86-64-v3</code> (AVX2/BMI2) is outside <code>tools/binsec</code>.</li><li><strong><code>tools/ctgrind</code></strong> (<code>.github/workflows/crypto-ctgrind.yml</code> and <code>.github/workflows/compiler-release.yml</code>): 33 fail-closed Valgrind Memcheck suites (covering <code>std.crypto</code> and <code>pkg/tls</code>; in those suites, only key setup and <code>*_seal</code> paths run with poisoned secrets, while <code>aes_gcm_open</code>, <code>chacha20_poly1305_open</code>, and <code>HalfConn.open</code> run with unpoisoned keys for functional round-trip and tampered-tag checks only; poisoned-secret <code>HalfConn.open</code> runs only inside the tracked capped <code>tls-record-open</code> suite below), 2 negative controls (branch and address taint), and a fail-closed zero-<code>div</code>/<code>idiv</code> <code>objdump</code> gate on Linux <code>x86-64</code> (plus <code>udiv</code>/<code>sdiv</code> on <code>aarch64-unknown-linux-gnu</code> via <code>--arm64-div</code>, and <code>// ctgrind:allow(...)</code> anchor resolution for <code>rsa_sign.blood</code>). Push and PR runs execute <code>x86-64-v3</code> with <code>BLOOD_LTO=off</code> (<code>generic</code> and <code>thin</code>/<code>full</code> LTO are manual <code>workflow_dispatch</code> only); automated <code>generic</code> coverage and <code>BLOOD_LTO=thin</code>/<code>full</code> run in the release workflow's <code>x86-64-v3</code>/<code>generic</code> × <code>off</code>/<code>thin</code>/<code>full</code> matrix. <code>tools/ctgrind</code> does not latch <code>__blood_cpuid_*</code>, so it executes whichever AES-NI, PCLMULQDQ, or SHA-NI path Valgrind and the runner CPU expose (<code>x86-64-v3</code> itself does not statically enable those instructions). It is dynamic taint analysis over executed inputs for secret-dependent branches and memory addresses, not an exhaustive proof. Both workflows also pass <code>--include-known-leaks</code> to run 4 tracked <code>pkg/tls</code> known-leak audit suites (<code>tls-ec-mul</code>, <code>tls-ecdsa-sign</code>, <code>tls-rsa-pss</code> — which exercises <code>rsa_pss_sign</code> / <code>rsa_pss_sign_message</code> and therefore <code>rsa_crt_sign</code> — and <code>tls-record-open</code>; see <code>tools/ctgrind/</code> for per-suite caps and baseline sites). Findings within their documented sites and error/context caps emit warnings and do not block; exceeding a cap, introducing an unexpected error, missing the completion marker, or crashing still fails the run.</li><li><strong><code>tools/wycheproof</code></strong> (<code>.github/workflows/crypto-wycheproof.yml</code> and <code>.github/workflows/compiler-release.yml</code>): 52 pinned C2SP Wycheproof files (38 calling <code>pkg/tls</code> verification/ECDH entry points directly — 12,735 executed, 299 skipped, 13,034 total — and 14 targeting <code>std.crypto</code> primitives, with <code>ed25519</code> also verifying <code>publicKeyDer</code> via <code>tls.Cert.parse</code>; 14,963 executed, 506 skipped for unsupported parameters, 15,469 total), plus the built-in BLAKE3 vector suite (105 checks; 15,068 executed across 53 suites).</li><li><strong><code>tools/tls-limbo</code></strong> (<code>.github/workflows/crypto-limbo.yml</code> and <code>.github/workflows/compiler-release.yml</code>): pinned C2SP <code>x509-limbo</code> X.509 path-validation suite (9,810 total, 9,762 run, 9,740 passing, 9 <code>skips.tsv</code> rules covering 48 non-goal cases). The 22 <code>xfail.tsv</code> entries are 21 <code>false_accept</code> cases, where <code>pkg/tls</code> accepts a chain the suite rejects, and 1 <code>false_reject</code>. The file gives the reason for each.</li><li><strong>Not in CI:</strong> the BoringSSL BoGo shim in <code>tools/tls-bogo</code> (200 <code>DisabledTests</code>, 20 <code>XFailTests</code>) and 5 libFuzzer + ASan harnesses that aren't in the public repository yet. Argon2 is in none of the suites above.</li><li><strong>Outside automated CI constant-time coverage:</strong> hardware-accelerated <code>x86-64</code> paths are latched off in <code>tools/binsec</code> (and not guaranteed to execute in <code>tools/ctgrind</code>), dynamic <code>arm64</code> execution (including ARMv8 AES/PMULL) is not exercised by either constant-time gate (only the static <code>udiv</code>/<code>sdiv</code> gate runs via <code>ctgrind --arm64-div</code>), <code>x86-64-v3</code> is outside <code>tools/binsec</code>, <code>generic</code> and <code>thin</code>/<code>full</code> LTO in <code>tools/ctgrind</code> are release-only (not run on push/PR), and <code>thin</code>/<code>full</code> LTO in <code>tools/binsec</code> are manual <code>workflow_dispatch</code> only.</li></ul>
+<h2 id="check-the-server-against-openssl">Check the server against OpenSSL</h2>
+<p>To verify a <code>pkg/tls</code> server against OpenSSL 3 on loopback, run a <code>pkg/tls/io</code> <code>Handshake.server</code> listener on <code>127.0.0.1:8443</code> with a certificate chain and key for <code>example.test</code> (serving one connection at a time and sending <code>close_notify</code> after each handshake), then probe it from another terminal (Linux, OpenSSL 3):</p>
+<pre><code class="language-sh">for suite in TLS_AES_128_GCM_SHA256 TLS_AES_256_GCM_SHA384 TLS_CHACHA20_POLY1305_SHA256; do
+  for group in X25519 P-256 P-384:P-256; do
+    timeout 5s openssl s_client -connect 127.0.0.1:8443 -tls1_3 \
+      -ciphersuites "$suite" -groups "$group" -alpn http/1.1 \
+      -servername example.test -verify_hostname example.test \
+      -CAfile root.pem -verify_return_error -brief -ign_eof &lt;/dev/null || exit 1
+  done
+done</code></pre>
+<p><code>P-384:P-256</code> offers a first share the server cannot use, so it must request P-256.</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/tls/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/tls/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add tls</code><button type="button" data-copy="blood pkg add tls" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/tls" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Networking</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/tls" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Networking</h2></div><div class="grid g4"><article class="card pcard" data-name="grpc" data-desc="gRPC support." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/grpc/">grpc</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/grpc/">gRPC support.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add grpc</code><button type="button" data-copy="blood pkg add grpc" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="http" data-desc="HTTP client and server, routing, SSE and WebSocket." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/http/">http</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/http/">HTTP client and server, routing, SSE and WebSocket.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add http</code><button type="button" data-copy="blood pkg add http" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="jsonrpc" data-desc="Transport-independent JSON-RPC 2.0." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/jsonrpc/">jsonrpc</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/jsonrpc/">Transport-independent JSON-RPC 2.0.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add jsonrpc</code><button type="button" data-copy="blood pkg add jsonrpc" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="jwt" data-desc="JSON Web Tokens (cryptography, unaudited)." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/jwt/">jwt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/jwt/">JSON Web Tokens (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add jwt</code><button type="button" data-copy="blood pkg add jwt" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

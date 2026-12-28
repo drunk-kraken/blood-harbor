@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>decimal · Blood Harbor</title>
+<meta name="description" content="decimal: Exact base-10 decimal arithmetic for money. Install with blood pkg add decimal.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/decimal/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="decimal · Blood Harbor">
+<meta property="og:description" content="decimal: Exact base-10 decimal arithmetic for money. Install with blood pkg add decimal.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/decimal/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="decimal · Blood Harbor">
+<meta name="twitter:description" content="decimal: Exact base-10 decimal arithmetic for money. Install with blood pkg add decimal.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / decimal</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">decimal</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Exact base-10 decimal arithmetic for money.</p></div>
+<div class="panel readme"><h1 id="decimal">decimal</h1>
+<p>Exact base-10 money-grade 96-bit <code>Decimal</code> arithmetic with explicit scale, rounding modes, overflow policies, and buffer-backed zero-allocation text, binary, and JSON codecs (<code>to_str</code> and <code>encode_json_number</code> return owned <code>str</code>). <code>caps: []</code>; no FFI, no <code>unsafe</code>.</p>
+<pre><code class="language-sh">blood test pkg/decimal/</code></pre>
+<h2 id="representation">Representation</h2>
+<p><code>Decimal</code> represents <code>(-1)^neg * mantissa * 10^(-scale)</code>, where <code>0 &lt;= mantissa &lt; 2^96</code> and <code>0 &lt;= scale &lt;= 28</code> (<code>MAX_SCALE</code>). In memory it is <code>@repr(C)</code>, <code>Copy</code>, 16 bytes: <code>lo: u64</code>, <code>hi: u32</code>, <code>flags: u32</code>; <code>flags</code> bits <code>0..7</code> store scale, bit <code>31</code> stores sign, and bits <code>8..30</code> are always <code>0</code>. The <a href="#api" rel="noopener noreferrer">binary wire format</a> puts the scale in different bits. Traits: <code>Copy</code>, <code>Eq</code>, <code>Ord</code>, <code>Hash</code>, <code>Default</code>, <code>Show</code>, <code>std.Json</code>.</p>
+<ul><li>Zero preserves scale (<code>0.00</code> has <code>scale() == 2</code>) but sign is canonicalized non-negative.</li><li><code>std.Eq</code>/<code>std.Ord</code> compare mathematical value (<code>1.2 == 1.20</code>, <code>0 == 0.00</code>); <code>std.Hash</code> normalizes so equal values hash equally. <code>Decimal.exact_eq(a, b)</code> compares mantissa, sign, and scale verbatim.</li></ul>
+<h2 id="api">API</h2>
+<p>Constants: <code>ZERO</code>, <code>ONE</code>, <code>TWO</code>, <code>TEN</code>, <code>ONE_HUNDRED</code>, <code>ONE_THOUSAND</code>, <code>NEG_ONE</code>, <code>MIN</code>, <code>MAX</code>, <code>MAX_SCALE</code> (28), <code>MAX_STR_LEN</code> (31), <code>BYTES</code> (16).</p>
+<p>Errors are flat <code>fails</code>: <code>std.Overflow</code>, <code>std.DivByZero</code>, <code>std.Malformed</code>, <code>decimal.Inexact</code>, <code>decimal.InvalidScale { scale }</code>.</p>
+<p>Rounding (<code>decimal.Rounding</code>): <code>HalfEven</code> (banker's), <code>HalfAwayFromZero</code>, <code>HalfTowardZero</code>, <code>TowardZero</code>, <code>AwayFromZero</code>, <code>Ceiling</code>, <code>Floor</code>.</p>
+<p>Constructors/conversions: <code>from_i64</code>, <code>from_u64</code>, <code>from_i64_scale</code>, <code>from_u64_scale</code>, <code>from_parts</code>, <code>from_parts_u32</code>, <code>from_u128_scale</code>, <code>from_f64</code>, <code>to_parts</code>, <code>to_i64_trunc</code>, <code>to_u64_trunc</code>, <code>to_f64</code>.</p>
+<p>Arithmetic:</p>
+<ul><li><code>checked_add</code>, <code>checked_sub</code>, <code>checked_mul</code>, <code>checked_div</code>, <code>checked_rem</code>: checked ops; intermediate scale/precision reduction uses <code>HalfEven</code>; <code>checked_rem</code> is exact at <code>max(a.scale(), b.scale())</code> and never overflows.</li><li><code>add_with</code>, <code>sub_with</code>, <code>mul_with</code>, <code>div_with</code>: explicit <code>Rounding</code>.</li><li><code>mul_rounded(a, b, scale, rounding)</code> and <code>div_rounded(a, b, scale, rounding)</code>: single-rounding exact 192-/283-bit product or quotient directly to <code>scale</code>, eliminating double rounding.</li><li><code>div_exact</code>: fails <code>Inexact</code> if the exact quotient does not terminate within 96 bits and <code>scale &lt;= 28</code>.</li><li><code>saturating_add</code>, <code>saturating_sub</code>, <code>saturating_mul</code>: clamp to <code>Decimal.MIN</code>/<code>Decimal.MAX</code>.</li><li><code>neg</code>, <code>abs</code>: infallible sign-magnitude ops.</li></ul>
+<p>Scale/rounding: <code>round</code>, <code>round_dp</code>, <code>round_dp_with</code>, <code>trunc</code>, <code>trunc_dp</code>, <code>floor</code>, <code>ceil</code>, <code>fract</code>, <code>rescale</code>, <code>rescale_exact</code> (fails <code>Inexact</code> if any non-zero digit would be lost), <code>quantize</code>, <code>normalize</code>, <code>is_integer</code>.</p>
+<p>Money helpers: <code>Decimal.sum(xs: [Decimal])</code> (fast homogeneous-scale accumulator); <code>Decimal.allocate(amount, weights, scale)</code> (largest-remainder penny-exact allocation whose shares sum exactly to <code>amount</code>).</p>
+<p>Codecs:</p>
+<ul><li>Text: <code>parse</code>, <code>parse_bytes</code>, <code>parse_with</code>, <code>parse_bytes_with</code>, <code>parse_exact</code>, <code>parse_bytes_exact</code> accept plain decimal and scientific <code>e</code>/<code>E</code> notation. <code>format_into</code>, <code>format_fixed_into</code>, <code>format_scientific_into</code>, <code>to_str</code> (inline SSO for lengths <code>&lt;= 23</code>).</li><li>16-byte binary wire: <code>to_le_bytes</code>, <code>from_le_bytes</code>, <code>write_le_into</code>, <code>from_le_slice_exact</code>; big-endian <code>to_be_bytes</code>, <code>from_be_bytes</code>, <code>write_be_into</code>, <code>from_be_slice_exact</code>. Strict reserved-bit and <code>scale &lt;= 28</code> validation. Little-endian layout is <code>[flags_le(4), lo_le(8), hi_le(4)]</code>, where <code>flags = (neg &lt;&lt; 31) | (scale &lt;&lt; 16)</code> holds the scale in bits <code>16..23</code> (matching <code>rust_decimal::Decimal::serialize()</code>; note <code>.NET Decimal.GetBits</code> orders <code>[lo, mid, hi, flags]</code>, so reorder words when interchanging with .NET).</li><li>JSON (<code>impl std.Json for Decimal</code>): encodes as a quoted decimal string (<code>"123.45"</code>) to preserve precision and scale; decodes quoted strings and unquoted RFC 8259 numbers from raw bytes without <code>f64</code> loss; <code>absent()</code> fails <code>std.json.Bad { found: .Missing }</code>. <code>to_json_number</code> / <code>encode_json_number</code> emit unquoted JSON numbers.</li></ul>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">let price = decimal.Decimal.parse("19.99")?
+let qty = decimal.Decimal.parse("3.500")?
+let line_total = price.mul_rounded(qty, 2u8, .HalfEven)? // 69.96
+let shares = decimal.Decimal.allocate(decimal.Decimal.parse("100.00")?, [1u64, 1u64, 1u64], 2u8)?
+// shares == [33.34, 33.33, 33.33], sum == 100.00</code></pre>
+<h2 id="tests">Tests</h2>
+<p>Hermetic unit, boundary, zero-allocation, and BigInt differential tests. Zero heap allocations across arithmetic, rounding, binary wire, and buffer-backed text codecs.</p>
+<h2 id="limitations">Limitations</h2>
+<ul><li>Fixed 96-bit mantissa and <code>0..=28</code> scale; no arbitrary-precision <code>BigDecimal</code>.</li><li>Zero is canonicalized non-negative (<code>-0.00</code> becomes <code>0.00</code>); IEEE-754 signed-zero semantics require tracking sign separately.</li><li>No transcendental functions (<code>sqrt</code>, <code>powf</code>, <code>ln</code>, <code>exp</code>, trigonometric ops).</li><li><code>to_f64</code>/<code>from_f64</code> are bounded by IEEE-754 53-bit binary significand precision; <code>to_f64</code> rounds to nearest, ties to even, without allocating on the heap.</li><li>JSON encodes as a quoted string by default; use the explicit number helpers when unquoted output is required.</li></ul><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/decimal/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/decimal/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add decimal</code><button type="button" data-copy="blood pkg add decimal" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/decimal" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Collections and numbers</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/decimal" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Collections and numbers</h2></div><div class="grid g4"><article class="card pcard" data-name="bitmap" data-desc="Dense and Roaring bitmaps with SIMD set operations." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/bitmap/">bitmap</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/bitmap/">Dense and Roaring bitmaps with SIMD set operations.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add bitmap</code><button type="button" data-copy="blood pkg add bitmap" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="blas" data-desc="BLAS level 1, 2 and 3 linear algebra." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/blas/">blas</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/blas/">BLAS level 1, 2 and 3 linear algebra.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add blas</code><button type="button" data-copy="blood pkg add blas" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cache" data-desc="Bounded generic caches: LRU, sharded LRU and loading caches." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cache/">cache</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cache/">Bounded generic caches: LRU, sharded LRU and loading caches.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add cache</code><button type="button" data-copy="blood pkg add cache" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="graph" data-desc="Directed and undirected graphs and core graph algorithms." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/graph/">graph</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/graph/">Directed and undirected graphs and core graph algorithms.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add graph</code><button type="button" data-copy="blood pkg add graph" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>md · Blood Harbor</title>
+<meta name="description" content="md: Markdown renderer to HTML or a terminal. Install with blood pkg add md.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/md/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="md · Blood Harbor">
+<meta property="og:description" content="md: Markdown renderer to HTML or a terminal. Install with blood pkg add md.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/md/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="md · Blood Harbor">
+<meta name="twitter:description" content="md: Markdown renderer to HTML or a terminal. Install with blood pkg add md.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / md</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">md</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Markdown renderer to HTML or a terminal.</p></div>
+<div class="panel readme"><h1 id="md">md</h1>
+<p><code>md</code> renders Markdown to HTML or a terminal. Both renderers use the same block and inline parser. The package is pure Blood (<code>caps: []</code>); the <a href="https://github.com/anomalyco/blood/blob/v0.0.25/apps/bmd" rel="noopener noreferrer">bmd command</a> owns file and terminal I/O.</p>
+<pre><code class="language-blood">let page = md.to_html("# Notes")                             // &lt;h1 id="notes"&gt;Notes&lt;/h1&gt;
+let html = md.to_html_with("# Notes", md.Options.commonmark()) // &lt;h1&gt;Notes&lt;/h1&gt;
+let tasks = md.to_html_with("- [x] Ship it", md.Options.gfm())
+let terminal = md.to_ansi("**Ready**", 80)</code></pre>
+<h2 id="choose-the-dialect-and-output-independently">Choose the dialect and output independently</h2>
+<table><thead><tr><th>Library options</th><th>CLI</th><th>Rendering</th></tr></thead><tbody><tr><td><code>Options.plain()</code></td><td><code>--html</code></td><td>HTML5 fragment with unique heading IDs, compact void tags, tables, tasks and double-tilde strike</td></tr><tr><td><code>Options.commonmark()</code></td><td><code>--commonmark</code></td><td>CommonMark 0.31.2, including reference links, indented code, raw HTML syntax and canonical HTML serialization</td></tr><tr><td><code>Options.gfm()</code></td><td><code>--gfm</code></td><td>Pipe tables with alignment, task lists, matching one- or two-tilde strike, extended autolinks and tag filtering</td></tr></tbody></table>
+<p><code>bmd</code> defaults to ANSI at 80 columns. A dialect flag selects HTML unless you specify <code>--ansi</code>. Within each pair of flags the last one wins. Omit <code>FILE</code> or use <code>-</code> for stdin; <code>-- -</code> reads a file named <code>-</code>. A broken output pipe exits quietly with status 0. Bad options, malformed UTF-8 and other I/O errors exit with status 2.</p>
+<pre><code class="language-sh">bmd --ansi --width 100 README.md
+bmd --gfm --ansi notes.md
+bmd --commonmark --unsafe-html trusted.md &gt; fragment.html</code></pre>
+<p>All HTML modes escape raw HTML by default. They decode entities and escapes before checking link and image targets. Relative URLs, fragments, <code>http:</code>, <code>https:</code> and <code>mailto:</code> are allowed; a refused target leaves its label or image description as text.</p>
+<p>For trusted input, <code>opts.unsafe_html = true</code> (<code>--unsafe-html</code>) passes raw HTML through. In CommonMark and GFM modes it also allows arbitrary URL schemes, as the reference examples require. GFM still escapes the opening <code>&lt;</code> of its nine filtered tags. The document mode keeps the URL check. ANSI strips input escape sequences, C0 controls other than tab, DEL, C1, line and paragraph separators, and bidirectional formatting controls before adding its own styles.</p>
+<h2 id="a-definition-at-eof-can-change-the-first-paragraph">A definition at EOF can change the first paragraph</h2>
+<pre><code class="language-blood">let stream = md.HtmlStream.new(md.Options.commonmark())
+let a = stream.render("Ready\n\n[guide]\n\n") // "&lt;p&gt;Ready&lt;/p&gt;\n"
+let b = stream.render("[guide]: /start")      // ""
+let c = stream.finish()                       // "&lt;p&gt;&lt;a href=\"/start\"&gt;guide&lt;/a&gt;&lt;/p&gt;\n"</code></pre>
+<p><code>HtmlStream</code> accepts strings. <code>Renderer.html(opts)</code> and <code>Renderer.ansi(width, flavor)</code> accept validated UTF-8 byte streams, including chunks split inside a scalar or between CR and LF. Call <code>feed(chunk, mut out)</code> repeatedly and <code>finish_into(mut out)</code> at EOF. After each call you can write <code>out.view_of()</code> and <code>out.clear()</code> to reuse the same <code>md.Out</code>.</p>
+<p>For native renderers that want parsed structure instead of HTML or ANSI bytes, <code>EventStream.new(flavor)</code> exposes the same streaming block pipeline via <code>feed(chunk) { batch, inlines =&gt; ... }</code> and <code>finish { batch, inlines =&gt; ... }</code> (or <code>parse_events(src, flavor, ...)</code> for a full string). Each <code>Batch</code> carries <code>events: [Block]</code>, normalized <code>text: [u8]</code>, <code>columns: [TableColumn]</code>, and parallel <code>sources: [Span]</code> (<code>sources.len == events.len</code>) with half-open <code>Span</code> offsets (<code>Span.slice</code>), plus <code>is_tight_para</code> and <code>split_table_row</code>. <code>sources[i]</code> gives event <code>i</code>'s raw half-open byte range in the original input stream (including block markers such as <code># </code>, fences, <code>===</code>, <code>---</code>, <code>&gt; </code>, and <code>- </code>, without a trailing line terminator; closing events carry a zero-length span at the closing boundary). <code>batch.source_span(span)</code> maps any normalized <code>Span</code> indexing <code>batch.text</code> back to its covering original byte range (preserving <code>\n</code>, <code>\r\n</code>, and <code>\r</code> line endings, zero bytes for an unterminated EOF, stripped UTF-8 BOM, container prefixes, and partially expanded tabs; clamping out-of-bounds or inverted spans). An empty <code>Span</code> (such as a text-less heading <code>#</code> or empty fence info) maps to a zero-length span at the adjacent run boundary (or the first event's start, falling back to <code>0..0</code>, when <code>batch.text</code> is empty), so inspect <code>Batch.sources[i]</code> for text-less events. <code>Batch</code> is not <code>@derive(Copy)</code> and carries a private backing field, so callers borrow it inside the callback and cannot copy or construct it directly. If a chunk passed to <code>EventStream.feed</code> ends with <code>\r</code>, a block closed by that line is deferred until the next non-empty <code>feed</code> or <code>finish</code> (for example, <code>feed(b"&lt;!--x--&gt;\r", ...)</code> waits for the next byte or <code>finish</code>) so <code>\r</code> vs <code>\r\n</code> spans stay identical across chunk splits. Contiguous unmodified bytes coalesce into a single run, so already-normalized LF spans resolve in one lookup, while <code>Renderer.html</code> and <code>Renderer.ansi</code> do not record offsets. (<code>Block.Code.info</code> is the raw, undecoded, untrimmed fence info string). Call <code>inlines.parse(bytes) { ev =&gt; ... }</code> inside the callback to read <code>Inline</code> events with the document's flavor and resolved reference links, or <code>inlines.parse_cell(cell) { ev =&gt; ... }</code> for table header and body cells so escaped <code>\|</code> markers are unescaped before inline parsing. <code>EventStream</code> also exposes <code>reset</code> (also on <code>Renderer</code>, reusing allocated scratch capacity across documents), <code>deferred_bytes</code>, <code>begin_index</code>, and <code>rewind</code>. <code>is_angle_autolink</code> checks whether the bytes between <code>&lt;</code> and <code>&gt;</code> form a valid CommonMark §6.5 URI or email autolink body.</p>
+<p>A one-pass renderer can release complete top-level blocks until a possible forward reference. From then on it retains the affected block and following events. For replayable input:</p>
+<ol><li>Save <code>let point = md.begin_index(mut renderer)</code>. Feed the bytes once to collect definitions.</li><li>Call <code>md.rewind(mut renderer, move point)</code> and replay exactly those bytes.</li><li>Call <code>renderer.finish_into(mut out)</code>. The first definition of each folded label wins.</li></ol>
+<p>When deferred data reaches 64 KiB, <code>bmd</code> indexes and replays the remaining input. For large regular files it reads from the same open file descriptor. For stdin it saves the remaining bytes in a temporary file. If it cannot create that file, <code>bmd</code> reports the path on stderr and exits with status 2. Earlier output may already be on stdout. The library performs no I/O.</p>
+<h2 id="nesting-uses-explicit-stacks">Nesting uses explicit stacks</h2>
+<ul><li><a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/md/scan.blood" rel="noopener noreferrer">scan.blood</a> matches only the open container prefixes on each physical line. Consecutive quote markers share a frame, even when a later line closes only part of the run. Each list records tightness once. Its direct paragraphs consult that record at render time. A failed thematic break remembers how far it scanned, so <code>- - - … text</code> never rescans the remaining markers at every level.</li><li><a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/md/inline.blood" rel="noopener noreferrer">inline.blood</a> reserves literal bracket tokens and changes them to a link or image only on a successful close. Adjacent openers share a frame. Unambiguous emphasis can go straight to HTML; on a partial match the renderer rolls back and uses the delimiter stacks. These isolate matched labels and handle the CommonMark rule of three. A failed code-span search builds a reverse index of equal-length backtick runs.</li><li><a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/md/reference.blood" rel="noopener noreferrer">reference.blood</a> folds labels and stores each decoded destination and title once. <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/md/stream.blood" rel="noopener noreferrer">stream.blood</a> feeds the same events to both renderers.</li></ul>
+<p>The stacks grow with real nesting; there is no parser depth cutoff for brackets, emphasis, quotes or lists. Rendering also costs time for the output bytes: many references to a long destination can produce much more HTML than the input. Replay retains the largest open top-level block, scratch buffers, distinct definitions and heading names, plus the output batch. A single giant paragraph, list, fence or table can still need memory proportional to its size.</p>
+<p>The label limit is 999 Unicode scalars. Bare link destinations allow 32 levels of parentheses. Terminal indentation displays at most 32 levels. A ragged table can synthesize up to <code>1024 + bytes_seen / 8</code> empty cells; beyond that, rows keep their present cells. Footnotes are outside the supported GFM extensions.</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/md/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/md/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add md</code><button type="button" data-copy="blood pkg add md" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/md" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Data formats</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/md" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Data formats</h2></div><div class="grid g4"><article class="card pcard" data-name="arrow" data-desc="Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/arrow/">arrow</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/arrow/">Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add arrow</code><button type="button" data-copy="blood pkg add arrow" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cbor" data-desc="RFC 8949 CBOR encoder and bounded decoder." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cbor/">cbor</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cbor/">RFC 8949 CBOR encoder and bounded decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add cbor</code><button type="button" data-copy="blood pkg add cbor" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="config" data-desc=".env and TOML configuration with provenance and layered merging." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/config/">config</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/config/">.env and TOML configuration with provenance and layered merging.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add config</code><button type="button" data-copy="blood pkg add config" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="csv" data-desc="Byte-oriented CSV and TSV reader and writer." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/csv/">csv</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/csv/">Byte-oriented CSV and TSV reader and writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add csv</code><button type="button" data-copy="blood pkg add csv" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

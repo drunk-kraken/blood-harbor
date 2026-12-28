@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tofu · Blood Harbor</title>
+<meta name="description" content="tofu: Database-agnostic SQL schema migrations. Install with blood pkg add github:immannino/tofu@v0.1.1.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/tofu/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="tofu · Blood Harbor">
+<meta property="og:description" content="tofu: Database-agnostic SQL schema migrations. Install with blood pkg add github:immannino/tofu@v0.1.1.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/tofu/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="tofu · Blood Harbor">
+<meta name="twitter:description" content="tofu: Database-agnostic SQL schema migrations. Install with blood pkg add github:immannino/tofu@v0.1.1.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / tofu</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">tofu</h1><span class="pill com">Community</span></div><p class="lead" style="margin:6px 0 0">Database-agnostic SQL schema migrations.</p></div>
+<div class="panel readme"><h1 id="tofu-鹅血--e-xie--goose-blood-tofu">tofu (鹅血 / E Xie — Goose Blood Tofu)</h1>
+<p><strong>Database-agnostic SQL schema migration library, CLI runner, offline linter, and zero-FS Blood embedder.</strong></p>
+<p>Named after <em>é xiě</em> (鹅血 / goose blood tofu) — an homage to <a href="https://github.com/pressly/goose" rel="noopener noreferrer"><code>pressly/goose</code></a> and the classic, solid culinary block made from goose blood — <code>tofu</code> brings solid, predictable, reversible schema migrations to the <a href="https://github.com/anomalyco/blood" rel="noopener noreferrer">Blood</a> ecosystem. It combines the best ideas from Go's <code>goose</code>/<code>dbmate</code>/<code>atlas</code>, Rust's <code>sqlx migrate</code>/<code>refinery</code>, and Blood's <code>needs { sql.Db }</code> capability model + <code>bproto</code> manifest discipline, with structured <code>--json</code> outputs designed for both humans and LLM coding agents.</p>
+<hr>
+<h2 id="highlights">Highlights</h2>
+<ul><li><strong>100% Pure Blood, Zero FFI</strong> — minimal capabilities, runs natively on macOS and Linux.</li><li><strong>Database-Agnostic Core (<code>needs { sql.Db }</code>)</strong> — works unchanged against <strong>SQLite</strong> (<code>sql.sqlite</code>), <strong>PostgreSQL</strong> (<code>sql.pg</code>), <strong>DuckDB</strong> (<code>czernina</code>), custom MySQL/other <code>sql.Db</code> layers, or <code>sql.Recorder</code> in unit tests. Zero coupling to connection strings in the library API.</li><li><strong>Bidirectional &amp; Ecosystem-Friendly SQL Format</strong> — supports <code>-- +tofu Up</code> / <code>-- +tofu Down</code>, <code>-- +goose Up</code> / <code>-- +goose Down</code>, <code>-- migrate:up</code> / <code>-- migrate:down</code>, raw forward-only <code>.sql</code>, <code>-- +tofu StatementBegin</code>/<code>StatementEnd</code>, and <code>-- +tofu NO TRANSACTION</code>.</li><li><strong>Dialect-Aware SQL Statement Splitter</strong> — handles single/double/backtick quotes, <code>E'...'</code>, <code>[brackets]</code>, <code>--</code> line comments, nested <code>/* ... */</code> block comments, PostgreSQL <code>$$</code> / <code>$tag$</code> dollar-quoted blocks, SQLite <code>CREATE TRIGGER ... BEGIN ... END;</code> (including <code>CASE ... END</code>), and <code>StatementBegin</code>/<code>StatementEnd</code>.</li><li><strong>Production-Safe State Tracking &amp; Locking</strong>:<ul><li>Configurable history table (<code>tofu_migrations</code>) recording <code>version</code>, <code>name</code>, SHA-256 <code>checksum</code>, <code>applied_at_ms</code>, <code>execution_ms</code>, and <code>dirty</code> flag.</li><li>Portable single-row database lock (<code>tofu_migrations_lock</code>) with owner ID, automatic <code>defer</code> release, stale-lock TTL reclamation, and explicit <code>force_unlock</code>.</li><li>Atomic per-migration transactions (unless <code>-- +tofu NO TRANSACTION</code>, which marks <code>dirty = 1</code> before running and blocks further runs until inspected and recovered via <code>mark_clean</code> / <code>force_version</code>).</li><li>Read-only <code>status</code>, <code>plan_up</code>, <code>plan_down</code>, and <code>verify</code> (safe even under <code>sql.ReadOnly</code>!).</li></ul></li><li><strong>Offline Migration Linter (<code>tofu lint</code>)</strong> — catches duplicate versions, malformed filenames, missing <code>Down</code> sections, destructive DDL (<code>DROP TABLE</code>, <code>DROP COLUMN</code>, <code>TRUNCATE</code>, unbounded <code>DELETE</code>), non-transactional DDL (<code>CREATE INDEX CONCURRENTLY</code>, <code>VACUUM</code>, <code>ALTER TYPE ... ADD VALUE</code>) without <code>NO TRANSACTION</code>, explicit <code>BEGIN</code>/<code>COMMIT</code>, and unterminated quotes/comments/blocks — with zero DB connection.</li><li><strong>Zero-FS Blood Embedder (<code>tofu embed</code>)</strong> — compiles <code>migrations/*.sql</code> into a deterministic <code>.blood</code> module exposing both <code>migrations() -&gt; Vec&lt;tofu.Migration&gt;</code> and drop-in <code>sql_migrations() -&gt; Vec&lt;sql.Migration&gt;</code>, paired with a SHA-256 <code>tofu.manifest</code> and <code>tofu embed --check</code> for CI drift detection.</li><li><strong>Agent-First <code>--json</code> Output</strong> — every report (<code>StatusReport</code>, <code>PlanReport</code>, <code>RunReport</code>, <code>VerifyReport</code>, <code>LintReport</code>, <code>EmbedReport</code>) derives <code>std.Json</code>, <code>Eq</code>, and <code>Show</code> with predictable exit codes (<code>0</code> ok, <code>1</code> check/lint/verify/drift failed, <code>2</code> usage/config/DB error).</li></ul>
+<hr>
+<h2 id="installation">Installation</h2>
+<h3 id="as-a-blood-package">As a Blood Package</h3>
+<p>Add <code>tofu</code> to your <code>package.blood</code>:</p>
+<pre><code class="language-blood">Dep {
+    name: "tofu"
+    source: .Git { url: "https://github.com/immannino/tofu.git", tag: "v0.1.1" }
+    caps: [.Clock, .Env, .Fs, .Net, .Random, .Stdio]
+}</code></pre>
+<h3 id="zero-install-blood-run-go-tool--go-generate-style">Zero-Install <code>blood run</code> (<code>go tool</code> / <code>go generate</code> Style)</h3>
+<p>Pin <code>tofu</code> in a <code>tools/</code> workspace member and invoke it via <code>blood run</code> with zero global binary install:</p>
+<pre><code class="language-blood">// tools/tofu.blood — full CLI (migrations + offline commands)
+namespace tools.tofu
+pub fn main() -&gt; u8 { provide { std.sys.Host } { tofu.cli_main() } }</code></pre>
+<p>For codegen/CI pipelines (<code>embed</code>, <code>lint</code>, <code>create</code>) that should hold <strong>zero network/random/TLS capabilities</strong>, use the offline entry points (<code>needs { std.sys.Fs, std.sys.Env, std.sys.Clock, std.sys.Stdio }</code> only):</p>
+<pre><code class="language-blood">// tools/gen.blood — chain tofu embed + bsqlc + boapi in one `blood run tools.gen`
+namespace tools.gen
+pub fn main() -&gt; u8 {
+    provide { std.sys.Host } {
+        let code = tofu.exec_offline(["embed", "--dir", "migrations", "--out", "src/migrations.gen.blood"])
+        if code != 0u8 { return code }
+        tofu.exec_offline(["lint", "--dir", "migrations", "--strict"])
+    }
+}</code></pre>
+<p>Available programmatic helpers: <code>tofu.cli_main()</code>, <code>tofu.exec(args)</code>, <code>tofu.run_cli(args)</code>, and zero-network <code>tofu.cli_main_offline()</code>, <code>tofu.exec_offline(args)</code>, <code>tofu.run_offline_cli(args)</code>.</p>
+<h3 id="build-the-cli-binary">Build the CLI Binary</h3>
+<p>Requires Blood <code>0.0.25</code> (pinned in <code>workspace.blood</code>):</p>
+<pre><code class="language-sh">blood build tofu.main -o target/tofu
+./target/tofu --help</code></pre>
+<hr>
+<h2 id="library-usage-works-with-any-sqldb-layer">Library Usage (Works with Any <code>sql.Db</code> Layer)</h2>
+<h3 id="sqlite-sqlsqlite">SQLite (<code>sql.sqlite</code>)</h3>
+<pre><code class="language-blood">provide { std.sys.Clock.Live, sql.sqlite.Open("app.db", .{}) } {
+    let ms = migrations.migrations() // from `tofu embed` or `tofu.load_dir("migrations")?`
+    let plan = tofu.plan_up(ms.view_of(), tofu.Options {})?
+    let report = tofu.up(ms.view_of(), tofu.Options {})?
+    let check = tofu.verify(ms.view_of(), tofu.Options {})?
+    assert check.ok
+}</code></pre>
+<h3 id="postgresql-sqlpg">PostgreSQL (<code>sql.pg</code>)</h3>
+<pre><code class="language-blood">let pool = sql.pg.Pool.open_url("postgres://app:secret@127.0.0.1:5432/mydb")?
+defer pool.close()
+provide { std.sys.Clock.Live, sql.pg.Pooled(pool) } {
+    let report = tofu.up(migrations.migrations().view_of(), tofu.Options {})?
+}</code></pre>
+<h3 id="duckdb-czernina-or-custom-sqldb-layers">DuckDB (<code>czernina</code>) or Custom <code>sql.Db</code> Layers</h3>
+<p>Because <code>tofu</code>'s engine depends only on <code>needs { sql.Db }</code> (and <code>std.sys.Clock</code> for timestamps/durations), you can run it against DuckDB via <a href="https://github.com/immannino/czernina" rel="noopener noreferrer">czernina</a>, MySQL, or any custom <code>sql.Db</code> layer without changing a line of migration code:</p>
+<pre><code class="language-blood">provide { std.sys.Clock.Live, czernina.Open("analytics.duckdb") } {
+    let report = tofu.up(migrations.migrations().view_of(), tofu.Options {})?
+}</code></pre>
+<hr>
+<h2 id="migration-file-format">Migration File Format</h2>
+<p>Files live in <code>migrations/</code> (configurable) and follow <code>&lt;version&gt;_&lt;name&gt;.sql</code> with either sequential (<code>0001_create_users.sql</code>) or timestamp (<code>20261227101500_create_users.sql</code>) versions.</p>
+<pre><code class="language-sql">-- +tofu Up
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE
+);
+
+-- +tofu StatementBegin
+CREATE TRIGGER users_audit AFTER INSERT ON users BEGIN
+    INSERT INTO audit_log(action) VALUES ('user_created');
+END;
+-- +tofu StatementEnd
+
+-- +tofu Down
+DROP TRIGGER users_audit;
+DROP TABLE users;</code></pre>
+<p>Non-transactional DDL (e.g., PostgreSQL <code>CREATE INDEX CONCURRENTLY</code> or <code>VACUUM</code>):</p>
+<pre><code class="language-sql">-- +tofu NO TRANSACTION
+-- +tofu Up
+CREATE INDEX CONCURRENTLY idx_users_email ON users(email);
+
+-- +tofu Down
+DROP INDEX CONCURRENTLY idx_users_email;</code></pre>
+<p><code>tofu</code> also recognizes <code>-- +goose Up</code> / <code>-- +goose Down</code> / <code>-- +goose NO TRANSACTION</code> / <code>-- +goose StatementBegin|End</code> and <code>-- migrate:up</code> / <code>-- migrate:down</code> (<code>transaction:false</code>), as well as markerless forward-only <code>.sql</code> files.</p>
+<hr>
+<h2 id="cli-reference">CLI Reference</h2>
+<p>Configuration is read in priority order: <strong>CLI flags &gt; <code>TOFU_*</code> env vars &gt; <code>tofu.toml</code> &gt; defaults</strong>.</p>
+<p>Supported environment variables: <code>TOFU_DIR</code>, <code>TOFU_DATABASE_URL</code>, <code>TOFU_TABLE</code>, <code>TOFU_LOCK_TABLE</code>, <code>TOFU_DIALECT</code>.</p>
+<p>Supported CLI database URLs: <code>sqlite://&lt;path&gt;</code>, <code>sqlite::memory:</code>, <code>file:&lt;path&gt;</code>, <code>postgres://...</code>, <code>postgresql://...</code>.</p>
+<pre><code class="language-sh"># Scaffold tofu.toml and migrations/
+tofu init --db sqlite://app.db
+
+# Create sequential or timestamped migrations
+tofu create create_users --seq
+tofu create add_users_index --timestamp --no-tx
+
+# Static safety checks (no DB required)
+tofu lint --dialect postgres --strict --json
+
+# Dry-run plan, apply, verify, rollback, redo
+tofu plan --db sqlite://app.db --json
+tofu up --db sqlite://app.db --dry-run --json
+tofu up --db sqlite://app.db --steps 1 --json
+tofu up --db sqlite://app.db --to 3 --json
+tofu status --db sqlite://app.db --json
+tofu verify --db sqlite://app.db --json
+tofu down --db sqlite://app.db --steps 1 --json
+tofu redo --db sqlite://app.db --json
+
+# Recovery tools
+tofu unlock --db sqlite://app.db --json
+tofu mark-clean 3 --db sqlite://app.db --json
+tofu force 2 --db sqlite://app.db --json
+
+# Zero-FS Blood embedder &amp; CI drift check
+tofu embed --dir migrations --out src/migrations.gen.blood --namespace app.migrations
+tofu embed --dir migrations --out src/migrations.gen.blood --namespace app.migrations --check</code></pre>
+<hr>
+<h2 id="offline-linter-rules-tofu-lint">Offline Linter Rules (<code>tofu lint</code>)</h2>
+<table><thead><tr><th>Code</th><th>Severity</th><th>Description</th></tr></thead><tbody><tr><td><code>TOFU001</code></td><td>Error</td><td>Invalid migration filename (<code>&lt;version&gt;_&lt;name&gt;.sql</code>)</td></tr><tr><td><code>TOFU002</code></td><td>Error</td><td>Duplicate migration version number</td></tr><tr><td><code>TOFU003</code></td><td>Warning</td><td>Mixed sequential/timestamp style, unpadded sort mismatch, or version gap</td></tr><tr><td><code>TOFU004</code></td><td>Warning / Error (<code>--require-down</code>)</td><td>Missing <code>-- +tofu Down</code> section</td></tr><tr><td><code>TOFU005</code></td><td>Error</td><td>Empty <code>Up</code> section (no executable SQL statements)</td></tr><tr><td><code>TOFU006</code></td><td>Warning</td><td>Empty <code>Down</code> section</td></tr><tr><td><code>TOFU007</code></td><td>Error</td><td>Unterminated quote, comment, dollar-quote, or mismatched <code>StatementBegin</code>/<code>End</code></td></tr><tr><td><code>TOFU008</code></td><td>Error</td><td>Non-transactional DDL (<code>CONCURRENTLY</code>, <code>VACUUM</code>, <code>ALTER TYPE ... ADD VALUE</code>, <code>CREATE/DROP DATABASE</code>) without <code>-- +tofu NO TRANSACTION</code></td></tr><tr><td><code>TOFU009</code></td><td>Warning</td><td>Destructive SQL in <code>Up</code> (<code>DROP TABLE</code>, <code>DROP COLUMN</code>, <code>TRUNCATE</code>, <code>DELETE</code> without <code>WHERE</code>)</td></tr><tr><td><code>TOFU010</code></td><td>Error</td><td>Explicit <code>BEGIN</code>/<code>COMMIT</code>/<code>ROLLBACK</code> inside a transactional migration</td></tr><tr><td><code>TOFU011</code></td><td>Error</td><td>Duplicate <code>Up</code> or <code>Down</code> marker in the same file</td></tr></tbody></table>
+<hr>
+<h2 id="llm--coding-agent-workflow">LLM / Coding Agent Workflow</h2>
+<p>Every inspection and mutation command supports <code>--json</code> and deterministic exit codes:</p>
+<ol><li><code>tofu lint --dir migrations --json</code> — catch unsafe DDL or syntax issues offline before touching any DB.</li><li><code>tofu plan --db ... --json</code> — inspect exact statements that will execute without mutating state.</li><li><code>tofu up --db ... --dry-run --json</code> — simulate target version and step count.</li><li><code>tofu up --db ... --json</code> — apply pending migrations with lock + checksum verification.</li><li><code>tofu verify --db ... --json</code> — verify zero checksum drift, missing files, or dirty states (<code>0</code> = clean, <code>1</code> = drift/dirty).</li><li><code>tofu embed --dir migrations --out src/migrations.gen.blood --check --json</code> — enforce zero-FS embedded code is up to date in CI (<code>0</code> = clean, <code>1</code> = drift).</li></ol>
+<hr>
+<h2 id="development">Development</h2>
+<pre><code class="language-sh">blood check
+blood lint
+blood test
+blood build tofu.main -o target/tofu</code></pre>
+<h2 id="license">License</h2>
+<p>MIT — see <a href="https://github.com/immannino/tofu/blob/v0.1.1/LICENSE" rel="noopener noreferrer">LICENSE</a>.</p><p class="note">README from <a href="https://github.com/immannino/tofu/blob/v0.1.1/README.md" rel="noopener noreferrer">immannino/tofu/blob/v0.1.1/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add github:immannino/tofu@v0.1.1</code><button type="button" data-copy="blood pkg add github:immannino/tofu@v0.1.1" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>Community</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/immannino/tofu" rel="noopener noreferrer">immannino/tofu</a></span></div><div class="kv"><span>Pin</span><span><code>v0.1.1</code></span></div><div class="kv"><span>GitHub stars</span><span>0</span></div><div class="kv"><span>Last push</span><span>2026-12-27</span></div><div class="kv"><span>Category</span><span>Community</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/immannino/tofu" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Community</h2></div><div class="grid g4"><article class="card pcard" data-name="humanize" data-desc="Numbers, byte sizes, durations and times as readable text." data-kind="community" data-cat="Community" data-repo="infinitytmbots/humanize.blood" data-stars="7" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/humanize/">humanize</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/humanize/">Numbers, byte sizes, durations and times as readable text.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/humanize.blood">★ 7</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize</code><button type="button" data-copy="blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="amqp" data-desc="RabbitMQ and AMQP 0-9-1 client." data-kind="community" data-cat="Community" data-repo="infinitytmbots/amqp.blood" data-stars="2" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/amqp/">amqp</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/amqp/">RabbitMQ and AMQP 0-9-1 client.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/amqp.blood">★ 2</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp</code><button type="button" data-copy="blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="aorte" data-desc="CLI layer: man pages, completions, config provenance and argv scanning." data-kind="community" data-cat="Community" data-repo="elcoosp/aorte" data-stars="1" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/aorte/">aorte</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/aorte/">CLI layer: man pages, completions, config provenance and argv scanning.</a></p>
+<div class="meta"><span>Apache-2.0 OR MIT</span><span title="GitHub stars on elcoosp/aorte">★ 1</span></div>
+<div class="cmd"><code>blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte</code><button type="button" data-copy="blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="batatui" data-desc="Terminal UI library, a rewrite of Ratatui." data-kind="community" data-cat="Community" data-repo="orhun/batatui" data-stars="101" data-updated="2026-12-23">
+<div class="row1"><h3><a href="../../packages/batatui/">batatui</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/batatui/">Terminal UI library, a rewrite of Ratatui.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on orhun/batatui">★ 101</span></div>
+<div class="cmd"><code>blood pkg add github:orhun/batatui@v0.1.0</code><button type="button" data-copy="blood pkg add github:orhun/batatui@v0.1.0" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

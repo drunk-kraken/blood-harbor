@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>objc · Blood Harbor</title>
+<meta name="description" content="objc: Objective-C interop. Install with blood pkg add objc.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/objc/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="objc · Blood Harbor">
+<meta property="og:description" content="objc: Objective-C interop. Install with blood pkg add objc.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/objc/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="objc · Blood Harbor">
+<meta name="twitter:description" content="objc: Objective-C interop. Install with blood pkg add objc.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / objc</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">objc</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Objective-C interop.</p></div>
+<div class="panel readme"><h1 id="objc">objc</h1>
+<p>Objective-C interop handles, <code>MainThread</code> / main-queue dispatch helpers, and the compiler-emitted <code>blood_objc_try</code> exception guards for Darwin (macOS and Apple app targets including iOS; <code>Foundation</code>).</p>
+<h2 id="files">Files</h2>
+<ul><li><code>objc.blood</code>, <code>retained.blood</code>, <code>block.blood</code> — Objective-C handles, retention, and blocks</li><li><code>cg.blood</code> — CoreGraphics 64-bit Darwin geometry types (<code>CgPoint</code>, <code>CgSize</code>, <code>CgRect</code>)</li><li><code>class_builder.blood</code> — runtime class registration</li><li><code>main_thread.blood</code> — main-thread affinity and <code>libdispatch</code> main-queue helpers (<code>dispatch_get_main_queue</code>, <code>dispatch_async_f</code>, <code>dispatch_async_main_f</code>)</li><li><code>try.blood</code> — <code>NSException</code> guard bridge over compiler-emitted <code>blood_objc_try</code></li><li><code>weak.blood</code> — address-stable zeroing weak references (<code>Weak&lt;T&gt;</code>, <code>WeakSys</code>, <code>weak_new</code>, <code>weak_upgrade</code>, <code>weak_drop</code>)</li></ul>
+<h2 id="block-example">Block example</h2>
+<p>A minimal macOS package that captures a value in a repeatable block, runs it on an <code>NSOperationQueue</code> worker thread, and releases both the block and the queue (<code>ObjcBlock</code> and <code>Retained</code> are <code>linear</code>).</p>
+<p><code>package.blood</code> (omit <code>source: .Blood</code> when <code>objc</code> is a member of the same workspace):</p>
+<pre><code class="language-blood">Package {
+    name: "demo"
+    entry: "demo.main"
+    deps: [Dep { name: "objc", source: .Blood, allow_ffi: true }]
+    ffi: Ffi {
+        symbols: [
+            "NSOperationQueue",
+            "new",
+            "addOperationWithBlock:",
+            "waitUntilAllOperationsAreFinished",
+            "_Block_copy",
+            "pthread_main_np",
+        ]
+    }
+}</code></pre>
+<p><code>main.blood</code>:</p>
+<pre><code class="language-blood">namespace demo
+
+priv extern service Queue {
+    @objc_class("NSOperationQueue") fn cls() -&gt; objc.ObjcClass
+    @objc("new") fn new(cls: objc.ObjcClass) -&gt; objc.Retained&lt;objc.AnyObj&gt;
+    @objc("addOperationWithBlock:") fn add(q: objc.Id&lt;objc.AnyObj&gt;, b: objc.ObjcBlock&lt;fn() -&gt; ()&gt;)
+    @objc("waitUntilAllOperationsAreFinished") fn wait(q: objc.Id&lt;objc.AnyObj&gt;)
+    @objc_block("repeatable") fn block(f: () -&gt; ()) -&gt; objc.ObjcBlock&lt;fn() -&gt; ()&gt;
+    fn on_main() -&gt; i32 = "pthread_main_np"
+}
+
+pub fn main() needs { std.sys.Stdio } {
+    provide {
+        Queue,
+        objc.BlockSys,
+        objc.DarwinBlockRuntime,
+        objc.Runtime,
+        objc.TryRuntime,
+        objc.ArcRuntime,
+        objc.DarwinArc,
+    } {
+        let base: u64 = 41
+        let b = Queue.block() {
+            std.sys.Stdio.eprintln("block: ${base + 1}, main: ${Queue.on_main()}")
+        }
+        defer objc.block_release(move b)
+
+        let q = Queue.new(Queue.cls())
+        defer objc.release(move q)
+
+        objc.with_id(q) { id =&gt;
+            Queue.add(id, b)
+            Queue.wait(id)
+        }
+    }
+}</code></pre>
+<p>Run with:</p>
+<pre><code class="language-sh">blood pkg lock
+blood check main.blood
+blood build demo.main -o demo &amp;&amp; ./demo
+# block: 42, main: 0</code></pre>
+<ul><li><code>objc</code> already links <code>Foundation</code> on macOS, so <code>demo</code> only lists its own selectors/classes, <code>pthread_main_np</code>, and <code>"_Block_copy"</code> (required by <code>@objc_block</code>).</li><li>The <code>@objc_block</code> parameter uses a closure type (<code>() -&gt; ()</code>), while the <code>ObjcBlock&lt;...&gt;</code> / <code>OnceBlock&lt;...&gt;</code> type argument must be a function type (<code>fn() -&gt; ()</code>) because closures are second-class.</li><li>For a single-shot block (traps on a second call; may also move owned captures), switch to <code>@objc_block("once")</code>, <code>objc.OnceBlock&lt;fn() -&gt; ()&gt;</code>, and <code>objc.once_block_release(move b)</code>.</li><li>External packages currently hit <code>std.Unsafe</code> refusals on 7 unused helpers in <code>class_builder.blood</code> under bare <code>blood check</code>; check <code>main.blood</code> directly or run <code>blood build</code> (inside the workspace, <code>blood check demo/</code> passes).</li></ul>
+<h2 id="tests">Tests</h2>
+<pre><code class="language-sh">blood check pkg/objc/
+blood test pkg/objc/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/objc/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/objc/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add objc</code><button type="button" data-copy="blood pkg add objc" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/objc" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Systems and testing</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/objc" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Systems and testing</h2></div><div class="grid g4"><article class="card pcard" data-name="abi" data-desc="Layout calculation and header generation for C11, Metal, WGSL and HLSL." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/abi/">abi</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/abi/">Layout calculation and header generation for C11, Metal, WGSL and HLSL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add abi</code><button type="button" data-copy="blood pkg add abi" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="binfmt" data-desc="Readers and writers for native toolchain binary formats." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/binfmt/">binfmt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/binfmt/">Readers and writers for native toolchain binary formats.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add binfmt</code><button type="button" data-copy="blood pkg add binfmt" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="core" data-desc="Shared value types and content-addressed helpers." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/core/">core</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/core/">Shared value types and content-addressed helpers.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add core</code><button type="button" data-copy="blood pkg add core" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="git" data-desc="Read-only local Git library." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/git/">git</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/git/">Read-only local Git library.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add git</code><button type="button" data-copy="blood pkg add git" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

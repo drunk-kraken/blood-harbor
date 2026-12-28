@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>blas · Blood Harbor</title>
+<meta name="description" content="blas: BLAS level 1, 2 and 3 linear algebra. Install with blood pkg add blas.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/blas/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="blas · Blood Harbor">
+<meta property="og:description" content="blas: BLAS level 1, 2 and 3 linear algebra. Install with blood pkg add blas.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/blas/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="blas · Blood Harbor">
+<meta name="twitter:description" content="blas: BLAS level 1, 2 and 3 linear algebra. Install with blood pkg add blas.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / blas</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">blas</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">BLAS level 1, 2 and 3 linear algebra.</p></div>
+<div class="panel readme"><h1 id="blas">blas</h1>
+<p>Pure-Blood Basic Linear Algebra Subprograms (BLAS) Level 1, 2, and 3 service contract (<code>blas.Blas</code>), shared overflow-safe validation and scaling helpers, and a pure-Blood reference provider (<code>blas.Ref</code>) under <code>namespace blas</code>.</p>
+<ul><li><strong>Not cryptography:</strong> <code>pkg/blas</code> is dense floating-point linear algebra, distinct from <code>pkg/bls</code> (BLS12-381 signatures).</li><li><strong>Pure and portable:</strong> <code>caps: []</code>, zero <code>std.Unsafe</code>, zero FFI, and zero dependencies beyond <code>std</code>.</li><li><strong>Native acceleration:</strong> For LP64 CBLAS bindings (Apple Accelerate on macOS, OpenBLAS on Linux), use the separate <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/blas/cblas/" rel="noopener noreferrer"><code>pkg/blas/cblas</code></a> package (<code>blas.cblas.Live</code>).</li></ul>
+<h2 id="operations">Operations</h2>
+<p>All matrices use <strong>row-major</strong> storage (element <code>(i, j)</code> of a <code>rows x cols</code> matrix with leading dimension <code>ld</code> lives at <code>i * ld + j</code>). All 12 operations operate on real <code>f32</code> or <code>f64</code> slices and are fallible via <code>fails { blas.Error }</code>:</p>
+<table><thead><tr><th>Level</th><th>Operations</th><th>Formula</th></tr></thead><tbody><tr><td>Level 1</td><td><code>sdot</code>, <code>ddot</code></td><td><code>sum_{i=0}^{n-1} x[i * incx] * y[i * incy]</code></td></tr><tr><td>Level 1</td><td><code>saxpy</code>, <code>daxpy</code></td><td><code>y := alpha * x + y</code></td></tr><tr><td>Level 1</td><td><code>sscal</code>, <code>dscal</code></td><td><code>x := alpha * x</code></td></tr><tr><td>Level 1</td><td><code>snrm2</code>, <code>dnrm2</code></td><td><code>sqrt(sum_{i=0}^{n-1} x[i * incx]^2)</code> (overflow/underflow-scaled)</td></tr><tr><td>Level 2</td><td><code>sgemv</code>, <code>dgemv</code></td><td><code>y := alpha * op(A) * x + beta * y</code> (<code>A</code> is <code>m x n</code>)</td></tr><tr><td>Level 3</td><td><code>sgemm</code>, <code>dgemm</code></td><td><code>C := alpha * op(A) * op(B) + beta * C</code> (<code>C</code> is <code>m x n</code>, inner dim <code>k</code>)</td></tr></tbody></table>
+<h2 id="contract">Contract</h2>
+<ul><li><strong>Validation (shared with <code>blas.cblas</code>):</strong><ul><li><code>Error.InvalidStride { inc }</code>: any stride <code>incx</code> or <code>incy</code> is <code>0</code> (including when <code>n == 0</code>).</li><li><code>Error.InvalidLeadingDim { expected, actual }</code>: a matrix leading dimension is less than</li></ul>
+<p><code>max(1, cols)</code> where <code>cols</code> is the stored column count of that matrix (<code>n</code> for <code>gemv</code>'s <code>A</code>, <code>k</code>/<code>m</code> for <code>gemm</code>'s <code>A</code>, <code>n</code>/<code>k</code> for <code>gemm</code>'s <code>B</code>, and <code>n</code> for <code>gemm</code>'s <code>C</code>), including when <code>rows == 0</code> or <code>cols == 0</code>.</p>
+<ul><li><code>Error.DimensionOverflow</code>: computing the required element span overflows <code>u64</code> (and in</li></ul>
+<p><code>blas.cblas.Live</code>, any dimension, stride, or leading dimension exceeding <code>i32.MAX</code>).</p>
+<ul><li><code>Error.BufferTooSmall { expected, actual }</code>: a slice has fewer elements than required:<ul><li>Vector: <code>0</code> when <code>n == 0</code>, else <code>(n - 1) * inc + 1</code>.</li><li>Matrix: <code>0</code> when <code>rows == 0 || cols == 0</code>, else <code>(rows - 1) * ld + cols</code>.</li></ul></li><li>When <code>n == 0</code>, <code>m == 0</code>, or <code>k == 0</code>, buffers requiring <code>0</code> elements are not read or written.</li><li>Validation fails before mutating output slices.</li></ul></li><li><strong><code>alpha</code> and <code>beta</code> semantics:</strong><ul><li>In <code>gemv</code> and <code>gemm</code>, <code>beta == 0.0</code> writes literal <code>0.0</code> rather than <code>0.0 * c[i]</code>, so <code>NaN</code> or</li></ul>
+<p><code>±Inf</code> in uninitialized output entries is overwritten with <code>0.0</code>. <code>beta == 1.0</code> leaves existing output entries unscaled before accumulating.</p>
+<ul><li>In <code>gemv</code> and <code>gemm</code>, <code>alpha == 0.0</code> (or zero inner/contraction dimension) does not read</li></ul>
+<p><code>A</code>, <code>B</code>, or <code>x</code>, so <code>NaN</code> values in those inputs cannot poison <code>y</code> or <code>C</code>.</p>
+<ul><li>In <code>saxpy</code> and <code>daxpy</code>, <code>alpha == 0.0</code> returns without reading <code>x</code> or writing <code>y</code>.</li><li>In <code>sscal</code> and <code>dscal</code>, <code>x[i * incx] = alpha * x[i * incx]</code> (with <code>alpha == 1.0</code> returning</li></ul>
+<p>early).</p></li><li><strong>Euclidean norm (<code>snrm2</code>, <code>dnrm2</code>):</strong> <code>blas.Ref</code> uses scaled sum-of-squares accumulation (<code>f64</code> scaled accumulation for <code>snrm2</code>, plus a one-sided <code>std.f64.fma</code> overflow-boundary refinement in <code>dnrm2</code>) so very large magnitudes (such as <code>1e30</code> in <code>f32</code> or <code>1e200</code> in <code>f64</code>) do not spuriously overflow, <code>f32</code> vectors do not stall in <code>f32</code> <code>ssq</code> accumulation (they accumulate in <code>f64</code>, though extreme lengths hitting <code>f64</code> <code>ssq</code> precision can still round), and tiny/subnormal magnitudes (such as <code>1e-30</code> in <code>f32</code> or <code>1e-200</code> in <code>f64</code>) do not underflow to zero. The <code>dnrm2</code> refinement is one-sided (invoked only when <code>scale * ssq.sqrt()</code> overflows to <code>+Inf</code>) and refines <code>scale * sqrt(ssq)</code> from the already-rounded <code>f64</code> <code>ssq</code>; together with scaled accumulation, this avoids intermediate squaring overflow/underflow and improves the equal-element overflow boundary, rather than guaranteeing correctly-rounded (0-ULP) output for inputs within ~1 ULP of <code>f32.MAX</code> / <code>f64.MAX</code> (matching standard BLAS floating-point rounding tolerances). Returns <code>0.0</code> for <code>n == 0</code>, <code>NaN</code> if any element is <code>NaN</code>, and <code>+Inf</code> if any element is infinite and none is <code>NaN</code>.</li><li><strong>Precision:</strong> <code>blas.Ref</code> is a straightforward reference implementation accumulating in each operation's element type (<code>f32</code> or <code>f64</code>), except <code>snrm2</code> (which accumulates its scaled sum of squares in <code>f64</code>) and <code>dnrm2</code>'s cold, one-sided overflow-boundary check (invoked only when <code>scale * ssq.sqrt()</code> overflows to <code>+Inf</code>, refining <code>scale * sqrt(ssq)</code> from the already-rounded <code>f64</code> <code>ssq</code> via <code>std.f64.fma</code>, without guaranteeing 0-ULP rounding near <code>f64.MAX</code>). Optimized providers such as <code>blas.cblas.Live</code> may reassociate floating-point sums and use fused multiply-add, so results agree within standard floating-point rounding tolerances rather than bit-for-bit.</li></ul>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">provide { blas.Ref } {
+    let a: [f64; 4] = [1.0, 2.0, 3.0, 4.0]
+    let b: [f64; 4] = [5.0, 6.0, 7.0, 8.0]
+    let c: [f64; 4] = [0.0; 4]
+    blas.Blas.dgemm(.NoTrans, .NoTrans, 2, 2, 2, 1.0, a, 2, b, 2, 0.0, mut c, 2)?
+}</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/blas/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/blas/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add blas</code><button type="button" data-copy="blood pkg add blas" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/blas" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Collections and numbers</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/blas" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Collections and numbers</h2></div><div class="grid g4"><article class="card pcard" data-name="bitmap" data-desc="Dense and Roaring bitmaps with SIMD set operations." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/bitmap/">bitmap</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/bitmap/">Dense and Roaring bitmaps with SIMD set operations.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add bitmap</code><button type="button" data-copy="blood pkg add bitmap" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cache" data-desc="Bounded generic caches: LRU, sharded LRU and loading caches." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cache/">cache</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cache/">Bounded generic caches: LRU, sharded LRU and loading caches.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add cache</code><button type="button" data-copy="blood pkg add cache" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="decimal" data-desc="Exact base-10 decimal arithmetic for money." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/decimal/">decimal</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/decimal/">Exact base-10 decimal arithmetic for money.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add decimal</code><button type="button" data-copy="blood pkg add decimal" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="graph" data-desc="Directed and undirected graphs and core graph algorithms." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/graph/">graph</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/graph/">Directed and undirected graphs and core graph algorithms.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add graph</code><button type="button" data-copy="blood pkg add graph" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

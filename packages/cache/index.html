@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cache · Blood Harbor</title>
+<meta name="description" content="cache: Bounded generic caches: LRU, sharded LRU and loading caches. Install with blood pkg add cache.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/cache/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="cache · Blood Harbor">
+<meta property="og:description" content="cache: Bounded generic caches: LRU, sharded LRU and loading caches. Install with blood pkg add cache.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/cache/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="cache · Blood Harbor">
+<meta name="twitter:description" content="cache: Bounded generic caches: LRU, sharded LRU and loading caches. Install with blood pkg add cache.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / cache</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">cache</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Bounded generic caches: LRU, sharded LRU and loading caches.</p></div>
+<div class="panel readme"><h1 id="cache">cache</h1>
+<p>Pure-Blood, zero-<code>unsafe</code>, zero-FFI bounded generic caches (<code>Lru</code>, <code>Cache</code>, <code>ShardedLru</code>, <code>ShardedCache</code>, and <code>Loading</code>) with no ambient capabilities (<code>caps: []</code>).</p>
+<h2 id="types">Types</h2>
+<ul><li><strong><code>cache.Lru&lt;K, V&gt;</code></strong> — Exact <code>O(1)</code> bounded Least-Recently-Used cache over a dense flat entry arena (<code>buf&lt;LruSlot&lt;K, V&gt;&gt;</code>, 32 bytes/slot for <code>&lt;u64, u64&gt;</code>) and a direct-tagged open-addressed hash table (<code>table: buf&lt;u64&gt;</code>, <code>(mixed32 &lt;&lt; 32) | (slot + 1)</code>) with Knuth Algorithm R backward-shift deletion. Zero per-entry heap allocations, zero <code>Option</code> wrapper overhead, zero <code>K: Clone</code> or <code>V: Default</code> bounds, zero tombstones, and zero re-hashing on steady-state eviction.</li><li><strong><code>cache.Cache&lt;K, V&gt;</code></strong> — Full-featured bounded cache configured by <code>cache.Config</code>:<ul><li><strong>Eviction policies (<code>cache.Policy</code>)</strong>:<ul><li><code>Policy.Lru</code>: Exact <code>O(1)</code> LRU (lowest per-op latency, fastest adaptation after abrupt working-set shifts).</li><li><code>Policy.TinyLfu</code>: Window-TinyLFU (1% admission Window LRU + 20% Probation / 80% Protected segmented LRU + cache-line-blocked 4-bit Count-Min Sketch with periodic halving). Strongly scan-resistant and higher hit rate on skewed Zipfian workloads.</li></ul></li><li><strong>Capacity bounds</strong>: Entry-count cap (<code>max_entries</code>), weighted cap (<code>max_weight</code> via <code>put_weighted</code> / <code>put_weighted_at</code>, overflow-safe up to <code>std.u64.MAX</code>), or both simultaneously. Entries with <code>weight &gt; max_weight</code> are rejected (<code>stats.rejected_oversized</code>) without evicting unrelated live entries.</li><li><strong>Expiration</strong>: Uniform write-based TTL (<code>ttl_ns</code>, <code>O(1)</code> FIFO write-order queue), uniform idle-based TTI (<code>tti_ns</code>, <code>O(1)</code> global access-order drain even across <code>Policy.TinyLfu</code> segment demotions), and per-entry custom TTL overrides (<code>put_with_ttl</code> / <code>put_weighted_with_ttl</code>, lazily allocated indexed binary min-heap). All time-aware methods take an explicit monotonic <code>now_ns: u64</code>, stay deterministic with <code>caps: []</code>, and handle backwards clock jumps and <code>u64.MAX</code> without underflow or wrap.</li><li><strong>Pay-for-what-you-use storage</strong>: Auxiliary columns (<code>weights</code>, <code>written_at</code>/<code>write_links</code>, <code>accessed_at</code>/<code>access_links</code>, custom-TTL min-heap, TinyLFU sketch) stay unallocated when unused.</li></ul></li><li><strong><code>cache.ShardedLru&lt;K, V&gt;</code> &amp; <code>cache.ShardedCache&lt;K, V&gt;</code></strong> — Concurrent sharded caches striped across power-of-two (<code>1..=MAX_SHARDS</code>) 128-byte cache-line-padded mutexes (<code>std.sync.CachePadded&lt;std.sync.Mutex&lt;...&gt;&gt;</code>) stored inline in one contiguous <code>Vec</code>. <code>Lru&lt;K, V&gt;</code> packs to 112 B so each <code>ShardedLru</code> shard fits in a single 128-byte cache line with no split lock/owner line. Shard routing uses full 64-bit avalanche (<code>(h ^ (h &gt;&gt; 32)) * MIX_MULT &gt;&gt; 56</code>) so shifted/composite keys distribute evenly. <code>Shareable + Portable</code> whenever <code>K: Portable</code> and <code>V: Portable</code> (borrow directly across <code>scope { fork { ... } }</code>, consume via <code>.close()</code>). Access any shard method via <code>std.sync.Mutex.with(c.shard_for(k), |mut s| ...)</code> (or <code>shard_for_str</code>). Eviction is exact LRU / W-TinyLFU <em>per shard</em> rather than strictly global across shards.</li><li><strong><code>cache.Loading&lt;K, V, E&gt;</code></strong> — Concurrent, reference-counted loading cache over <code>Cache</code> and a linear-safe <code>Vec</code> slot arena, configured by <code>cache.Loading.Config</code> (at least one of <code>max_entries</code> or <code>max_weight</code> non-zero, <code>max_entries &lt;= MAX_ENTRIES</code>, <code>policy</code>, <code>ttl_ns</code>, <code>stale_ns</code>, <code>retry_ns</code>, <code>refresh_queue</code>) and inspected via <code>Loading.stats</code> (<code>cache.Loading.Stats</code>). Provides single-flight miss coalescing, opt-in stale-while-revalidate (<code>stale_ns</code>), and negative-cache failure backoff (<code>retry_ns</code>) with explicit caller-supplied timestamps (<code>now_ns</code> or <code>now: () -&gt; u64</code>). <code>get</code> and <code>get_weighted</code> return <code>std.Result&lt;std.sync.Shared&lt;V&gt;, E&gt;</code> with <code>fails { std.tasks.Cancelled }</code> (no <code>V: Clone</code> bound; release every returned <code>Ok(Shared&lt;V&gt;)</code>). Optional background workers run <code>run_refresher</code> / <code>run_refresher_weighted</code> and exit on <code>close</code> or enclosing task-scope cancellation (stale hits refresh inline when no refresher is running, after <code>close</code>, or when <code>refresh_queue == 0</code>); <code>invalidate</code> removes a key and detaches any in-flight load. Structurally linear: clone handles with <code>Loading.share</code> and consume every handle with <code>Loading.release</code>.</li></ul>
+<h2 id="files">Files</h2>
+<ul><li><code>types.blood</code> — <code>Config</code>, <code>Policy</code>, <code>Stats</code>, <code>Error</code>, <code>MAX_ENTRIES</code>, <code>MAX_SHARDS</code>, and direct-tagged hash table helpers</li><li><code>lru.blood</code> - <code>Lru&lt;K, V&gt;</code> exact <code>O(1)</code> bounded LRU cache (plus borrowed-key <code>get_str</code> / <code>put_str</code> helpers; <code>get_str</code> clones <code>V</code> on hits without allocating the key, and <code>put_str</code> allocates an owned key only on misses)</li><li><code>sketch.blood</code> — cache-line-blocked 4-bit Count-Min Sketch with periodic halving</li><li><code>cache.blood</code> — <code>Cache&lt;K, V&gt;</code> (LRU &amp; W-TinyLFU, weighted eviction, TTL/TTI/per-entry expiration)</li><li><code>sharded.blood</code> — <code>ShardedLru&lt;K, V&gt;</code> and <code>ShardedCache&lt;K, V&gt;</code> concurrent 128-byte-padded sharded caches</li><li><code>loading.blood</code> — <code>Loading&lt;K, V, E&gt;</code>, <code>Loading.Config</code>, and <code>Loading.Stats</code> (single-flight loading cache with SWR and negative-cache backoff)</li><li><code>lru_tests.blood</code> — unit, edge-case, collision-stress, <code>O(N)</code> reference-model differential, and <code>Shared&lt;Mutex&lt;Lru&gt;&gt;</code> concurrency tests</li><li><code>cache_tests.blood</code> — unit, weighted, TTL/TTI/custom-TTL, backwards-clock/<code>u64.MAX</code>, W-TinyLFU quality, <code>O(N)</code> reference-model differential, and <code>Shared&lt;Mutex&lt;Cache&gt;&gt;</code> concurrency tests</li><li><code>sharded_tests.blood</code> — shard-bound validation and multi-threaded <code>ShardedLru</code> / <code>ShardedCache</code> concurrency tests</li><li><code>loading_tests.blood</code> — config validation, single-flight coalescing, cancellation, SWR/background refresher, negative-cache backoff, eviction, and concurrency tests</li><li><code>weight_overflow_tests.blood</code> - weight-accounting tests near <code>std.u64.MAX</code> under <code>Policy.Lru</code> and <code>Policy.TinyLfu</code></li></ul>
+<h2 id="choosing-a-type--policy">Choosing a Type &amp; Policy</h2>
+<ul><li>Use <strong><code>Lru&lt;K, V&gt;</code></strong> for single-owner count-bounded LRU with minimal latency and deterministic eviction order.</li><li>Use <strong><code>Cache&lt;K, V&gt;</code> with <code>Policy.Lru</code></strong> for weighted eviction, TTL/TTI, or per-entry custom TTL with predictable recency-based eviction.</li><li>Use <strong><code>Cache&lt;K, V&gt;</code> with <code>Policy.TinyLfu</code></strong> when workloads are skewed (Zipfian) or exposed to one-hit sequential scans; accept slightly higher per-op latency and slower recovery right after an abrupt phase shift.</li><li>Use <strong><code>ShardedLru&lt;K, V&gt;</code> / <code>ShardedCache&lt;K, V&gt;</code></strong> under multi-threaded access when per-shard eviction semantics are acceptable.</li><li>Use <strong><code>Loading&lt;K, V, E&gt;</code></strong> for concurrent read-through caching with single-flight miss coalescing, stale-while-revalidate, or negative-cache backoff.</li></ul>
+<h2 id="security--limitations">Security &amp; Limitations</h2>
+<ul><li><strong>Not HashDoS-resistant</strong>: Like <code>std.Map</code>, <code>pkg/cache</code> uses unseeded <code>std.Hash</code> + multiplicative mixing (<code>mix_hash</code>). Do not expose untrusted internet-controlled keys without an outer seeded hash or rate/key-domain boundary.</li><li><strong>Per-shard eviction</strong>: <code>ShardedLru</code> and <code>ShardedCache</code> partition capacity evenly across shards; eviction decisions are per-shard rather than globally coordinated.</li><li><strong>Lock contention</strong>: Each shard has its own <code>std.sync.Mutex</code>. Operations on the same shard serialize, even when they access different keys.</li><li><strong>Fixed W-TinyLFU window</strong>: The admission window uses <code>cap / 100</code> (integer division, minimum 1) for capacities of at least 4. Smaller caches use the entire capacity as the window. The split does not adapt to the workload.</li><li><strong>Linear values (<code>?Discard</code>)</strong>: Eviction drops displaced values, so <code>V</code> must be discardable (not <code>linear</code>).</li></ul>
+<h2 id="verification">Verification</h2>
+<pre><code class="language-sh">blood check pkg/cache/
+blood lint pkg/cache/
+blood test pkg/cache/
+BLOOD_RT_SCRUB=1 BLOOD_RT_NOCACHE=1 blood test --release pkg/cache/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/cache/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/cache/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add cache</code><button type="button" data-copy="blood pkg add cache" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/cache" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Collections and numbers</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/cache" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Collections and numbers</h2></div><div class="grid g4"><article class="card pcard" data-name="bitmap" data-desc="Dense and Roaring bitmaps with SIMD set operations." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/bitmap/">bitmap</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/bitmap/">Dense and Roaring bitmaps with SIMD set operations.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add bitmap</code><button type="button" data-copy="blood pkg add bitmap" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="blas" data-desc="BLAS level 1, 2 and 3 linear algebra." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/blas/">blas</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/blas/">BLAS level 1, 2 and 3 linear algebra.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add blas</code><button type="button" data-copy="blood pkg add blas" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="decimal" data-desc="Exact base-10 decimal arithmetic for money." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/decimal/">decimal</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/decimal/">Exact base-10 decimal arithmetic for money.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add decimal</code><button type="button" data-copy="blood pkg add decimal" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="graph" data-desc="Directed and undirected graphs and core graph algorithms." data-kind="first-party" data-cat="Collections and numbers" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/graph/">graph</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/graph/">Directed and undirected graphs and core graph algorithms.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Collections and numbers</span></div>
+<div class="cmd"><code>blood pkg add graph</code><button type="button" data-copy="blood pkg add graph" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>metrics · Blood Harbor</title>
+<meta name="description" content="metrics: Prometheus-compatible metrics. Install with blood pkg add metrics.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/metrics/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="metrics · Blood Harbor">
+<meta property="og:description" content="metrics: Prometheus-compatible metrics. Install with blood pkg add metrics.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/metrics/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="metrics · Blood Harbor">
+<meta name="twitter:description" content="metrics: Prometheus-compatible metrics. Install with blood pkg add metrics.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / metrics</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">metrics</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Prometheus-compatible metrics.</p></div>
+<div class="panel readme"><h1 id="metrics">metrics</h1>
+<p>Thread-safe Prometheus-compatible counters, gauges, histograms, labeled metric families, registries, and Prometheus (<code>0.0.4</code>) / OpenMetrics (<code>1.0.0</code>) text exposition in pure Blood (<code>caps: []</code>, zero FFI, zero <code>unsafe</code>).</p>
+<h2 id="primitives">Primitives</h2>
+<table><thead><tr><th>Type</th><th>Kind</th><th>Semantics</th></tr></thead><tbody><tr><td><code>Counter</code></td><td><code>counter</code> (<code>u64</code>)</td><td>Monotonic lock-free integer counter (<code>inc</code>, <code>add</code>, <code>get</code>). Standalone and hot labeled series use 32 inline cache-line-padded atomic stripes; high-cardinality <code>*Vec</code> series switch to compact 16-byte single-atomic storage.</td></tr><tr><td><code>FloatCounter</code></td><td><code>counter</code> (<code>f64</code>)</td><td>Monotonic lock-free floating-point counter (<code>inc</code>, <code>add</code>, <code>get</code>). Rejects negative deltas (<code>Error.NegativeCounterDelta</code>) and <code>NaN</code> (<code>Error.InvalidCounterDelta</code>); <code>+Inf</code> and <code>0.0</code>/<code>-0.0</code> are accepted without flipping zero sign.</td></tr><tr><td><code>Gauge</code></td><td><code>gauge</code> (<code>i64</code>)</td><td>Linearizable lock-free signed integer gauge (<code>set</code>, <code>inc</code>, <code>dec</code>, <code>add</code>, <code>sub</code>, <code>get</code>).</td></tr><tr><td><code>FloatGauge</code></td><td><code>gauge</code> (<code>f64</code>)</td><td>Linearizable lock-free floating-point gauge supporting negative values, <code>-0.0</code>, <code>+Inf</code>, <code>-Inf</code>, and <code>NaN</code>.</td></tr><tr><td><code>Histogram</code></td><td><code>histogram</code> (<code>f64</code>)</td><td>Lock-free histogram with finite strictly increasing upper bounds plus implicit <code>+Inf</code> (<code>observe</code>, <code>count</code>, <code>sum</code>, <code>bounds</code>, <code>snapshot</code>). Stores non-cumulative per-bucket counts and computes prefix sums at scrape time so cumulative buckets are always monotonically non-decreasing and <code>le="+Inf"</code> always equals <code>_count</code>, even under concurrent observations.</td></tr><tr><td><code>CounterVec</code>, <code>FloatCounterVec</code>, <code>GaugeVec</code>, <code>FloatGaugeVec</code>, <code>HistogramVec</code></td><td>Labeled families</td><td>Dynamic label-value series (<code>inc</code>/<code>add</code>/<code>set</code>/<code>dec</code>/<code>sub</code>/<code>observe</code>, <code>get</code>, <code>get_or_create</code>, <code>remove</code>, <code>clear</code>, <code>len</code>, <code>label_names</code>). Flat open-addressed <code>[str]</code> lookup table over a contiguous label pool (zero per-series <code>Vec&lt;str&gt;</code> allocations), 16-byte flattened metric slots, adaptive 64-stripe per-thread reader caches activated automatically on mutex contention (<code>gen</code>-versioned for linearizable <code>remove</code>/<code>clear</code> invalidation), lazily cached Prometheus label strings, and dirty-tracked deterministic sorted export order.</td></tr><tr><td><code>Registry</code></td><td>Registry &amp; exporter</td><td>Thread-safe collection with optional <code>&lt;prefix&gt;_</code> name prefix and constant labels (<code>new</code>, <code>with_prefix</code>, <code>with_const_labels</code>, <code>with_config</code>, <code>register_*</code>, <code>register_*_with_labels</code>, convenience constructors, <code>unregister</code>, <code>contains</code>, <code>len</code>, <code>gather</code>, <code>export_prometheus</code>, <code>export_prometheus_into</code>, <code>export_openmetrics</code>, <code>export_openmetrics_into</code>).</td></tr></tbody></table>
+<h2 id="validation--exposition-compliance">Validation &amp; Exposition Compliance</h2>
+<ul><li>Metric names must match <code>[a-zA-Z_:][a-zA-Z0-9_:]*</code> (<code>is_valid_metric_name</code>, <code>validate_metric_name</code>).</li><li>Label names must match <code>[a-zA-Z_][a-zA-Z0-9_]*</code>, must not start with <code>__</code>, must be unique across registry constant labels, per-metric constant labels, and dynamic label names, and histograms reject <code>"le"</code>.</li><li>Registry registration rejects duplicate names, collisions with implicit histogram sample suffixes (<code>_bucket</code>, <code>_sum</code>, <code>_count</code>), and collisions with counter OpenMetrics <code>_total</code> counterparts (both <code>hits</code> and <code>hits_total</code>, with <code>_total</code> stripped only when a non-empty base remains so literal <code>_total</code> reserves <code>_total_total</code>) in both registration orders; <code>unregister</code> releases those reservations.</li><li>Bucket helpers: <code>default_buckets</code>, <code>linear_buckets</code>, <code>exponential_buckets</code>, and <code>exponential_buckets_range</code>.</li><li>Exposition (<code>CONTENT_TYPE_PROMETHEUS = "text/plain; version=0.0.4; charset=utf-8"</code>):<ul><li>Emits families sorted by metric name and labeled series sorted lexicographically by label values.</li><li>Omits <code># HELP</code> when empty and omits labeled families with zero recorded series.</li><li>Escapes <code>\</code> and <code>\n</code> in <code># HELP</code>, and <code>\</code>, <code>"</code>, and <code>\n</code> in label values; formats IEEE specials as <code>+Inf</code>, <code>-Inf</code>, and <code>NaN</code>.</li><li>Streams directly into <code>std.text.Builder</code> (<code>export_prometheus_into</code> / <code>export_openmetrics_into</code>) without allocating an intermediate <code>MetricFamily</code> tree.</li></ul></li><li>OpenMetrics <code>1.0.0</code> (<code>CONTENT_TYPE_OPENMETRICS = "application/openmetrics-text; version=1.0.0; charset=utf-8"</code>): normalizes counter family/sample <code>_total</code> suffixes, escapes <code>"</code> in <code># HELP</code>, omits <code>_sum</code> on histograms with negative bounds or negative/NaN sum, and appends <code># EOF\n</code>.</li></ul>
+<h2 id="ownership--concurrency">Ownership &amp; Concurrency</h2>
+<p>All metric handles and <code>Registry</code> are structurally linear (<code>Portable + Shareable</code>):</p>
+<ul><li>Pass handles by read borrow directly into scoped parallel workers (<code>scope { fork { c.inc() } }</code>).</li><li>Call <code>.share()</code> to create an additional reference-counted handle for unstructured sharing or registration, and <code>.close()</code> (typically via <code>defer</code>) to release each handle cleanly with zero leaks.</li></ul>
+<h2 id="scope--limitations">Scope &amp; Limitations</h2>
+<ul><li>Supports Prometheus text <code>0.0.4</code> and OpenMetrics <code>1.0.0</code> text exposition (no <code>_created</code> / exemplars, no protobuf exposition, no native/exponential histograms, no <code>Summary</code> quantile estimator).</li><li><code>Histogram.observe</code> updates the bucket count before publishing <code>sum</code> with <code>Release</code> ordering (<code>Acquire</code> on read); concurrent scrapes always observe monotonically non-decreasing cumulative buckets with <code>le="+Inf" == _count</code> and never observe <code>count == 0 &amp;&amp; sum != 0</code>, while <code>sum</code> may transiently lag an in-flight bucket increment by +/-1 sample (quiescent scrapes are exact).</li><li><code>FloatCounter</code> and <code>Histogram</code> striped accumulators sum per-stripe <code>f64</code> totals on read; single-threaded addition order is deterministic, while concurrent floating-point sums may differ by normal IEEE-754 rounding order.</li></ul>
+<h2 id="commands">Commands</h2>
+<pre><code class="language-sh">blood check pkg/metrics/
+blood lint pkg/metrics/
+blood test pkg/metrics/
+blood test --release pkg/metrics/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/metrics/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/metrics/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add metrics</code><button type="button" data-copy="blood pkg add metrics" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/metrics" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Systems and testing</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/metrics" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Systems and testing</h2></div><div class="grid g4"><article class="card pcard" data-name="abi" data-desc="Layout calculation and header generation for C11, Metal, WGSL and HLSL." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/abi/">abi</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/abi/">Layout calculation and header generation for C11, Metal, WGSL and HLSL.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add abi</code><button type="button" data-copy="blood pkg add abi" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="binfmt" data-desc="Readers and writers for native toolchain binary formats." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/binfmt/">binfmt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/binfmt/">Readers and writers for native toolchain binary formats.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add binfmt</code><button type="button" data-copy="blood pkg add binfmt" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="core" data-desc="Shared value types and content-addressed helpers." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/core/">core</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/core/">Shared value types and content-addressed helpers.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add core</code><button type="button" data-copy="blood pkg add core" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="git" data-desc="Read-only local Git library." data-kind="first-party" data-cat="Systems and testing" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/git/">git</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/git/">Read-only local Git library.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Systems and testing</span></div>
+<div class="cmd"><code>blood pkg add git</code><button type="button" data-copy="blood pkg add git" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

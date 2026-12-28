@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>proto · Blood Harbor</title>
+<meta name="description" content="proto: Protobuf wire codecs. Install with blood pkg add proto.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/proto/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="proto · Blood Harbor">
+<meta property="og:description" content="proto: Protobuf wire codecs. Install with blood pkg add proto.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/proto/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="proto · Blood Harbor">
+<meta name="twitter:description" content="proto: Protobuf wire codecs. Install with blood pkg add proto.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / proto</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">proto</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Protobuf wire codecs.</p></div>
+<div class="panel readme"><h1 id="proto">proto</h1>
+<p>Reusable Protobuf wire codecs and typed field helpers for Blood-generated message codecs. Pure Blood (<code>caps: []</code>), no FFI, no I/O, no schema parser or generator. The schema generator emits message structs and calls this package; see <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/proto/gen/" rel="noopener noreferrer"><code>pkg/proto/gen</code></a> (<code>proto.gen</code>, invoked by <code>apps/bproto</code>) for schema parsing and code generation.</p>
+<pre><code class="language-blood">let w = proto.Writer.new()
+w.string(1, "run-7")
+w.enum_i32(2, Stage.to_i32(.Test))
+if msg.duration_ms is .Some(v) { w.present_uint64(3, v) }
+w.packed_uint32(4, msg.counts.view_of())
+if msg.child is .Some(c) {
+    let bytes = Child.encode(c)
+    w.message(5, bytes.view_of())
+}
+w.unknown_fields(msg.unknown)
+let wire = w.finish()</code></pre>
+<h2 id="writer">Writer</h2>
+<p><code>Writer.new()</code>, <code>with_capacity(n)</code>, <code>len()</code>, <code>view_of()</code>, <code>clear()</code>, <code>finish() -&gt; Vec&lt;u8&gt;</code>, <code>finish_bytes() -&gt; std.bytes.Bytes</code>. Field writers take a refined <code>proto.FieldNumber</code> in <code>1..=536_870_911</code> and are infallible. Default-eliding proto3 writers omit defaults: <code>uint32</code>, <code>uint64</code>, <code>int32</code>, <code>int64</code>, <code>sint32</code>, <code>sint64</code>, <code>bool</code>, <code>enum_i32</code>, <code>fixed32</code>, <code>sfixed32</code>, <code>float</code>, <code>fixed64</code>, <code>sfixed64</code>, <code>double</code>, <code>string</code>, <code>bytes</code>. <code>float</code>/<code>double</code> omit only <code>+0.0</code> raw bits, so <code>-0.0</code> and NaN are written.</p>
+<p>Use <code>present_&lt;type&gt;</code> for optional fields, active oneof arms and map entry keys and values, including defaults. <code>message(field, payload)</code> always emits the tag and length, so an empty submessage keeps presence. <code>group(field, payload)</code> writes start tag, content and matching end tag. Packed numeric writers (<code>packed_uint32</code>, <code>packed_uint64</code>, <code>packed_int32</code>, <code>packed_int64</code>, <code>packed_sint32</code>, <code>packed_sint64</code>, <code>packed_bool</code>, <code>packed_enum_i32</code>, <code>packed_fixed32</code>, <code>packed_sfixed32</code>, <code>packed_float</code>, <code>packed_fixed64</code>, <code>packed_sfixed64</code>, <code>packed_double</code>) emit nothing for an empty slice. <code>raw(bytes)</code>, <code>raw_varint(value)</code> and <code>unknown_fields(u)</code> append raw wire bytes. <code>UnknownFields</code> also provides <code>iter()</code>, <code>get(field)</code>, <code>remove(field)</code> and <code>merge(other)</code> for structured inspection and in-place editing of retained fields in wire order.</p>
+<h2 id="reader">Reader</h2>
+<p><code>Reader.new(data, opts)</code> checks <code>max_message_bytes</code>; <code>next(data)?</code> returns <code>Option&lt;Field&gt;</code>, stopping at the end of the reader's slice, and leaves the reader's cursor and field count unchanged on error.</p>
+<pre><code class="language-blood">let r = proto.Reader.new(data, opts)?
+while r.next(data)? is .Some(f) {
+    match f.number() {
+        1 if f.wire() is .LengthDelimited =&gt; msg.run_id = r.string(data, f)?,
+        2 if f.wire() is .Varint =&gt; msg.stage = Stage.from_i32(r.enum_i32(data, f)?),
+        3 if f.wire() is .Varint =&gt; msg.duration_ms = .Some(r.uint64(data, f)?),
+        4 if f.wire() is .Varint | .LengthDelimited =&gt; r.read_repeated_uint32(data, f, mut msg.counts)?,
+        5 if f.wire() is .LengthDelimited =&gt; {
+            let sub = r.child(data, f)?
+            // decode field 5's submessage with `sub` and the same `data`
+        },
+        _ =&gt; r.keep_unknown(data, f, mut msg.unknown)?,
+    }
+}</code></pre>
+<p><code>Field</code> carries <code>number()</code>, <code>wire()</code>, <code>start()</code>, <code>end()</code>, <code>raw(data)</code> and <code>payload(data)</code>. Typed readers check the wire type and fail <code>UnexpectedWire</code> otherwise:</p>
+<ul><li>varint: <code>uint64</code>, <code>uint32</code>, <code>int64</code>, <code>int32</code>, <code>sint32</code>, <code>sint64</code>, <code>bool</code>, <code>enum_i32</code></li><li>fixed little-endian: <code>fixed32</code>, <code>sfixed32</code>, <code>float</code>, <code>fixed64</code>, <code>sfixed64</code>, <code>double</code></li><li>length-delimited: <code>string</code> (validates UTF-8, returns owned <code>str</code>, fails <code>InvalidUtf8</code> at the absolute byte offset), <code>bytes_view</code> (borrowed raw payload), <code>bytes</code> (owned <code>Vec&lt;u8&gt;</code>), <code>child</code> (nested message / map entry reader at <code>depth + 1</code>), <code>group</code> (child reader over a group's content without its end tag)</li><li>repeated numeric: <code>read_repeated_*</code> appends one unpacked value or all values from a packed <code>.LengthDelimited</code> payload, accepting both forms. Bad packed fixed widths fail <code>BadPackedLength</code>; packed varints fail like scalar varints and leave <code>out</code> at its prior length. Repeated strings, bytes and messages can be pushed by the generated loop from the singular reader.</li><li>unknown: <code>keep_unknown(data, f, mut unknown)?</code> copies the complete encoded field, including nested group content and end tag, in wire order unless <code>discard_unknown</code> is set; it enforces <code>max_unknown_bytes</code> with <code>UnknownLimit</code>.</li></ul>
+<p>All readers share one immutable <code>data</code> slice: child readers keep absolute offsets, so pass the same slice to every child method. <code>Reader</code> is <code>Copy</code>; call sites that pass a reader into a helper with a <code>mut r</code> parameter write <code>mut r</code> as Blood requires.</p>
+<h2 id="wire-rules-and-errors">Wire rules and errors</h2>
+<ul><li>Tags are base-128 varints decoded to a 32-bit key: key values above <code>0xFFFFFFFF</code> fail <code>InvalidKey</code>, field number 0 fails <code>InvalidFieldNumber</code>, wire types 6/7 fail <code>InvalidWireType</code>. Keys encode field number in the upper 29 bits and wire type in the low 3.</li><li>Varints accept 1..10 bytes. EOF fails <code>TruncatedVarint</code>; a 10th byte above <code>1</code> (including a continuation bit) fails <code>VarintOverflow</code>. Non-minimal encodings inside 10 bytes are accepted; the writer always emits minimal varints.</li><li><code>int32</code>/<code>int64</code> use two's-complement varints; negative <code>int32</code> encodes sign-extended as 10 bytes. Decoding keeps the low 32/64 bits. <code>sint32</code>/<code>sint64</code> use zigzag. <code>bool</code> is any nonzero varint.</li><li>Fixed32/64 require 4/8 bytes (<code>TruncatedFixed</code>). Length prefixes must fit the remaining bytes (<code>LengthOutOfBounds</code>). Floats decode from raw IEEE bits.</li><li>Groups skip their full nested content under the same depth and field budgets; mismatched end tags fail <code>MismatchedEndGroup</code>, top-level end tags <code>UnexpectedEndGroup</code>, EOF <code>UnterminatedGroup</code>. Proto3 generated codecs route groups to <code>keep_unknown</code>.</li></ul>
+<p><code>Options</code> defaults: <code>max_message_bytes = 4_194_304</code>, <code>max_depth = 100</code>, <code>max_fields = 1_048_576</code>, <code>max_unknown_bytes = 4_194_304</code>, <code>discard_unknown = false</code>. <code>max_depth</code> counts nested messages and groups (a child reader is <code>depth + 1</code>); <code>max_fields</code> counts keys parsed per message, including keys skipped inside groups; <code>max_message_bytes</code> is checked at <code>Reader.new</code>; <code>max_unknown_bytes</code> bounds one <code>UnknownFields</code> through <code>keep_unknown</code>. Every failure is <code>proto.Error { at, fault }</code> with absolute byte offsets.</p>
+<h2 id="generated-codec-shape">Generated codec shape</h2>
+<pre><code class="language-blood">@derive(Eq, Show, std.Default)
+pub struct Child {
+    pub a: i32 = 0
+    pub note: str = ""
+    pub unknown: proto.UnknownFields = proto.UnknownFields.empty()
+}
+
+pub fn Child.encode(c: Child) -&gt; Vec&lt;u8&gt; {
+    let w = proto.Writer.new()
+    w.int32(1, c.a)
+    w.string(2, c.note)
+    w.unknown_fields(c.unknown)
+    w.finish()
+}
+
+pub fn Child.decode(data: [u8], opts: proto.Options) -&gt; Child fails { proto.Error } {
+    let c = Child {}
+    let r = proto.Reader.new(data, opts)?
+    Child.merge_reader(move c, mut r, data)?
+}
+
+pub fn Child.merge_reader(move c: Child, mut r: proto.Reader, data: [u8])
+    -&gt; Child fails { proto.Error } {
+    let out: Child = c
+    while r.next(data)? is .Some(f) {
+        match f.number() {
+            1 if f.wire() is .Varint =&gt; out.a = r.int32(data, f)?,
+            2 if f.wire() is .LengthDelimited =&gt; out.note = r.string(data, f)?,
+            _ =&gt; r.keep_unknown(data, f, mut out.unknown)?,
+        }
+    }
+    out
+}</code></pre>
+<p>Generated decoders treat a known number with an incompatible wire type as unknown. Malformed payloads on a matching wire type still fail. Packable repeated fields accept both packed and unpacked values regardless of the schema's encoding preference.</p>
+<p>Open enums emit <code>Unknown(i32)</code> and an explicit <code>impl std.Default</code> (Blood does not derive <code>Default</code> on enums). Nested messages use <code>r.child</code> + <code>Type.merge_reader</code> so repeated occurrences merge. Map entries use a child reader and supply defaults for missing keys (field 1) and values (field 2). The <a href="https://github.com/anomalyco/blood/blob/v0.0.25/apps/bproto/generated_tests.blood" rel="noopener noreferrer">generated codec tests</a> check these rules against exact wire vectors.</p>
+<h2 id="tests">Tests</h2>
+<pre><code class="language-sh">blood test apps/bproto/ pkg/proto/</code></pre>
+<p>Vectors include the Protobuf encoding guide's <code>uint64 150</code> (<code>08 96 01</code>), <code>"testing"</code>, packed <code>[3, 270, 86942]</code> (<code>22 06 03 8e 02 9e a7 05</code>), signed/zigzag bounds, fixed little-endian and IEEE-754 floats, plus malformed keys, varints, lengths, UTF-8, packed payloads, groups, unknown fields and limit boundaries. Run with <code>BLOOD_RT_SCRUB=1 BLOOD_RT_NOCACHE=1 blood test --engine native pkg/proto/</code> to check native memory paths.</p>
+<h2 id="not-here">Not here</h2>
+<p>Schema parsing/code generation, gRPC framing/status/transport, compression, and <code>google.protobuf.*</code> well-known wrappers live outside this package. <code>FieldNumber</code> enforces the wire range only; schema validation (duplicate/reserved numbers, proto3 rules) belongs to the generator.</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/proto/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/proto/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add proto</code><button type="button" data-copy="blood pkg add proto" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/proto" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Data formats</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/proto" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Data formats</h2></div><div class="grid g4"><article class="card pcard" data-name="arrow" data-desc="Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/arrow/">arrow</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/arrow/">Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add arrow</code><button type="button" data-copy="blood pkg add arrow" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cbor" data-desc="RFC 8949 CBOR encoder and bounded decoder." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cbor/">cbor</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cbor/">RFC 8949 CBOR encoder and bounded decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add cbor</code><button type="button" data-copy="blood pkg add cbor" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="config" data-desc=".env and TOML configuration with provenance and layered merging." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/config/">config</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/config/">.env and TOML configuration with provenance and layered merging.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add config</code><button type="button" data-copy="blood pkg add config" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="csv" data-desc="Byte-oriented CSV and TSV reader and writer." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/csv/">csv</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/csv/">Byte-oriented CSV and TSV reader and writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add csv</code><button type="button" data-copy="blood pkg add csv" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

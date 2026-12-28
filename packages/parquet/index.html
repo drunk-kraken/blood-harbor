@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>parquet · Blood Harbor</title>
+<meta name="description" content="parquet: Apache Parquet columnar reader. Install with blood pkg add parquet.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/parquet/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="parquet · Blood Harbor">
+<meta property="og:description" content="parquet: Apache Parquet columnar reader. Install with blood pkg add parquet.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/parquet/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="parquet · Blood Harbor">
+<meta name="twitter:description" content="parquet: Apache Parquet columnar reader. Install with blood pkg add parquet.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / parquet</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">parquet</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Apache Parquet columnar reader.</p></div>
+<div class="panel readme"><h1 id="parquet">parquet</h1>
+<p>Pure-Blood, byte-slice Apache Parquet columnar reader (<code>namespace parquet</code>) with Thrift TCompactProtocol metadata decoding, row-group statistics pruning, and bounded allocation guards.</p>
+<p><strong>Status:</strong> early (alpha) · <code>caps: []</code> (no host I/O) · zero <code>unsafe</code> · zero FFI · promoted from the Blood Parquet benchmark reader</p>
+<h2 id="usage">Usage</h2>
+<p>Callers supply the file bytes as a <code>[u8]</code> slice (for example, read or memory-mapped via <code>std.sys.Fs</code> in the calling application). Only the requested columns' chunks are decoded.</p>
+<pre><code class="language-blood">fn sum_price_for_region(file: [u8], region_id: i64) -&gt; parquet.FilterSumResult fails { parquet.Error } {
+    let meta = parquet.read_metadata_slice(file)?
+    let region_col = parquet.find_column(meta, "region")?
+    let price_col = parquet.find_column(meta, "price")?
+    let preds: Vec&lt;parquet.Predicate&gt; = Vec.new()
+    preds.push(parquet.Predicate {
+        col_index: region_col,
+        op: .Eq,
+        value: .Int { v: region_id },
+    })
+    let sum_cols: Vec&lt;u64&gt; = Vec.new()
+    sum_cols.push(price_col)
+    parquet.filter_sum_slice(file, meta, preds, sum_cols)?
+}</code></pre>
+<p>Other entry points over <code>[u8]</code>:</p>
+<ul><li><code>parquet.read_metadata_slice(file)</code> — validates header/trailer <code>PAR1</code> magic and parses the Thrift footer without reading data pages.</li><li><code>parquet.sum_column_slice(file, meta, col_idx)</code> — exact 128-bit signed sum (<code>I128</code>), non-null count, and null count for <code>INT32</code> / <code>INT64</code> columns.</li><li><code>parquet.stats_column_slice(file, meta, col_idx)</code> — exact count, nulls, and min/max across <code>INT32</code>, <code>INT64</code>, <code>DOUBLE</code>, and <code>BYTE_ARRAY</code> columns.</li><li><code>parquet.row_group_can_match(meta, rg_idx, preds)</code> / <code>parquet.stats_can_match(st, num_rows, leaf, pred)</code> — conservative row-group pruning checks.</li></ul>
+<p>For unsigned integer columns, sums and comparisons use the full unsigned value. Integer predicate literals are signed 64-bit values. For non-null unsigned values, <code>has_uint</code> marks exact <code>min_uint</code> and <code>max_uint</code> bounds. The signed fields <code>min_int</code> and <code>max_int</code> are also available (<code>has_int</code>) when both bounds fit in <code>i64</code>.</p>
+<h2 id="modules">Modules</h2>
+<ul><li><code>thrift.blood</code> — <code>Error</code>, exact two's-complement <code>I128</code>, allocation bounds (<code>MAX_THRIFT_DEPTH</code>, <code>MAX_FOOTER_BYTES</code>, <code>MAX_PAGE_BYTES</code>, <code>MAX_RG_ROWS</code>, <code>MAX_PAGE_VALUES</code>, <code>MAX_LIST_LEN</code>), and TCompactProtocol cursor/decoder.</li><li><code>meta.blood</code> — Parquet Thrift metadata types (<code>FileMetaData</code>, <code>RowGroup</code>, <code>ColumnChunk</code>, <code>PageHeader</code>, <code>Statistics</code>, <code>LeafColumn</code>) and footer/page-header parsers.</li><li><code>snappy.blood</code> — pure-Blood raw Snappy block decompressor (with 22x expansion-ratio guard) and page codec dispatch reusing <code>std.compress.zstd</code> and <code>std.compress.gzip</code>.</li><li><code>encoding.blood</code> — selection/null bitsets, RLE/Bit-Packed hybrid decoder, SWAR dictionary-code filter and sum kernels, and <code>DELTA_BINARY_PACKED</code> decoder.</li><li><code>reader.blood</code> — pure byte-slice reader (<code>read_metadata_slice</code>, <code>sum_column_slice</code>, <code>stats_column_slice</code>, <code>filter_sum_slice</code>), dictionary pushdown, late materialization, and row-group pruning.</li></ul>
+<h2 id="supported-vs-missing">Supported vs Missing</h2>
+<table><thead><tr><th>Area</th><th>Supported</th><th>Missing</th></tr></thead><tbody><tr><td>Direction</td><td>Read-only (<code>[u8]</code> slices)</td><td>Writer; streaming or positioned file I/O</td></tr><tr><td>Pages</td><td>Flat Parquet V1 (<code>DataPage</code>) and V2 (<code>DataPageV2</code>)</td><td>Nested schemas, <code>REPEATED</code> columns, external <code>file_path</code> chunks</td></tr><tr><td>Metadata</td><td>Thrift TCompactProtocol footer and page headers, <code>FileMetaData.column_orders</code></td><td>Bloom filters, Parquet <code>ColumnIndex</code> / <code>OffsetIndex</code></td></tr><tr><td>Repetition</td><td><code>REQUIRED</code> and <code>OPTIONAL</code> (definition-level null bitmaps)</td><td>Repetition levels (<code>REPEATED</code>)</td></tr><tr><td>Physical types</td><td><code>INT32</code>, <code>INT64</code>, <code>DOUBLE</code>, <code>BYTE_ARRAY</code> (sums over <code>INT32</code>/<code>INT64</code> into <code>I128</code>)</td><td><code>BOOLEAN</code>, <code>FLOAT</code>, <code>INT96</code>, <code>FIXED_LEN_BYTE_ARRAY</code>, <code>DECIMAL</code> decoding</td></tr><tr><td>Encodings</td><td><code>PLAIN</code>, <code>PLAIN_DICTIONARY</code>, <code>RLE_DICTIONARY</code>, <code>RLE</code> and legacy <code>BIT_PACKED</code> def levels, <code>DELTA_BINARY_PACKED</code> (<code>INT32</code>/<code>INT64</code>)</td><td><code>DELTA_LENGTH_BYTE_ARRAY</code>, <code>DELTA_BYTE_ARRAY</code>, <code>BYTE_STREAM_SPLIT</code></td></tr><tr><td>Compression</td><td><code>UNCOMPRESSED</code>, <code>SNAPPY</code>, <code>ZSTD</code> (<code>std.compress.zstd</code>), <code>GZIP</code> (<code>std.compress.gzip</code>)</td><td><code>LZ4</code>, <code>LZ4_RAW</code>, <code>BROTLI</code>, <code>LZO</code></td></tr><tr><td>Statistics pruning</td><td>Row-group min/max pruning (requires <code>TYPE_DEFINED_ORDER</code> and modern <code>min_value</code>/<code>max_value</code>; signed integers, finite <code>DOUBLE</code> excluding <code>!=</code>, and lexicographic <code>BYTE_ARRAY</code>; skips unsigned integers and <code>DECIMAL</code>/<code>INTERVAL</code>/<code>UUID</code>; NaN-safe; prunes empty/all-null row groups) plus exported <code>stats_can_match</code> helper</td><td>Automatic per-page statistics pruning, unsigned min/max pruning</td></tr><tr><td>Integrity &amp; security</td><td>Bounded Thrift nesting, footer/page/list/row-group size limits, expansion-ratio guard, duplicate-dictionary and signed-zero handling</td><td>Page CRC verification, modular encryption</td></tr><tr><td>Query API</td><td>Metadata inspection, exact <code>sum</code>, exact <code>stats</code>, predicate <code>filter_sum</code></td><td>General row or column-vector materialization API</td></tr></tbody></table><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/parquet/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/parquet/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add parquet</code><button type="button" data-copy="blood pkg add parquet" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/parquet" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Data formats</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/parquet" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Data formats</h2></div><div class="grid g4"><article class="card pcard" data-name="arrow" data-desc="Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/arrow/">arrow</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/arrow/">Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add arrow</code><button type="button" data-copy="blood pkg add arrow" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cbor" data-desc="RFC 8949 CBOR encoder and bounded decoder." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cbor/">cbor</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cbor/">RFC 8949 CBOR encoder and bounded decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add cbor</code><button type="button" data-copy="blood pkg add cbor" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="config" data-desc=".env and TOML configuration with provenance and layered merging." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/config/">config</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/config/">.env and TOML configuration with provenance and layered merging.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add config</code><button type="button" data-copy="blood pkg add config" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="csv" data-desc="Byte-oriented CSV and TSV reader and writer." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/csv/">csv</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/csv/">Byte-oriented CSV and TSV reader and writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add csv</code><button type="button" data-copy="blood pkg add csv" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

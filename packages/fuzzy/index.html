@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fuzzy · Blood Harbor</title>
+<meta name="description" content="fuzzy: Scored Smith-Waterman fuzzy matcher and ranker for pickers. Install with blood pkg add fuzzy.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/fuzzy/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="fuzzy · Blood Harbor">
+<meta property="og:description" content="fuzzy: Scored Smith-Waterman fuzzy matcher and ranker for pickers. Install with blood pkg add fuzzy.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/fuzzy/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="fuzzy · Blood Harbor">
+<meta name="twitter:description" content="fuzzy: Scored Smith-Waterman fuzzy matcher and ranker for pickers. Install with blood pkg add fuzzy.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / fuzzy</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">fuzzy</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Scored Smith-Waterman fuzzy matcher and ranker for pickers.</p></div>
+<div class="panel readme"><h1 id="fuzzy">fuzzy</h1>
+<p>A scored Smith-Waterman fuzzy matcher and ranker for pickers, in pure Blood: no capabilities, no FFI, no <code>unsafe</code>, and no allocation per candidate once a <code>Matcher</code> is warm.</p>
+<h2 id="quick-start">Quick start</h2>
+<pre><code class="language-blood">let m = fuzzy.Matcher.new(.Smart)
+let hit = m.match_indices(needle, hay)
+let top = m.rank_lines("foo bar", lines, 20, .Fuzzy)</code></pre>
+<h2 id="api">API</h2>
+<p>Types: <code>CaseMode { Smart, Sensitive, Insensitive }</code>, <code>CaseFold { Sensitive, Fold }</code>, <code>QueryMode { Fuzzy, Exact }</code>, <code>Match { score: i64, positions: Vec&lt;u64&gt; }</code>, <code>Ranked { index: u64, score: i64 }</code>, <code>Matcher { mode: CaseMode, /* private */ }</code>. Constructor <code>Matcher.new(mode)</code> and methods on <code>mut m: Matcher</code>: <code>score_only(needle, hay) -&gt; Option&lt;i64&gt;</code>, <code>match_indices(needle, hay) -&gt; Option&lt;Match&gt;</code>, <code>rank_lines(query, lines, limit: u64, mode) -&gt; Vec&lt;Ranked&gt;</code>; bytes <code>[u8]</code>, text <code>str</code>/<code>[str]</code>.</p>
+<p>Also public - Core: <code>ByteSpan, fold_of, is_subseq, Matcher.score_only_folded, Matcher.match_indices_folded_into</code>; Query: <code>TermKind, Term, Anchor, QueryToken, next_query_token, parse_query_token, parse_terms, AnchorSlot, AnchorSlot.new, Matcher.anchored_span, Matcher.anchored_score, exact_at, anchored</code>; hot path (bfzf): <code>MatchGoal, ScanHit, Matcher.scan_ascii_records, Matcher.score_ascii_window, Matcher.score_ascii_from, has_ascii_sk, requires_non_ascii, non_ascii_folds, boundary_after_u8, byte_skip_rank, line_start_back</code>.</p>
+<ul><li><code>score_only</code> reuses scratch; <code>match_indices</code> adds strictly increasing haystack byte offsets, copying only its <code>Vec</code>; cross-width Unicode simple-fold matches emit every matched scalar byte (weights keyed to needle byte width). <code>match_indices_folded_into</code> appends to <code>out</code> without clearing (untouched on <code>None</code>), returning score.</li><li><code>rank_lines</code>: all whitespace terms must match, scores add; order score desc, shorter line, input order; <code>limit</code> best <code>limit</code> (<code>0</code> all); empty query keeps all, shorter first. <code>Exact</code> = <code>fzf --exact</code> (plain words substrings; <code>Fuzzy</code> fuzzy). <code>Smart</code> folds (ASCII fast or Unicode simple) if needle has no uppercase ASCII/Unicode scalar.</li><li><code>Anchor</code> matches exact byte/UTF-8 positions incl. cross-width folds <code>ſ</code>/<code>s</code>, <code>K</code>/<code>k</code>. <code>Anchor.Exact</code>/<code>Boundary</code> and anchored helpers give earliest match, not highest. <code>exact_at</code>, <code>anchored</code>, <code>anchored_span</code>, <code>anchored_score</code> return <code>None</code> on empty/absent needle; <code>next_query_token</code> and <code>parse_query_token</code> return <code>None</code> on empty (<code>parse_terms</code> returns an empty <code>Vec&lt;Term&gt;</code>). Reuse one <code>AnchorSlot</code> per needle.</li><li><code>score_ascii_window</code> requires <code>start&lt;=end&lt;=text.len</code>, <code>start+64&lt;=text.len</code>, <code>end-start&lt;64</code>. <code>score_ascii_window</code>/<code>from</code> fall back to Unicode for non-ASCII needle or cross-width <code>'s'</code>/<code>'k'</code> fold (<code>Exists</code> streams zero-allocation, <code>.Some(0)</code>). <code>score_ascii_from</code> checks <code>hay[first]</code>, <code>None</code> if <code>first&gt;=hay.len</code> (non-empty), <code>.Some(0)</code> for empty even if <code>first&gt;hay.len</code>.</li></ul>
+<p>Per-term syntax matches <code>fzf</code>: <code>'exact</code> substring, <code>'boundary'</code> exact (bounded by edges or scalars outside Unicode L | N; <code>_</code> is boundary), <code>^prefix</code>, <code>suffix$</code>, <code>^whole$</code>, <code>!foo</code> inverse-exact, <code>!'foo</code> inverse-fuzzy, else fuzzy. Trailing <code>$</code> strips from multi-byte terms before quote checks; paired quotes select boundary only when <code>len &gt; 2</code> before exactness inversion (<code>''</code> literal <code>'</code>; <code>'foo'</code>/<code>!'foo'</code> boundary even under <code>Exact</code>/<code>!</code>); lone leading <code>'</code> flips default exactness (under <code>Exact</code>, <code>'foo</code> is fuzzy, while <code>!foo</code> stays inverse-exact and <code>!'foo</code> inverse-fuzzy). Only <code>\ </code> decodes to ASCII space; <code>\t</code>, <code>\|</code>, and trailing <code>\</code> stay literal, while raw ASCII tab/newline/form-feed/CR separate terms. Like <code>fzf</code>, <code>rank_lines</code> trims leading Unicode <code>White_Space</code> for <code>^</code> and trailing for <code>$</code>; whitespace at the start or end of a term disables trimming only on that edge (so <code>^foo\ $</code> still trims leading whitespace). Tie-breaking still uses the raw line length, and <code>Anchor</code> helpers stay untrimmed.</p>
+<h2 id="how-it-scores">How it scores</h2>
+<ul><li><strong>Scoring.</strong> Forward/backward scans prefilter; a two-state Gotoh DP over <code>[first, last]</code> is exact within 256 needle / 4096 window bytes or decoded units. Above caps, two greedy passes (earliest/latest starts) keep the higher score; results are approximate, not optimal. Bonuses favor boundaries, consecutive matches and anchors; gaps and case folds penalize; nothing before the first match is charged.</li></ul>
+<p>Run tests with <code>blood test pkg/fuzzy/</code>. Picker: <a href="https://github.com/anomalyco/blood/blob/v0.0.25/apps/bfzf/README.md" rel="noopener noreferrer"><code>apps/bfzf</code></a>.</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/fuzzy/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/fuzzy/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add fuzzy</code><button type="button" data-copy="blood pkg add fuzzy" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/fuzzy" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Text and search</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/fuzzy" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Text and search</h2></div><div class="grid g4"><article class="card pcard" data-name="ansi" data-desc="Terminal control sequence scanner shared by renderers and the TTY host." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/ansi/">ansi</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/ansi/">Terminal control sequence scanner shared by renderers and the TTY host.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add ansi</code><button type="button" data-copy="blood pkg add ansi" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="diff" data-desc="Compare bytes, write and apply unified patches." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/diff/">diff</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/diff/">Compare bytes, write and apply unified patches.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add diff</code><button type="button" data-copy="blood pkg add diff" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="grammar" data-desc="Constrained decoding with JSON Schema, regex and EBNF grammars." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/grammar/">grammar</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/grammar/">Constrained decoding with JSON Schema, regex and EBNF grammars.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add grammar</code><button type="button" data-copy="blood pkg add grammar" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="regex" data-desc="Regular expression engine." data-kind="first-party" data-cat="Text and search" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/regex/">regex</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/regex/">Regular expression engine.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Text and search</span></div>
+<div class="cmd"><code>blood pkg add regex</code><button type="button" data-copy="blood pkg add regex" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

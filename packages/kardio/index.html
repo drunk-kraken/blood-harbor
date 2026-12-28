@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>kardio · Blood Harbor</title>
+<meta name="description" content="kardio: Pre-alpha web framework with scaffolding and contract checks. Install with blood pkg add github:dzmitrys-dev/kardio@c572361cd84c224e9ec0f18545fe91e33c7ca1a5.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/kardio/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="kardio · Blood Harbor">
+<meta property="og:description" content="kardio: Pre-alpha web framework with scaffolding and contract checks. Install with blood pkg add github:dzmitrys-dev/kardio@c572361cd84c224e9ec0f18545fe91e33c7ca1a5.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/kardio/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="kardio · Blood Harbor">
+<meta name="twitter:description" content="kardio: Pre-alpha web framework with scaffolding and contract checks. Install with blood pkg add github:dzmitrys-dev/kardio@c572361cd84c224e9ec0f18545fe91e33c7ca1a5.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / kardio</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">kardio</h1><span class="pill com">Community</span></div><p class="lead" style="margin:6px 0 0">Pre-alpha web framework with scaffolding and contract checks.</p></div>
+<div class="panel readme"><div align="center">
+<p>      </p>
+<p><strong>A web framework for the <a href="https://github.com/anomalyco/blood" rel="noopener noreferrer">Blood</a> language, where every function names what it needs.</strong></p>
+<p><a href="https://dzmitrys-dev.github.io/kardio/" rel="noopener noreferrer">Website</a> · <a href="https://dzmitrys-dev.github.io/kardio/docs/quickstart/" rel="noopener noreferrer">Quickstart</a> · <a href="https://dzmitrys-dev.github.io/kardio/docs/" rel="noopener noreferrer">Docs</a> · <a href="https://dzmitrys-dev.github.io/kardio/docs/status/" rel="noopener noreferrer">What works today</a></p>
+<p><a href="https://github.com/dzmitrys-dev/kardio/actions/workflows/ci.yml" rel="noopener noreferrer"><img src="https://github.com/dzmitrys-dev/kardio/actions/workflows/ci.yml/badge.svg" alt="CI" loading="lazy"></a> <a href="https://github.com/anomalyco/blood" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Blood-0.0.25-b31b1b" alt="Blood" loading="lazy"></a> <a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/LICENSE" rel="noopener noreferrer"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT" loading="lazy"></a></p>
+</div>
+<blockquote><p><strong>Warning:</strong> <strong>Pre-alpha.</strong> A Kardio app serves HTTP, SSE and WebSocket today. The database, HTML pages, login and <code>kardio dev</code> are still planned. Do not use Kardio in production; its API, output and file layout will change.</p></blockquote>
+<p>In a Kardio app each function lists the services it needs and the errors it can return. Blood checks those lists. Kardio adds a fixed app layout, code generators, a map of the app, and patches for many contract errors.</p>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">pub fn create_order(body: app.Order) -&gt; app.Order
+    needs { app.Orders, app.Receipts }
+    fails { app.MailError, app.StoreError }
+{
+    let order = app.Orders.save(body)?
+    app.Receipts.send(order.id)?
+    order
+}</code></pre>
+<p>Remove <code>app.MailError</code> from <code>fails</code>, and <code>kardio check</code> says what is wrong and how to fix it. This is part of its output:</p>
+<pre><code class="language-text">app/actions/create_order.blood:8:5: error [kardio::fails::unhandled]
+    handler can fail with app.MailError but it is not declared in fails
+    hint: Add app.MailError to the fails row.
+    patch:
+        -    fails { app.StoreError }
+        +    fails { app.MailError, app.StoreError }</code></pre>
+<p>A test chooses the services. Here mail is down, with no mock library and no container:</p>
+<pre><code class="language-blood">test "a mail outage reaches the caller as MailError" {
+    provide { app.Orders.Memory, app.Receipts.Down } {</code></pre>
+<p>Both samples are from <a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/site/demo/shop" rel="noopener noreferrer">the demo app</a>, which CI checks.</p>
+<h2 id="try-it">Try it</h2>
+<p>You need Linux or macOS, Git, <a href="https://github.com/anomalyco/blood" rel="noopener noreferrer">Blood 0.0.25</a>, and Clang 16 or newer with LLD.</p>
+<pre><code class="language-sh">git clone https://github.com/dzmitrys-dev/kardio
+cd kardio
+blood pkg fetch
+blood build kardio.cli.main -o ./kardio-bin
+./kardio-bin new shop
+cd shop
+blood pkg fetch
+../kardio-bin check
+../kardio-bin test
+blood build -o ./shop-server
+./shop-server</code></pre>
+<p>The server listens on <code>127.0.0.1:4000</code>. In another terminal:</p>
+<pre><code class="language-sh">curl -H 'content-type: application/json' -d '{"id":1,"name":"Ann","email":"ann@example.com"}' \
+  http://127.0.0.1:4000/users</code></pre>
+<p>It answers <code>201</code> with the user. With an empty name it answers <code>422</code> and names the field.</p>
+<p>The <a href="https://dzmitrys-dev.github.io/kardio/docs/quickstart/" rel="noopener noreferrer">quickstart</a> installs Blood first and explains each step.</p>
+<h2 id="what-works">What works</h2>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>kardio new</code></td><td>Creates a fullstack app, or a JSON API with <code>--mode api</code>; both include a JSON create example and <code>Http.Memory</code> smoke tests</td></tr><tr><td><code>kardio gen</code></td><td>Writes an action, model, job, channel or resource; <code>--dry-run</code> shows the files first</td></tr><tr><td><code>kardio check</code></td><td>Checks routes, layout, <code>needs</code>, <code>fails</code>, route/middleware/channel/security/limits rules, and production TLS settings, and offers patches</td></tr><tr><td><code>kardio check --deploy</code></td><td>Production security preflight: secrets (<code>KARDIO_SECRET_KEY</code>), crypto layer, cookies/CSP/CSRF, CORS/Host/Origin/proxy CIDRs and limits</td></tr><tr><td><code>kardio map</code>, <code>kardio routes</code></td><td>Print the routes, models, channels, streams and jobs, and how they are connected (built-in health markers and handler-owned contracts)</td></tr><tr><td><code>kardio test</code></td><td>Runs the tests, or with <code>--changed</code> only the affected ones</td></tr><tr><td><code>kardio sync</code></td><td>Updates the generated part of <code>SKILLS.md</code>, a guide for coding agents</td></tr></tbody></table>
+<p><code>blood build</code> turns an app into a server. CI creates a new app, builds it, sends it requests and stops it (<a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/scripts/smoke-new-app.sh" rel="noopener noreferrer"><code>scripts/smoke-new-app.sh</code></a>). The app also contains generated <code>kardio.Http.Memory</code> helpers and deterministic <code>kardio.*.Memory</code> layers, so its tests need no port. The library covers routing, middleware, sessions/CSRF primitives, security headers/Host/Origin/CORS, HTTP limits, <code>problem+json</code>, <code>kardio.Crypto</code>, health/telemetry, minimal in-process <code>kardio.Hub</code>, SSE and WebSocket channel modules, and upload/static primitives. <code>std.crypto</code> is unaudited, and TLS stays at the proxy. We have not tested Kardio behind a real proxy or measured its speed yet, and the start page of a new app is still sent as plain text.</p>
+<p>With <code>--json</code> each command prints one object that follows a schema in <a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/schemas" rel="noopener noreferrer"><code>schemas/</code></a>. All flags and exit codes are in <a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/docs/CLI.md" rel="noopener noreferrer"><code>docs/CLI.md</code></a>.</p>
+<p><strong>Planned, in this order:</strong> database, <code>kardio dev</code>, HTML pages, login, a job queue and <code>kardio build</code>, full realtime hub (PostgreSQL adapter, presence, browser client), admin panel. Nothing in this list works yet. See the <a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/ROADMAP.md" rel="noopener noreferrer">roadmap</a> and the <a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/docs/SPEC.md" rel="noopener noreferrer">design</a>.</p>
+<h2 id="when-to-use-something-else">When to use something else</h2>
+<ul><li><strong>You want a production server today.</strong> Kardio's HTTP server is pre-alpha, and its database, build and dev commands are still planned. <a href="https://github.com/hlix-ai/plasma" rel="noopener noreferrer">Plasma</a> and <a href="https://github.com/carlosxfelipe/heme" rel="noopener noreferrer">Heme</a> are web frameworks for Blood too. On 27 December 2026 their READMEs describe a working HTTP server and OpenAPI. We have not tested them.</li><li><strong>You go to production soon.</strong> Blood itself is pre-alpha. Use a framework in a stable language.</li></ul>
+<h2 id="security">Security</h2>
+<ul><li>HTTPS is the job of the web server in front of Kardio, such as Caddy or nginx.</li><li>Blood's TLS and cryptography are unaudited, and Kardio inherits that limit.</li><li>To report a problem, read <a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/SECURITY.md" rel="noopener noreferrer"><code>SECURITY.md</code></a>.</li></ul>
+<h2 id="the-idea">The idea</h2>
+<p>The author of an app, a person or a coding agent, writes as little code as possible. Each fact is stated once, and Kardio derives the rest at build time. You can inspect each default and replace it. A convenience that costs speed is off until you turn it on. Most of this is still planned; the <a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/docs/SPEC.md#20-ideology" rel="noopener noreferrer">specification</a> has the full text, and <a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/docs/research/README.md" rel="noopener noreferrer"><code>docs/research/</code></a> has the reasons.</p>
+<h2 id="contribute">Contribute</h2>
+<p><a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/CONTRIBUTING.md" rel="noopener noreferrer"><code>CONTRIBUTING.md</code></a> has the rules and the checks. Coding agents read <a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/AGENTS.md" rel="noopener noreferrer"><code>AGENTS.md</code></a>. Changes are listed in <a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/CHANGELOG.md" rel="noopener noreferrer"><code>CHANGELOG.md</code></a>, and <a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/STABILITY.md" rel="noopener noreferrer"><code>STABILITY.md</code></a> says what can break and from when you get a warning.</p>
+<p><a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/LICENSE" rel="noopener noreferrer">MIT license</a></p>
+<h2 id="a-star">A star</h2>
+<p>If you want to see Kardio grow, <a href="https://github.com/dzmitrys-dev/kardio" rel="noopener noreferrer">star it on GitHub</a>. GitHub uses stars in its rankings, so others can find it. <code>llms.txt</code> carries <a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/docs/star.md" rel="noopener noreferrer">the same request</a> for the user of an agent: once, after the checks of a new app pass, and the user decides.</p><p class="note">README from <a href="https://github.com/dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/README.md" rel="noopener noreferrer">dzmitrys-dev/kardio/blob/c572361cd84c224e9ec0f18545fe91e33c7ca1a5/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add github:dzmitrys-dev/kardio@c572361cd84c224e9ec0f18545fe91e33c7ca1a5</code><button type="button" data-copy="blood pkg add github:dzmitrys-dev/kardio@c572361cd84c224e9ec0f18545fe91e33c7ca1a5" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>Community</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/dzmitrys-dev/kardio" rel="noopener noreferrer">dzmitrys-dev/kardio</a></span></div><div class="kv"><span>Pin</span><span><code>c572361cd84c</code></span></div><div class="kv"><span>GitHub stars</span><span>2</span></div><div class="kv"><span>Last push</span><span>2026-12-27</span></div><div class="kv"><span>Category</span><span>Community</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/dzmitrys-dev/kardio" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Community</h2></div><div class="grid g4"><article class="card pcard" data-name="humanize" data-desc="Numbers, byte sizes, durations and times as readable text." data-kind="community" data-cat="Community" data-repo="infinitytmbots/humanize.blood" data-stars="7" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/humanize/">humanize</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/humanize/">Numbers, byte sizes, durations and times as readable text.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/humanize.blood">★ 7</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize</code><button type="button" data-copy="blood pkg add github:infinitytmbots/humanize.blood@v0.1.3 --name humanize" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="amqp" data-desc="RabbitMQ and AMQP 0-9-1 client." data-kind="community" data-cat="Community" data-repo="infinitytmbots/amqp.blood" data-stars="2" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/amqp/">amqp</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/amqp/">RabbitMQ and AMQP 0-9-1 client.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on infinitytmbots/amqp.blood">★ 2</span></div>
+<div class="cmd"><code>blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp</code><button type="button" data-copy="blood pkg add github:infinitytmbots/amqp.blood@v0.1.2 --name amqp" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="aorte" data-desc="CLI layer: man pages, completions, config provenance and argv scanning." data-kind="community" data-cat="Community" data-repo="elcoosp/aorte" data-stars="1" data-updated="2026-12-27">
+<div class="row1"><h3><a href="../../packages/aorte/">aorte</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/aorte/">CLI layer: man pages, completions, config provenance and argv scanning.</a></p>
+<div class="meta"><span>Apache-2.0 OR MIT</span><span title="GitHub stars on elcoosp/aorte">★ 1</span></div>
+<div class="cmd"><code>blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte</code><button type="button" data-copy="blood pkg add github:elcoosp/aorte@v0.1.1 --path aorte" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="batatui" data-desc="Terminal UI library, a rewrite of Ratatui." data-kind="community" data-cat="Community" data-repo="orhun/batatui" data-stars="101" data-updated="2026-12-23">
+<div class="row1"><h3><a href="../../packages/batatui/">batatui</a></h3><span class="pill com">Community</span></div>
+<p><a href="../../packages/batatui/">Terminal UI library, a rewrite of Ratatui.</a></p>
+<div class="meta"><span>MIT</span><span title="GitHub stars on orhun/batatui">★ 101</span></div>
+<div class="cmd"><code>blood pkg add github:orhun/batatui@v0.1.0</code><button type="button" data-copy="blood pkg add github:orhun/batatui@v0.1.0" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

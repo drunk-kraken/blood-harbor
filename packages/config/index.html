@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>config · Blood Harbor</title>
+<meta name="description" content="config: .env and TOML configuration with provenance and layered merging. Install with blood pkg add config.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/config/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="config · Blood Harbor">
+<meta property="og:description" content="config: .env and TOML configuration with provenance and layered merging. Install with blood pkg add config.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/config/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="config · Blood Harbor">
+<meta name="twitter:description" content="config: .env and TOML configuration with provenance and layered merging. Install with blood pkg add config.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / config</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">config</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">.env and TOML configuration with provenance and layered merging.</p></div>
+<div class="panel readme"><h1 id="config">config</h1>
+<p>Pure-Blood configuration core: <code>.env</code> and TOML parsing, provenance-tracked snapshots, deterministic layered merging, and secret-safe accumulated error reporting over <code>std.Redacted&lt;T&gt;</code> and <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/toml/" rel="noopener noreferrer"><code>pkg/toml</code></a>. No FFI; the in-memory parsers and snapshot merging require no capabilities, while file and environment loaders on <code>Loader</code> / <code>load_*</code> declare <code>std.sys.Fs</code> and <code>std.sys.Env</code>.</p>
+<h2 id="snapshots">Snapshots</h2>
+<p><code>Snapshot</code> offers borrowed zero-copy string lookup via <code>Snapshot.get_str(s, key) -&gt; Option&lt;view str&gt;</code>, generic typed decoding via <code>Snapshot.get&lt;T: Value&gt;(s, key) -&gt; Option&lt;T&gt;</code>, and required decoding via <code>Snapshot.require&lt;T: Value&gt;(s, key) -&gt; T</code>. Absent keys return <code>None</code> from <code>get</code> and fail <code>Missing</code> from <code>require</code>; invalid present values fail with a redacted <code>InvalidValue</code> issue. A custom <code>Value</code> decoder that returns an empty <code>Error</code> is normalized to a redacted <code>InvalidValue</code> issue carrying the key and origin, matching <code>Snapshot.decode&lt;C&gt;</code>; non-empty custom errors propagate unchanged.</p>
+<h2 id="typed-decode-deriveconfigconfig">Typed decode (<code>@derive(config.Config)</code>)</h2>
+<p>Annotate a struct with <code>@derive(config.Config)</code> and decode via <code>Snapshot.decode&lt;C&gt;(s)</code> or <code>Loader.decode&lt;C&gt;(move loader)</code>. <code>Snapshot.decode&lt;C&gt;(s)</code> evaluates every field in declaration order (checking required fields, optional fields, and present defaulted fields) and returns a single <code>config.Error</code> accumulating all missing and invalid field issues before constructing the struct, so field default initializers are not evaluated if decoding fails. <code>Loader.decode&lt;C&gt;(move loader)</code> accumulates prior source read/parse errors via <code>Loader.finish</code> (stopping before decode if any occurred), and otherwise accumulates all decode issues via the same pass; neither echoes invalid raw values, and if a custom <code>Value</code> decoder fails with an empty <code>config.Error</code>, the derived code appends a redacted <code>InvalidValue</code> issue carrying the active key and its origin.</p>
+<ul><li>Fields support <code>@config.Config(key: "broker.port", env: "PORT")</code> (<code>env</code> is an alternate key already loaded into the <code>Snapshot</code>, not a direct <code>std.sys.Env</code> lookup — callers load it first, e.g. via <code>Loader.with_env_keys</code> / <code>load_env_keys</code>; checked before <code>key</code>, which defaults to the field name, and a present but invalid <code>env</code> value fails rather than falling back to <code>key</code>), standard field default initializers (e.g. <code>host: str = "127.0.0.1"</code>), and <code>Option&lt;T&gt;</code>.</li><li>Built-in <code>Value</code> impls cover <code>str</code>, <code>bool</code>, <code>u16</code>, <code>u64</code>, <code>i64</code>, and <code>std.Redacted&lt;str&gt;</code>.</li></ul>
+<h2 id="loader">Loader</h2>
+<p>Build a layered loader by chaining consuming <code>with_*</code> methods, for example <code>Loader.new().with_defaults(pairs).with_dotenv_str(text, ".env").with_toml_str(text, "app.toml").with_override_pairs(overrides)</code>. Available layers are <code>with_defaults</code>, <code>with_snapshot</code>, <code>with_dotenv_file(path, optional: bool = false)</code>, <code>with_dotenv_str</code>, <code>with_toml_file(path, optional: bool = false)</code>, <code>with_toml_str</code>, <code>with_env_keys</code>, <code>with_env_prefixed</code>, and <code>with_override_pairs</code>. File layers default <code>optional</code> to <code>false</code> (a missing file records a <code>Missing</code> issue) and accept a positional <code>true</code> argument (for example <code>with_dotenv_file(path, true)</code>) to skip absent files; the free functions <code>load_dotenv_file(path, optional: bool = false)</code> and <code>load_toml_file(path, optional: bool = false)</code> behave the same way. Later layers win on conflicting keys; a TOML array (including <code>[]</code>) replaces earlier indexed entries (<code>&lt;key&gt;.&lt;index&gt;</code> and <code>&lt;key&gt;.&lt;index&gt;.*</code>, where <code>&lt;index&gt;</code> is <code>0</code> or <code>[1-9][0-9]*</code>) instead of merging by index, while single-key layers overwrite only their exact keys. <code>Loader.finish(move loader)</code> returns the merged <code>Snapshot</code> or every accumulated issue, and <code>Loader.decode&lt;C&gt;(move loader)</code> finishes and decodes into <code>C</code>.</p>
+<h2 id="files">Files</h2>
+<ul><li><code>dotenv.blood</code>, <code>toml_source.blood</code> — <code>.env</code> and TOML source loaders</li><li><code>loader.blood</code>, <code>snapshot.blood</code> — layered merge and immutable snapshots</li><li><code>origin.blood</code>, <code>error.blood</code> — provenance tracking and error reporting</li><li><code>derive_config.blood</code> — <code>@derive(config.Config)</code>, <code>ConfigAttrs</code>, <code>Config</code>, and <code>Value</code> decoders</li><li><code>internal/derive.blood</code> — runtime helpers used by derived code (<code>new_err</code>, <code>req</code>, <code>opt</code>, <code>opt_if_present</code>, <code>finish_err</code>, <code>unwrap_req</code>, <code>apply_opt</code>)</li></ul>
+<h2 id="tests">Tests</h2>
+<pre><code class="language-sh">blood check pkg/config/
+blood test pkg/config/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/config/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/config/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add config</code><button type="button" data-copy="blood pkg add config" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/config" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Data formats</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/config" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Data formats</h2></div><div class="grid g4"><article class="card pcard" data-name="arrow" data-desc="Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/arrow/">arrow</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/arrow/">Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add arrow</code><button type="button" data-copy="blood pkg add arrow" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cbor" data-desc="RFC 8949 CBOR encoder and bounded decoder." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cbor/">cbor</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cbor/">RFC 8949 CBOR encoder and bounded decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add cbor</code><button type="button" data-copy="blood pkg add cbor" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="csv" data-desc="Byte-oriented CSV and TSV reader and writer." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/csv/">csv</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/csv/">Byte-oriented CSV and TSV reader and writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add csv</code><button type="button" data-copy="blood pkg add csv" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="gguf" data-desc="GGUF v2/v3 header, metadata and tensor-table reader." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/gguf/">gguf</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/gguf/">GGUF v2/v3 header, metadata and tensor-table reader.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add gguf</code><button type="button" data-copy="blood pkg add gguf" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>msgpack · Blood Harbor</title>
+<meta name="description" content="msgpack: MessagePack encoder, decoder and streaming cursor. Install with blood pkg add msgpack.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/msgpack/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="msgpack · Blood Harbor">
+<meta property="og:description" content="msgpack: MessagePack encoder, decoder and streaming cursor. Install with blood pkg add msgpack.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/msgpack/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="msgpack · Blood Harbor">
+<meta name="twitter:description" content="msgpack: MessagePack encoder, decoder and streaming cursor. Install with blood pkg add msgpack.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / msgpack</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">msgpack</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">MessagePack encoder, decoder and streaming cursor.</p></div>
+<div class="panel readme"><h1 id="msgpack">msgpack</h1>
+<p>Pure-Blood MessagePack encoder, bounded decoder, zero-copy streaming cursor and incremental chunked framer, owned flat-tape DOM (<code>Doc</code>), mutable value tree (<code>Value</code>), extension codec, and Timestamp (<code>ext -1</code>) implementation. <code>caps: []</code>, zero dependencies beyond <code>std</code>, zero FFI, and zero <code>unsafe</code>.</p>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">// Streaming encode (reusable warm buffer, zero steady-state allocations)
+let w: msgpack.Writer = msgpack.Writer.with_capacity(256u64)
+w.write_map_len(3u32)
+w.write_str("id")?
+w.write_uint64(42u64)
+w.write_str("ts")?
+w.write_timestamp(msgpack.Timestamp.new(1_700_000_000i64, 123_456_789u32)?)
+w.write_str("trace")?
+w.write_ext(7i8, [1u8, 2u8, 3u8, 4u8])?
+
+// Zero-copy streaming decode
+let r: msgpack.Reader = msgpack.Reader.new(w.view_of())?
+let fields: u32 = r.read_map_len()?
+let k0: [u8] = r.read_str_bytes()?  // UTF-8 validated, 0 allocations
+let id: u64 = r.read_uint64()?
+let _ = r.read_str_bytes()?
+let ts: msgpack.Timestamp = r.read_timestamp()?
+let _ = r.read_str_bytes()?
+let ext: msgpack.ExtRef = r.read_ext()?
+r.expect_end()?
+
+// Compact owned flat-tape DOM
+let d: msgpack.Doc = msgpack.Doc.decode(w.view_of())?
+let id_node: msgpack.Node = d.get(d.root(), "id")?
+assert d.as_uint64(id_node) == .Some(42u64)
+
+// Mutable owned tree round-trip
+let v: msgpack.Value = msgpack.decode_value(w.view_of())?
+let roundtrip: Vec&lt;u8&gt; = msgpack.encode_value(v)?</code></pre>
+<h2 id="api">API</h2>
+<p><strong>Wire coverage:</strong> all MessagePack forms <code>0x00..=0xff</code> — positive/negative fixint, <code>nil</code>, <code>bool</code>, <code>uint 8/16/32/64</code>, <code>int 8/16/32/64</code>, <code>float 32/64</code> (IEEE 754 big-endian; exact bit preservation for signed zero, subnormals, infinities, and NaN), <code>fixstr</code>/<code>str 8/16/32</code>, <code>bin 8/16/32</code>, <code>fixarray</code>/<code>array 16/32</code>, <code>fixmap</code>/<code>map 16/32</code> (arbitrary value keys), <code>fixext 1/2/4/8/16</code>, <code>ext 8/16/32</code>, and reserved <code>0xc1</code> rejection.</p>
+<p><strong>Encoding (<code>Writer</code>):</strong> always emits the shortest legal wire form for integers, strings, binaries, arrays, maps, extensions, and timestamps. <code>Writer.clear</code> reuses a warm buffer; chunked payload streaming uses <code>write_str_header</code>, <code>write_bin_header</code>, or <code>write_ext_header</code> followed by <code>write_raw_bytes</code>. <code>encode_value</code> and <code>write_value</code> encode trees.</p>
+<p><strong>Decoding (<code>Options</code>, <code>Reader</code>, <code>validate</code>):</strong> bounded decoder with defensive defaults: <code>max_bytes = 64 MiB</code>, <code>max_depth = 128</code>, <code>max_elements = 1_048_576</code>, per-type array/map/string/binary/ext limits, and UTF-8 validation enabled by default. Rejects allocation bombs (for example <code>0xdd 0xffffffff</code>) against remaining bytes and configured caps before allocating. <code>Reader</code> is <code>Copy</code> (64 bytes) and provides zero-copy typed reads (<code>read_map_len</code>, <code>read_str_bytes</code>, <code>read_uint64</code>, <code>read_timestamp</code>, <code>read_ext</code>, <code>expect_end</code>), pull events (<code>next_event</code>), iterative <code>skip_value</code> / <code>read_raw_value</code> / <code>validate</code> (0 heap allocations up to depth 128), and multi-value stream iteration.</p>
+<p><strong>Framer:</strong> splits arbitrary byte chunks, including 1-byte reads, into complete, validated top-level values. <code>ValueSpan.Chunk</code> is zero-copy with 0 allocations when a value fits in one chunk; <code>ValueSpan.Buffered</code> uses a bounded reusable carry buffer with incremental UTF-8 and Timestamp validation across chunk seams.</p>
+<p><strong>Owned DOM:</strong> <code>Doc</code> (<code>decode_doc</code>, <code>Doc.decode</code>, <code>Doc.decode_bytes</code>, <code>Doc.decode_into</code>) is a compact owned flat-tape DOM: 16-byte <code>Copy</code> nodes plus an owned wire slab, with <code>O(1)</code> subtree skip and <code>O(1)</code> drop. It uses 2 heap allocations on small/medium documents (1 when moving <code>Bytes</code>, 0 on warm <code>Doc.decode_into</code>), is independent of the input slice, and validates UTF-8 and timestamps by default (controlled by <code>Options</code>). Accessors include <code>root</code>, <code>get</code> (returns <code>Option&lt;Node&gt;</code>), <code>at</code>, <code>array_iter</code> / <code>map_iter</code> (zero-allocation <code>Copy</code> cursors), <code>as_uint64</code>, and <code>to_value</code>.</p>
+<p><code>Value</code> (<code>decode_value</code>) is a mutable recursive owned tree canonicalizing integers (<code>Uint</code> for <code>&gt;= 0</code>, <code>Int</code> for <code>&lt; 0</code>), preserving <code>F32</code>/<code>F64</code>, insertion-ordered <code>Map(Vec&lt;Entry&gt;)</code>, <code>Ext</code>, and <code>Timestamp</code>. <code>Value</code> provides borrowed access via <code>get_view</code>. <code>decode_value</code> and <code>read_value</code> traverse nested containers recursively up to <code>Options.max_depth</code>; <code>Writer.write_value</code> encodes recursively and <code>Writer.write_value_with_depth</code> accepts an explicit depth limit.</p>
+<p><strong>Timestamp and extensions:</strong> <code>Timestamp.new(seconds: i64, nanoseconds: u32)</code> validates <code>nanoseconds</code> in <code>0..=999_999_999</code>. Type <code>-1</code> automatically encodes/decodes timestamp 32 (<code>fixext 4</code>), timestamp 64 (<code>fixext 8</code>), and timestamp 96 (<code>ext 8</code>, 12 bytes, including negative pre-1970 timestamps). Rejects <code>nanoseconds &gt;= 1_000_000_000</code> and invalid payload lengths. Extension values use <code>ExtRef</code> and <code>Writer.write_ext</code>.</p>
+<h2 id="caps-and-ffi">Caps and FFI</h2>
+<p><code>caps: []</code>, zero FFI, zero <code>unsafe</code>, and only <code>std</code>.</p>
+<h2 id="limitations">Limitations</h2>
+<ul><li><code>decode_value</code> / <code>read_value</code> / <code>write_value</code> recurse up to <code>Options.max_depth</code> (default <code>128</code>); <code>Doc.decode</code>, <code>skip_value</code>, <code>validate</code>, and <code>Framer</code> are fully iterative and stack-safe for arbitrary <code>max_depth</code>.</li><li><code>Value.Map</code> and <code>Doc</code> store map entries in wire order (supporting arbitrary non-string keys), so <code>get</code> / <code>get_view</code> performs a linear scan over entries, with <code>O(1)</code> subtree skipping in <code>Doc</code>.</li><li>No <code>@derive(msgpack.*)</code> macro is included yet; typed records encode/decode via <code>Writer</code> and <code>Reader</code>.</li></ul>
+<h2 id="testing">Testing</h2>
+<pre><code class="language-sh">blood test pkg/msgpack/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/msgpack/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/msgpack/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add msgpack</code><button type="button" data-copy="blood pkg add msgpack" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/msgpack" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Data formats</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/msgpack" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Data formats</h2></div><div class="grid g4"><article class="card pcard" data-name="arrow" data-desc="Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/arrow/">arrow</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/arrow/">Apache Arrow columnar arrays, validity bitmaps and zero-copy slicing.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add arrow</code><button type="button" data-copy="blood pkg add arrow" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="cbor" data-desc="RFC 8949 CBOR encoder and bounded decoder." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/cbor/">cbor</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/cbor/">RFC 8949 CBOR encoder and bounded decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add cbor</code><button type="button" data-copy="blood pkg add cbor" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="config" data-desc=".env and TOML configuration with provenance and layered merging." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/config/">config</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/config/">.env and TOML configuration with provenance and layered merging.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add config</code><button type="button" data-copy="blood pkg add config" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="csv" data-desc="Byte-oriented CSV and TSV reader and writer." data-kind="first-party" data-cat="Data formats" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/csv/">csv</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/csv/">Byte-oriented CSV and TSV reader and writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Data formats</span></div>
+<div class="cmd"><code>blood pkg add csv</code><button type="button" data-copy="blood pkg add csv" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

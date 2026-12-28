@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>snappy · Blood Harbor</title>
+<meta name="description" content="snappy: Snappy compression. Install with blood pkg add snappy.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/snappy/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="snappy · Blood Harbor">
+<meta property="og:description" content="snappy: Snappy compression. Install with blood pkg add snappy.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/snappy/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="snappy · Blood Harbor">
+<meta name="twitter:description" content="snappy: Snappy compression. Install with blood pkg add snappy.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / snappy</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">snappy</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Snappy compression.</p></div>
+<div class="panel readme"><h1 id="snappy">snappy</h1>
+<p>Pure-Blood, zero-<code>unsafe</code> Snappy raw block and Snappy framing format (<code>.sz</code>, 2013-10-25 spec) compression and decompression with masked Castagnoli CRC-32C checksums, bounded decoding, no capabilities (<code>caps: []</code>), and no FFI.</p>
+<h2 id="wire-formats">Wire Formats</h2>
+<ul><li><strong>Raw Snappy</strong> (<code>format_description.txt</code>): little-endian 32-bit varint uncompressed length preamble (<code>0..=2^32 - 1</code>) followed by literal (<code>00</code>), Copy-1 (<code>01</code>), Copy-2 (<code>10</code>), and Copy-4 (<code>11</code>) tokens.</li><li><strong>Snappy Framing Format</strong> (<code>framing_format.txt</code>, <code>.sz</code>, <code>application/x-snappy-framed</code>): 10-byte stream identifier chunk (<code>0xff 0x06 0x00 0x00 "sNaPpY"</code>), compressed (<code>0x00</code>) and uncompressed (<code>0x01</code>) chunks of at most <code>65,536</code> uncompressed bytes protected by masked CRC-32C (<code>((crc &gt;&gt; 15) | (crc &lt;&lt; 17)) + 0xa282ead8</code>), padding (<code>0xfe</code>), reserved skippable (<code>0x80..=0xfd</code>), rejection of reserved unskippable (<code>0x02..=0x7f</code>), and concatenated streams.</li></ul>
+<h2 id="public-api">Public API</h2>
+<ul><li><strong>Constants:</strong> <code>DEFAULT_MAX_OUT</code> (<code>64 MiB</code>), <code>MAX_RAW_INPUT</code> (<code>2^32 - 1</code>), <code>MAX_FRAME_CHUNK</code> (<code>65,536</code>), <code>FRAME_STREAM_IDENTIFIER</code></li><li><strong>Errors &amp; Scratch:</strong> <code>Error</code>, <code>CompressScratch</code>, <code>DecompressScratch</code></li><li><strong>Checksums:</strong> <code>mask_checksum</code>, <code>unmask_checksum</code>, <code>masked_crc32c</code> (masked Castagnoli CRC-32C via <code>std.hash.crc32c</code>)</li><li><strong>Raw blocks:</strong> <code>compress_bound</code>, <code>uncompressed_length</code>, <code>compress</code>, <code>compress_into</code>, <code>compress_slice</code>, <code>decompress</code>, <code>decompress_into</code>, <code>decompress_with_scratch_into</code>, <code>decompress_slice</code></li><li><strong>Framed streams (one-shot &amp; slice):</strong> <code>compress_frame</code>, <code>compress_frame_into</code>, <code>compress_frame_with_scratch_into</code>, <code>decompress_frame</code>, <code>decompress_frame_into</code>, <code>decompress_frame_with_scratch_into</code>, <code>decompress_frame_slice</code></li><li><strong>Framed streams (incremental streaming):</strong> <code>FrameEncoder</code> (<code>new</code>, <code>write_into</code>, <code>flush_into</code>, <code>finish_into</code>), <code>FrameDecoder</code> (<code>new</code>, <code>feed_into</code>, <code>finish</code>, <code>total_written</code>)</li></ul>
+<h2 id="bounded-decoding--safety-guarantees">Bounded Decoding &amp; Safety Guarantees</h2>
+<ul><li>Every allocating decoder enforces a hard caller-supplied <code>max_out</code> cap (<code>0</code> admits only empty output; on any error, <code>*_into</code> helpers restore <code>out</code> to its prior length).</li><li>Allocating raw decoding validates declared uncompressed lengths above <code>4,096</code> bytes against Snappy's theoretical maximum expansion (<code>1 + 64 * ((body_len - 2) / 3) + tail</code>, where <code>tail</code> is <code>0</code>/<code>1</code>/<code>11</code> for remainder <code>0</code>/<code>1</code>/<code>2</code>) before allocating, rejecting crafted varint bombs even when <code>max_out == std.u64.MAX</code>. Declarations of <code>&lt;= 4,096</code> bytes skip that pre-check and remain bounded by <code>max_out</code> (cold <code>DecompressScratch</code> allocates at least <code>4,096</code> bytes); framed compressed-chunk header validation applies the same <code>&gt; 4,096</code>-byte threshold.</li><li>Framed decoding enforces <code>&lt;= 65,536</code> uncompressed bytes per chunk, skips padding and skippable chunks without buffering their payloads in streaming mode, and verifies every chunk's masked CRC-32C. Streaming <code>FrameDecoder</code> enforces the hard wire-length ceiling (<code>393,225</code> bytes) and uncompressed-chunk <code>max_out</code> budget at the 4-byte chunk header, early-validates compressed-chunk varint/expansion bounds within the first 9 payload bytes before buffering split chunks, and restores both <code>out.len()</code> and <code>total_written()</code> on error.</li><li><code>decompress_slice</code> and <code>decompress_frame_slice</code> never write past the decoded length (and keep all SIMD wildcopy slack strictly inside <code>dst[0..target_len]</code>).</li><li>Steady-state <code>compress_slice</code>, <code>decompress_slice</code>, and <code>decompress_frame_slice</code> perform zero heap allocations (verified via <code>@budget(max_heap_allocs: 0)</code>).</li></ul>
+<h2 id="interoperability">Interoperability</h2>
+<p>Verified bidirectional byte-exact interoperability across 15 workloads (Google Snappy's 11 <code>testdata</code> files plus 4 synthetic workloads) + empty against <strong>Google Snappy 1.3.1</strong> (raw, including rejection of official <code>baddata1/2/3.snappy</code>) and <strong><code>golang/snappy</code> v1.0.0</strong> (framed).</p><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/snappy/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/snappy/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add snappy</code><button type="button" data-copy="blood pkg add snappy" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/snappy" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Compression and archives</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/snappy" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Compression and archives</h2></div><div class="grid g4"><article class="card pcard" data-name="brotli" data-desc="RFC 7932 Brotli decoder." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/brotli/">brotli</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/brotli/">RFC 7932 Brotli decoder.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add brotli</code><button type="button" data-copy="blood pkg add brotli" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="lz4" data-desc="LZ4 block and frame compression." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/lz4/">lz4</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/lz4/">LZ4 block and frame compression.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add lz4</code><button type="button" data-copy="blood pkg add lz4" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="tar" data-desc="USTAR, GNU and PAX tar reader and writer." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/tar/">tar</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/tar/">USTAR, GNU and PAX tar reader and writer.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add tar</code><button type="button" data-copy="blood pkg add tar" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="xz" data-desc="XZ stream codec." data-kind="first-party" data-cat="Compression and archives" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/xz/">xz</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/xz/">XZ stream codec.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Compression and archives</span></div>
+<div class="cmd"><code>blood pkg add xz</code><button type="button" data-copy="blood pkg add xz" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

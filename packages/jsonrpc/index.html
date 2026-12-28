@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jsonrpc · Blood Harbor</title>
+<meta name="description" content="jsonrpc: Transport-independent JSON-RPC 2.0. Install with blood pkg add jsonrpc.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/jsonrpc/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="jsonrpc · Blood Harbor">
+<meta property="og:description" content="jsonrpc: Transport-independent JSON-RPC 2.0. Install with blood pkg add jsonrpc.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/jsonrpc/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="jsonrpc · Blood Harbor">
+<meta name="twitter:description" content="jsonrpc: Transport-independent JSON-RPC 2.0. Install with blood pkg add jsonrpc.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / jsonrpc</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">jsonrpc</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">Transport-independent JSON-RPC 2.0.</p></div>
+<div class="panel readme"><h1 id="jsonrpc">jsonrpc</h1>
+<p>Pure-Blood, zero-<code>unsafe</code>, zero-FFI, transport-independent JSON-RPC 2.0 implementation (<code>namespace jsonrpc</code>, <code>caps: []</code>, <code>deps: []</code>).</p>
+<h2 id="scope--design">Scope &amp; Design</h2>
+<ul><li><strong>Transport-independent:</strong> encodes and decodes JSON-RPC 2.0 payloads as UTF-8 bytes and strings without coupling to stdio, sockets, HTTP, WebSockets, or <code>Content-Length</code> framing. Callers such as <code>compiler/lsp</code> keep their own framing layer separate while reusing <code>jsonrpc.Id</code>, <code>jsonrpc.RpcError</code>, error-code constants (<code>ERR_*</code>), <code>Message</code>, and direct response/notification encoders.</li><li><strong>Typed identifiers &amp; illegal-state prevention:</strong><ul><li><code>Id</code> (<code>Int { value: i64 }</code>, <code>Str { value: str }</code>, <code>Null</code>) implements <code>std.Eq</code>, <code>std.Hash</code>,</li></ul>
+<p><code>std.Show</code>, and <code>std.Json</code>, keeping integer <code>1</code> distinct from string <code>"1"</code> and explicit <code>"id": null</code> (<code>Option.Some(Id.Null)</code>) distinct from an omitted <code>"id"</code> (<code>Option.None</code>, notification).</p>
+<ul><li><code>Response</code> carries an <code>Outcome</code> enum (<code>Result { raw: str }</code> or <code>Error { error: RpcError }</code>),</li></ul>
+<p>making responses with both or neither field unrepresentable.</p></li><li><strong>Strict RFC 8259 + JSON-RPC 2.0 validation:</strong><ul><li>Single-pass pull parsing over <code>std.json.Pull.with_surrogates(..., .Reject)</code> validates complete</li></ul>
+<p>JSON syntax, UTF-8, unpaired UTF-16 surrogates, nesting depth (<code>std.json.MAX_DEPTH</code>), and trailing non-whitespace bytes before reporting semantic errors (so syntax errors always map to <code>-32700</code> Parse error rather than <code>-32600</code> Invalid Request).</p>
+<ul><li>Enforces <code>"jsonrpc": "2.0"</code>, structured <code>params</code> (array or object per Section 4.2), integer</li></ul>
+<p><code>id</code> and <code>error.code</code> values, duplicate key rejection on envelope fields, non-empty batches, and configurable <code>Options</code> caps (<code>max_payload_bytes</code> capped at <code>MAX_SAFE_PAYLOAD_BYTES</code>, <code>max_batch_len</code>).</p></li><li><strong>Zero-allocation hot paths + ergonomic owned APIs:</strong><ul><li>Borrowed views (<code>RequestView</code>, <code>ResponseView</code>, <code>IdView</code>) slice directly into the wire buffer</li></ul>
+<p>with zero heap allocations; <code>Server&lt;H&gt;.handle_into</code> dispatches single requests on the stack and reuses internal span scratch for batches; <code>Client.begin_batch_into</code>, <code>Client.call_into</code>, <code>Client.receive_one_typed</code>, and <code>Client.receive_with</code> support zero-allocation buffer reuse.</p>
+<ul><li>Owned envelopes (<code>Request</code>, <code>Notification</code>, <code>Response</code>, <code>Incoming</code>, <code>ResponsePacket</code>,</li></ul>
+<p><code>Message</code>) support bidirectional peer protocols and storage across turns.</p></li></ul>
+<h2 id="api-overview">API Overview</h2>
+<ul><li><strong>Types &amp; constants:</strong> <code>VERSION</code>, <code>ERR_PARSE_ERROR</code> (<code>-32700</code>), <code>ERR_INVALID_REQUEST</code> (<code>-32600</code>), <code>ERR_METHOD_NOT_FOUND</code> (<code>-32601</code>), <code>ERR_INVALID_PARAMS</code> (<code>-32602</code>), <code>ERR_INTERNAL_ERROR</code> (<code>-32603</code>), <code>ERR_SERVER_ERROR_MIN</code>/<code>MAX</code>, <code>Options</code>, <code>Id</code>, <code>IdView</code>, <code>RpcError</code>, <code>ErrorKind</code>, <code>Error</code>, <code>Request</code>, <code>Notification</code>, <code>Outcome</code>, <code>Response</code>, <code>Message</code>, <code>IncomingItem</code>, <code>Incoming</code>, <code>ResponsePacket</code>, <code>RequestView</code>, <code>ResponseView</code>, <code>IncomingViewItem</code>.</li><li><strong>Parsing:</strong> <code>parse_request_view*</code>, <code>parse_incoming*</code>, <code>parse_response_view*</code>, <code>parse_response*</code>, <code>parse_response_packet*</code>, <code>parse_message*</code>, <code>parse_id*</code>, <code>validate_json_value_bytes</code>, <code>validate_params_bytes</code>.</li><li><strong>Encoding:</strong> <code>encode_id_into</code>, <code>encode_id_view_into</code>, <code>encode_rpc_error_object_into</code>, <code>encode_request*</code>, <code>encode_notification*</code>, <code>encode_result*</code>, <code>encode_error*</code>, <code>encode_response*</code>, <code>encode_response_batch_into</code>, <code>encode_message*</code>, <code>write_json_value_into</code>.</li><li><strong>Server:</strong> <code>Handler</code> trait (<code>call</code>, <code>notify</code>), <code>ResultWriter</code> (<code>null</code>, <code>bool</code>, <code>i64</code>, <code>u64</code>, <code>f64</code>, <code>str</code>, <code>value&lt;T&gt;</code>, <code>raw</code>, <code>raw_bytes</code>, <code>with_json_writer</code>), <code>Server.Config</code>, <code>Server&lt;H&gt;</code> (<code>new</code>, <code>with_config</code>, <code>handle_into</code>, <code>handle_bytes</code>, <code>handle_str</code>, <code>handler</code>, <code>into_handler</code>).</li><li><strong>Client:</strong> <code>Client.Config</code>, <code>Client</code> (<code>new</code>, <code>with_config</code>, <code>call*</code>, <code>call_with_id*</code>, <code>notify*</code>, <code>begin_batch</code>, <code>begin_batch_with_capacity</code>, <code>begin_batch_into</code>, <code>receive_one_typed</code>, <code>receive_with</code>, <code>receive</code>, <code>request</code>, <code>request_into</code>, <code>pending_count</code>, <code>is_pending</code>, <code>cancel</code>, <code>clear_pending</code>), <code>BatchBuilder</code>.</li></ul>
+<h2 id="verification">Verification</h2>
+<pre><code class="language-sh">BLOOD_JOBS=2 blood --db /tmp/blood-jsonrpc-db load --stage-only .
+BLOOD_JOBS=2 blood --db /tmp/blood-jsonrpc-db check pkg/jsonrpc/
+BLOOD_JOBS=2 blood --db /tmp/blood-jsonrpc-db lint pkg/jsonrpc/
+BLOOD_JOBS=2 blood --db /tmp/blood-jsonrpc-db test pkg/jsonrpc/
+BLOOD_JOBS=2 blood --db /tmp/blood-jsonrpc-db test --release pkg/jsonrpc/</code></pre>
+<h2 id="limitations">Limitations</h2>
+<ul><li>Numeric <code>Id</code> values are represented as signed 64-bit integers (<code>i64</code>); fractional numbers (discouraged by JSON-RPC 2.0 Section 4) and integers outside <code>[i64.MIN, i64.MAX]</code> are rejected as invalid IDs.</li><li><code>Server&lt;H&gt;</code> and <code>Client</code> are synchronous and sans-I/O; async scheduling, cancellation tokens, timeouts, and transport framing (<code>Content-Length</code>, newline-delimited, HTTP, WebSocket) belong to the transport/application layer.</li><li><code>ResultWriter.with_json_writer</code> expects callers to use scoped <code>Writer.object</code> / <code>Writer.array</code> helpers when failing mid-write so <code>std.json.Writer</code> restores <code>depth == 0</code> before rollback.</li></ul><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/jsonrpc/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/jsonrpc/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add jsonrpc</code><button type="button" data-copy="blood pkg add jsonrpc" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/jsonrpc" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Networking</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/jsonrpc" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Networking</h2></div><div class="grid g4"><article class="card pcard" data-name="grpc" data-desc="gRPC support." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/grpc/">grpc</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/grpc/">gRPC support.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add grpc</code><button type="button" data-copy="blood pkg add grpc" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="http" data-desc="HTTP client and server, routing, SSE and WebSocket." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/http/">http</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/http/">HTTP client and server, routing, SSE and WebSocket.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add http</code><button type="button" data-copy="blood pkg add http" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="jwt" data-desc="JSON Web Tokens (cryptography, unaudited)." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/jwt/">jwt</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/jwt/">JSON Web Tokens (cryptography, unaudited).</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add jwt</code><button type="button" data-copy="blood pkg add jwt" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="mcp" data-desc="Model Context Protocol server core." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/mcp/">mcp</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/mcp/">Model Context Protocol server core.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add mcp</code><button type="button" data-copy="blood pkg add mcp" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

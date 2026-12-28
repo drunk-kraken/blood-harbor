@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jwt · Blood Harbor</title>
+<meta name="description" content="jwt: JSON Web Tokens (cryptography, unaudited). Install with blood pkg add jwt.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/packages/jwt/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="jwt · Blood Harbor">
+<meta property="og:description" content="jwt: JSON Web Tokens (cryptography, unaudited). Install with blood pkg add jwt.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/packages/jwt/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="jwt · Blood Harbor">
+<meta name="twitter:description" content="jwt: JSON Web Tokens (cryptography, unaudited). Install with blood pkg add jwt.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/" class="on">Packages</a><a href="../../spaces/">Spaces</a><a href="../../examples/">Examples</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap">
+<div class="crumb"><a href="../../packages/">Packages</a> / jwt</div>
+<div class="detail">
+<div>
+<div class="panel" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;margin:0">jwt</h1><span class="pill fp">First-party</span></div><p class="lead" style="margin:6px 0 0">JSON Web Tokens (cryptography, unaudited).</p></div>
+<div class="panel readme"><h1 id="jwt">jwt</h1>
+<blockquote><p><strong>Warning:</strong> <strong>The Blood <code>pkg/jwt</code> package is early pre-alpha and unaudited. Do not use it in production.</strong> APIs will change.</p></blockquote>
+<p>JSON Web Token (JWT / JWS) signing and defensive verification in pure Blood (<code>caps: []</code>, zero FFI, zero <code>unsafe</code>), built directly on <code>std.crypto</code>, <code>std.enc</code>, and <code>std.json</code>.</p>
+<p>Implements <strong>RFC 7519</strong> (JWT), <strong>RFC 7515</strong> (JWS Compact Serialization), <strong>RFC 7518 §3.2</strong> (HMAC-SHA-256/384/512), <strong>RFC 8037 §3.1</strong> (EdDSA over Ed25519), and <strong>RFC 8725</strong> (JWT Best Current Practices).</p>
+<h2 id="supported-scope--non-goals">Supported Scope &amp; Non-Goals</h2>
+<p><strong>Supported:</strong></p>
+<ul><li>JWS Compact Serialization (<code>header.payload.signature</code>, 3 unpadded base64url segments).</li><li>Algorithms backed by <code>std.crypto</code>:<ul><li><code>HS256</code> (HMAC-SHA-256, 32-byte tag, minimum 32-byte key per RFC 7518 §3.2)</li><li><code>HS384</code> (HMAC-SHA-384, 48-byte tag, minimum 48-byte key per RFC 7518 §3.2)</li><li><code>HS512</code> (HMAC-SHA-512, 64-byte tag, minimum 64-byte key per RFC 7518 §3.2)</li><li><code>EdDSA</code> (RFC 8032 Ed25519, 64-byte signature, 32-byte seed / public key)</li></ul></li><li>Typed, algorithm-pinned keys (<code>SigningKey</code>, <code>VerifyingKey</code>) with precomputed HMAC states, redacted <code>Show</code>, and <code>std.crypto.Wipe</code> zeroization.</li><li>Explicit algorithm allowlist (<code>Validation.allowed_algorithms: AlgorithmSet</code>), fail-closed defaults (<code>require_exp: true</code>, <code>leeway: 0</code>), caller-supplied Unix time (<code>now: i64</code>, no ambient clock), overflow-safe temporal bounds, <code>require_{exp,nbf,iat,iss,aud,sub,jti}</code>, and explicit RFC 7519 §5.1 / RFC 8725 §3.11 <code>typ</code> enforcement (with <code>"application/"</code> media-type normalization).</li><li>Registered RFC 7519 §4.1 claims (<code>iss</code>, <code>sub</code>, <code>aud</code> single-string or string-array, <code>exp</code>, <code>nbf</code>, <code>iat</code>, <code>jti</code>, including fractional <code>NumericDate</code> support) plus typed custom payloads via <code>@derive(std.Json)</code> (<code>sign_typed</code>, <code>verify_typed&lt;T&gt;</code>).</li><li>Safe <code>kid</code>-based key rotation via <code>peek_header</code>, returning a distinct <code>UnverifiedHeader</code> type.</li><li>External-algorithm JWS inspection and verification via <code>peek_raw_header_with</code> and <code>verify_with</code> (<code>RawHeader</code> / <code>RawToken</code>, stack-buffered signatures up to <code>MAX_EXTERNAL_SIG_BYTES</code> = 1024 bytes, reusing the same RFC 8725 verify-before-decode, strict base64url, header, <code>Limits</code>, and claims checks without adding crypto dependencies or capabilities).</li></ul>
+<p><strong>Explicitly out of scope (fail closed):</strong></p>
+<ul><li><code>"alg": "none"</code> (unsecured JWTs) — unconditionally rejected.</li><li>RSA (<code>RS*</code>/<code>PS*</code>) and NIST ECDSA (<code>ES256</code>/<code>ES384</code>/<code>ES512</code>) — not built into <code>std.crypto</code>; callers provide their own verifier callback via <code>verify_with</code>.</li><li>JWE (encrypted 5-segment tokens, <code>"enc"</code>), JWS JSON Serialization, detached/unencoded payloads (<code>"b64": false</code>, RFC 7797), compression (<code>"zip"</code>), and <code>"crit"</code> critical header extensions.</li><li>Remote key fetching (<code>jku</code>/<code>x5u</code>/JWKS HTTP) or trusting embedded header keys (<code>jwk</code>/<code>x5c</code>) — <code>caps: []</code> guarantees zero network or ambient I/O access; callers always supply a <code>VerifyingKey</code>.</li><li>Nested JWTs (<code>cty: "JWT"</code>) are not automatically unwrapped; callers inspect <code>header.cty</code>.</li><li>Pre-1.0 pure-Blood cryptography (<code>std.crypto</code>) has not yet been independently audited.</li></ul>
+<h2 id="security-properties-rfc-8725">Security Properties (RFC 8725)</h2>
+<ol><li><strong>Double algorithm pinning:</strong> Verification requires both <code>validation.allowed_algorithms.contains(alg)</code> (non-empty allowlist) and <code>key.algorithm() == alg</code>. An Ed25519 public key can never verify an <code>HS256</code> token, and an <code>HS256</code> key can never verify an <code>HS512</code> token.</li><li><strong>Verify before parsing payload:</strong> Cryptographic signature verification runs over <code>token[0..second_dot]</code> before the payload segment is base64url-decoded or parsed as JSON.</li><li><strong>Strict unpadded base64url (RFC 4648 §5):</strong> Rejects <code>=</code> padding, <code>+</code>/<code>/</code> standard-alphabet bytes, whitespace, invalid lengths (<code>len % 4 == 1</code>), and non-zero unused trailing bits.</li><li><strong>Strict RFC 8259 JSON &amp; duplicate-key rejection:</strong> Rejects trailing bytes, unpaired UTF-16 surrogates, non-object payloads, and duplicate top-level keys (including Unicode-escaped aliases such as <code>"\\u0061lg"</code> / <code>"\\u0065xp"</code>) in both header and payload.</li><li><strong>Bounded resources (<code>Limits</code>):</strong> Caps encoded token size (16 KiB), decoded header (4 KiB), decoded payload (16 KiB), top-level field counts (64 / 256), and <code>aud</code> array length (64) before allocating.</li><li><strong>Overflow-safe time checks &amp; constant-time MACs:</strong> <code>exp</code>/<code>nbf</code>/<code>iat</code> checks handle arbitrary <code>i64</code> timestamps and <code>u64</code> leeway without overflow; HMAC tags are compared with <code>std.crypto.ct_eq_fixed</code> and temporary tag/MAC buffers are wiped via <code>std.mem.volatile_zero</code>.</li></ol>
+<h2 id="api-overview">API Overview</h2>
+<pre><code class="language-blood">// Keys (algorithm-pinned, redacted Show, std.crypto.Wipe)
+pub fn SigningKey.hs256(secret: [u8]) -&gt; SigningKey fails { Error }
+pub fn SigningKey.hs384(secret: [u8]) -&gt; SigningKey fails { Error }
+pub fn SigningKey.hs512(secret: [u8]) -&gt; SigningKey fails { Error }
+pub fn SigningKey.ed25519_seed(seed: [u8]) -&gt; SigningKey fails { Error }
+pub fn SigningKey.ed25519_from_array(seed: [u8; 32]) -&gt; SigningKey
+pub fn SigningKey.verifying_key(k: SigningKey) -&gt; VerifyingKey fails { Error }
+pub fn SigningKey.wipe(mut k: SigningKey)
+
+pub fn VerifyingKey.hs256(secret: [u8]) -&gt; VerifyingKey fails { Error }
+pub fn VerifyingKey.hs384(secret: [u8]) -&gt; VerifyingKey fails { Error }
+pub fn VerifyingKey.hs512(secret: [u8]) -&gt; VerifyingKey fails { Error }
+pub fn VerifyingKey.ed25519_public(public_key: [u8]) -&gt; VerifyingKey fails { Error }
+pub fn VerifyingKey.ed25519_from_array(public_key: [u8; 32]) -&gt; VerifyingKey
+pub fn VerifyingKey.wipe(mut k: VerifyingKey)
+
+// Signing
+pub fn sign(header: Header, claims: Claims, key: SigningKey) -&gt; str fails { Error }
+pub fn sign_into(header: Header, claims: Claims, key: SigningKey, mut out: std.bytes.Bytes) fails { Error }
+pub fn sign_typed&lt;T: std.Json&gt;(header: Header, payload: T, key: SigningKey) -&gt; str fails { Error }
+pub fn sign_typed_into&lt;T: std.Json&gt;(header: Header, payload: T, key: SigningKey, mut out: std.bytes.Bytes) fails { Error }
+pub fn sign_raw_payload(header: Header, payload_json: [u8], key: SigningKey) -&gt; str fails { Error }
+pub fn sign_raw_payload_into(header: Header, payload_json: [u8], key: SigningKey, mut out: std.bytes.Bytes) fails { Error }
+
+// Inspection &amp; Verification
+pub fn peek_header(token: str) -&gt; UnverifiedHeader fails { Error }
+pub fn peek_header_with(token: str, limits: Limits) -&gt; UnverifiedHeader fails { Error }
+pub fn verify(token: str, key: VerifyingKey, validation: Validation) -&gt; Token fails { Error }
+pub fn verify_claims(token: str, key: VerifyingKey, validation: Validation) -&gt; VerifiedClaims fails { Error }
+pub fn verify_typed&lt;T: std.Json&gt;(token: str, key: VerifyingKey, validation: Validation) -&gt; TypedToken&lt;T&gt; fails { Error }
+pub fn validate_claims(claims: Claims, validation: Validation) fails { Error }
+
+// External-Algorithm Inspection &amp; Verification (pass AlgorithmSet.empty() in Validation)
+pub const MAX_EXTERNAL_SIG_BYTES: u64 = 1024
+pub fn peek_raw_header_with(token: str, limits: Limits = Limits.default()) -&gt; RawHeader fails { Error }
+pub fn verify_with(
+    token: str,
+    allowed_algs: [str],
+    validation: Validation,
+    max_sig_bytes: u64,
+    verify_sig: (RawHeader, [u8], [u8]) -&gt; bool,
+) -&gt; RawToken fails { Error }</code></pre>
+<h2 id="example">Example</h2>
+<pre><code class="language-blood">@derive(std.Json)
+struct SessionClaims {
+    pub iss: str
+    pub sub: str
+    pub aud: jwt.Audience
+    pub exp: i64
+    pub tenant_id: str
+    pub role: str
+}
+
+let sk = jwt.SigningKey.ed25519_from_array(seed)
+let vk = sk.verifying_key()?
+
+let token = jwt.sign_typed(
+    jwt.Header.with_typ(.EdDSA, "at+jwt"),
+    SessionClaims {
+        iss: "https://auth.example.test",
+        sub: "user_42",
+        aud: .Single("api.example.test"),
+        exp: now + 3600,
+        tenant_id: "org_1",
+        role: "admin",
+    },
+    sk,
+)?
+
+let policy = jwt.Validation {
+    allowed_algorithms: jwt.AlgorithmSet.only(.EdDSA),
+    now,
+    issuer: .Some("https://auth.example.test"),
+    audience: .Some("api.example.test"),
+    required_typ: .Some("at+jwt"),
+}
+let verified = jwt.verify_typed&lt;SessionClaims&gt;(token, vk, policy)?</code></pre>
+<h2 id="verification">Verification</h2>
+<pre><code class="language-sh">blood check pkg/jwt/
+blood test pkg/jwt/
+blood test --release pkg/jwt/
+blood lint pkg/jwt/</code></pre><p class="note">README from <a href="https://github.com/anomalyco/blood/blob/v0.0.25/pkg/jwt/README.md" rel="noopener noreferrer">anomalyco/blood/blob/v0.0.25/pkg/jwt/README.md</a>, rendered at build time.</p></div>
+</div>
+<aside class="side">
+<div class="panel"><h4>Install</h4><div class="cmd"><code>blood pkg add jwt</code><button type="button" data-copy="blood pkg add jwt" aria-label="Copy install command">Copy</button></div><p class="note" style="margin:8px 0 0">Run it inside your Blood project, then <code>blood pkg lock</code>.</p></div>
+<div class="panel"><h4>Details</h4><div class="kv"><span>Kind</span><span>First-party</span></div><div class="kv"><span>License</span><span>MIT</span></div><div class="kv"><span>Repository</span><span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/jwt" rel="noopener noreferrer">anomalyco/blood</a></span></div><div class="kv"><span>Version</span><span>v0.0.25</span></div><div class="kv"><span>Category</span><span>Networking</span></div></div>
+<div class="panel"><h4>Links</h4><div class="kv"><span>Source</span><a href="https://github.com/anomalyco/blood/tree/v0.0.25/pkg/jwt" rel="noopener noreferrer">Repository</a></div><div class="kv"><span>Learn</span><a href="https://drunk-kraken.github.io/blood-by-example/">Blood by Example</a></div><div class="kv"><span>Fix</span><a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml" rel="noopener noreferrer">Suggest an edit</a></div></div>
+</aside>
+</div>
+<div class="shead" style="margin-top:32px"><h2>More in Networking</h2></div><div class="grid g4"><article class="card pcard" data-name="grpc" data-desc="gRPC support." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/grpc/">grpc</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/grpc/">gRPC support.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add grpc</code><button type="button" data-copy="blood pkg add grpc" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="http" data-desc="HTTP client and server, routing, SSE and WebSocket." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/http/">http</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/http/">HTTP client and server, routing, SSE and WebSocket.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add http</code><button type="button" data-copy="blood pkg add http" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="jsonrpc" data-desc="Transport-independent JSON-RPC 2.0." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/jsonrpc/">jsonrpc</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/jsonrpc/">Transport-independent JSON-RPC 2.0.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add jsonrpc</code><button type="button" data-copy="blood pkg add jsonrpc" aria-label="Copy install command">Copy</button></div>
+</article><article class="card pcard" data-name="mcp" data-desc="Model Context Protocol server core." data-kind="first-party" data-cat="Networking" data-repo="anomalyco/blood" data-stars="0" data-updated="">
+<div class="row1"><h3><a href="../../packages/mcp/">mcp</a></h3><span class="pill fp">First-party</span></div>
+<p><a href="../../packages/mcp/">Model Context Protocol server core.</a></p>
+<div class="meta"><span>MIT</span><span class="pill cat">Networking</span></div>
+<div class="cmd"><code>blood pkg add mcp</code><button type="button" data-copy="blood pkg add mcp" aria-label="Copy install command">Copy</button></div>
+</article></div>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>
