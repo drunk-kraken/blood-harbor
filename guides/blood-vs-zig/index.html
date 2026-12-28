@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood vs Zig: Two Young Systems Languages Compared · Blood Harbor</title>
+<meta name="description" content="Blood vs Zig compared on memory management, safety checks, errors, compile-time code, effects, packages and maturity, with Blood examples tested on Blood v0.0.25.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/blood-vs-zig/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Blood vs Zig: Two Young Systems Languages Compared · Blood Harbor">
+<meta property="og:description" content="Blood vs Zig compared on memory management, safety checks, errors, compile-time code, effects, packages and maturity, with Blood examples tested on Blood v0.0.25.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/blood-vs-zig/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blood vs Zig: Two Young Systems Languages Compared · Blood Harbor">
+<meta name="twitter:description" content="Blood vs Zig compared on memory management, safety checks, errors, compile-time code, effects, packages and maturity, with Blood examples tested on Blood v0.0.25.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/">Packages</a><a href="../../spaces/">Spaces</a><a href="../../tools/">Tools</a><a href="../../examples/">Examples</a><a href="../../guides/" class="on">Guides</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap guide">
+<div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / Blood vs Zig</div>
+<article class="readme gbody">
+<h1 id="blood-vs-zig">Blood vs Zig</h1>
+<p>Zig and Blood are both systems languages without a garbage collector, and both compile to native code and WebAssembly. They take different routes to safety. Zig keeps memory management manual and explicit. Blood tracks ownership and borrows in the compiler, closer to Rust. This page compares them on the points that matter when choosing one to learn.</p>
+<p>The Blood examples here compile and pass their tests on Blood <strong>v0.0.25</strong>. Blood is pre-alpha. Zig is older and more widely used, but also still before 1.0.</p>
+<h2 id="at-a-glance">At a glance</h2>
+<table><thead><tr><th>Topic</th><th>Zig</th><th>Blood v0.0.25</th></tr></thead><tbody><tr><td>Memory</td><td>Manual allocation with explicit allocators</td><td>Ownership and borrowing checked by the compiler</td></tr><tr><td>Garbage collector</td><td>No</td><td>No</td></tr><tr><td>Runtime checks</td><td>Safety checks in safe build modes, removable in fast modes</td><td>Checked arithmetic, bounds and UTF-8 boundaries; overflow traps unless marked wrapping</td></tr><tr><td>Errors</td><td>Error unions, <code>try</code>, <code>catch</code>, <code>errdefer</code></td><td><code>fails { E }</code>, <code>fail</code>, <code>?</code>, <code>??</code>, <code>try/catch</code>, <code>errdefer</code></td></tr><tr><td>Compile-time code</td><td><code>comptime</code> is central to the language</td><td>No <code>comptime</code> equivalent presented as a core feature</td></tr><tr><td>Side effects</td><td>Implicit</td><td>Declared with <code>needs { ... }</code>, supplied with <code>provide</code></td></tr><tr><td>C interop</td><td>Direct C imports</td><td>FFI declarations, <code>abi</code> package for C headers</td></tr><tr><td>Packages</td><td>Zig build system and package manager</td><td><code>blood pkg</code>, dependencies straight from Git</td></tr><tr><td>Built-in docs</td><td>Language reference</td><td><code>blood guide</code> with 16 topics, installed with the compiler</td></tr></tbody></table>
+<h2 id="memory">Memory</h2>
+<p>In Zig you choose and pass an allocator, and you free what you allocate. Nothing stops you from forgetting, beyond tests and tooling.</p>
+<p>In Blood, the compiler tracks who owns a value. Parameters borrow by default; <code>mut</code> and <code>move</code> at the call site show mutation and ownership transfer:</p>
+<pre><code class="language-blood">// borrows v: the caller keeps it
+pub fn total(v: Vec&lt;u64&gt;) -&gt; u64 {
+    let sum: u64 = 0
+    for x in v {
+        sum += x
+    }
+    sum
+}
+
+// takes ownership of v
+pub fn with_extra(move v: Vec&lt;u64&gt;, x: u64) -&gt; Vec&lt;u64&gt; {
+    v.push(x)
+    v
+}
+
+test "ownership" {
+    let nums: Vec&lt;u64&gt; = [1, 2, 3]
+    assert total(nums) == 6
+    assert nums.len() == 3
+    let more = with_extra(move nums, 4)
+    assert more.len() == 4
+}</code></pre>
+<h2 id="safety-checks-at-runtime">Safety checks at runtime</h2>
+<p>Blood checks integer overflow, division by zero and out-of-bounds access at runtime by default. These tests show the traps Blood reports:</p>
+<pre><code class="language-text">blood trap: integer_overflow
+blood trap: bounds_check ... index 5 out of bounds for len 2
+blood trap: division_by_zero
+blood trap: utf8_boundary</code></pre>
+<p>The last one is specific to text: slicing a <code>str</code> in the middle of a multi-byte character, such as <code>"héllo"[0..2]</code>, traps instead of producing invalid UTF-8. Arithmetic marked <code>@overflow(wrap)</code> wraps instead of trapping.</p>
+<h2 id="errors">Errors</h2>
+<p>Both languages use error sets and <code>errdefer</code>. In Blood:</p>
+<pre><code class="language-blood">pub enum ConfigError { Missing, BadNumber }
+
+pub fn port_of(text: str) -&gt; u64 fails { ConfigError } {
+    let t = text.trim()
+    if t.is_empty() {
+        fail ConfigError.Missing
+    }
+    let n = std.num.parse_u64(t) catch { _ =&gt; fail ConfigError.BadNumber }
+    n
+}
+
+pub fn port_or_default(text: str) -&gt; u64 {
+    port_of(text) ?? 8080
+}</code></pre>
+<h2 id="effects">Effects</h2>
+<p>Blood adds something Zig does not have: declared effects. A function that writes to standard output says <code>needs { std.sys.Stdio }</code>, and a test can replace a service:</p>
+<pre><code class="language-blood">test "files with memfs" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("notes.txt", "ahoy")?
+        assert std.sys.Fs.read_text("notes.txt")? == "ahoy"
+        assert std.sys.Fs.exists("notes.txt")?
+    }
+}</code></pre>
+<h2 id="build-targets">Build targets</h2>
+<p>Blood builds for macOS, Linux and Windows, and cross-compiles to WebAssembly, musl Linux, iOS, Android and more. On our Linux box, <code>blood build --target wasm32-unknown</code> produced a WebAssembly module with <code>wasm-ld</code> installed. See <a href="../deploy-blood-program/" rel="noopener noreferrer">deploy a Blood program</a>.</p>
+<p>We did not benchmark Zig and Blood for this page, so it makes no claims about binary size or compile speed.</p>
+<h2 id="which-one-should-you-use">Which one should you use?</h2>
+<ul><li><strong>Zig</strong> if you want explicit control over allocation, <code>comptime</code>, and a larger community, and you are comfortable managing memory by hand.</li><li><strong>Blood</strong> if you want compiler-checked ownership, explicit effects and a large set of first-party libraries, and you accept pre-alpha churn.</li></ul>
+<h2 id="see-also">See also</h2>
+<ul><li><a href="../blood-vs-rust/" rel="noopener noreferrer">Blood vs Rust</a></li><li><a href="../blood-vs-go/" rel="noopener noreferrer">Blood vs Go</a></li><li><a href="../blood-common-errors/" rel="noopener noreferrer">Common Blood errors</a></li></ul>
+</article>
+<p class="guidecta">Exploring Blood? Get every kit in one chest: <a href="https://whop.com/checkout/plan_gHnxlBqbMUIr8" rel="sponsored noopener">Everything Bundle</a> (USD 29) with code <b>BLOODLAUNCH</b> for 20% off. <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
+<div class="gcols">
+<aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/core/">core</a> <span class="note">package</span></li><li><a href="../../packages/abi/">abi</a> <span class="note">package</span></li><li><a href="../../tools/#blood-deploy-templates">blood-deploy-templates</a> <span class="note">tool</span></li><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
+<nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../blood-vs-rust/">Blood vs Rust</a></li><li><a href="../blood-vs-go/">Blood vs Go</a></li><li><a href="../deploy-blood-program/">How to deploy a Blood program</a></li></ul></nav>
+</div>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.25. Not affiliated with Anomaly or the Blood team.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Blood vs Zig", "description": "Blood vs Zig compared on memory management, safety checks, errors, compile-time code, effects, packages and maturity, with Blood examples tested on Blood v0.0.25.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/blood-vs-zig/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/blood-vs-zig/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "blood vs zig, zig vs blood, blood language vs zig", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Blood vs Zig", "item": "https://drunk-kraken.github.io/blood-harbor/guides/blood-vs-zig/"}]}</script>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

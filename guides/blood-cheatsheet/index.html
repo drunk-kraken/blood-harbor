@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood Cheatsheet: Syntax, Types, Errors and CLI (v0.0.25) · Blood Harbor</title>
+<meta name="description" content="A Blood programming language cheatsheet for v0.0.25: project commands, syntax, strings, collections, options, errors, ownership, effects, loops and tests, with examples tested on Blood 0.0.25.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/blood-cheatsheet/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Blood Cheatsheet: Syntax, Types, Errors and CLI (v0.0.25) · Blood Harbor">
+<meta property="og:description" content="A Blood programming language cheatsheet for v0.0.25: project commands, syntax, strings, collections, options, errors, ownership, effects, loops and tests, with examples tested on Blood 0.0.25.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/blood-cheatsheet/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blood Cheatsheet: Syntax, Types, Errors and CLI (v0.0.25) · Blood Harbor">
+<meta name="twitter:description" content="A Blood programming language cheatsheet for v0.0.25: project commands, syntax, strings, collections, options, errors, ownership, effects, loops and tests, with examples tested on Blood 0.0.25.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/">Packages</a><a href="../../spaces/">Spaces</a><a href="../../tools/">Tools</a><a href="../../examples/">Examples</a><a href="../../guides/" class="on">Guides</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap guide">
+<div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / Blood cheatsheet</div>
+<article class="readme gbody">
+<h1 id="blood-cheatsheet">Blood cheatsheet</h1>
+<p>A one-page reference for Blood <strong>v0.0.25</strong>, the pre-alpha systems language from Anomaly. Every Blood snippet on this page is part of a test file whose tests pass on Blood 0.0.25.</p>
+<h2 id="command-line">Command line</h2>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>blood new app</code></td><td>Create a project (<code>--lib</code>, <code>--workspace</code>)</td></tr><tr><td><code>blood check</code></td><td>Type and ownership checks</td></tr><tr><td><code>blood test</code></td><td>Run tests (<code>-k SUB</code> filters, <code>--list</code> lists)</td></tr><tr><td><code>blood run [-- args]</code></td><td>Build and run the entry</td></tr><tr><td><code>blood build -o ./app --release</code></td><td>Build a binary</td></tr><tr><td><code>blood lint</code></td><td>Soundness, style and dead-code lints</td></tr><tr><td><code>blood pkg add csv</code></td><td>Add a dependency</td></tr><tr><td><code>blood guide list</code></td><td>List built-in guide topics</td></tr><tr><td><code>blood map --sig</code></td><td>Outline with signatures</td></tr><tr><td><code>blood show name --sig</code></td><td>Inspect one symbol</td></tr></tbody></table>
+<h2 id="project-layout">Project layout</h2>
+<pre><code class="language-text">app/
+  package.blood   Package { name: "app", entry: "app.main", deps: [...] }
+  main.blood      namespace app ...
+  AGENTS.md       notes for coding agents</code></pre>
+<h2 id="basics">Basics</h2>
+<pre><code class="language-blood">namespace app
+
+pub fn greet(name: str) -&gt; str {
+    "Hello, $name!"
+}</code></pre>
+<ul><li>No semicolons; a line break ends a statement.</li><li>The last expression is the return value.</li><li>Top-level items are <code>pub</code> or <code>priv</code>.</li><li>No imports: write full paths such as <code>std.text.join</code>.</li><li>Comments are <code>//</code> and <code>///</code>. There are no block comments.</li><li><code>let</code> is mutable by default. There is no <code>let mut</code>.</li></ul>
+<h2 id="types">Types</h2>
+<table><thead><tr><th>Kind</th><th>Examples</th></tr></thead><tbody><tr><td>Integers</td><td><code>i8</code> ... <code>i64</code>, <code>u8</code> ... <code>u64</code></td></tr><tr><td>Text</td><td><code>str</code>, <code>std.bytes.Bytes</code></td></tr><tr><td>Collections</td><td><code>Vec&lt;T&gt;</code>, <code>Map&lt;K, V&gt;</code>, <code>Set&lt;T&gt;</code></td></tr><tr><td>Optional</td><td><code>Option&lt;T&gt;</code>: <code>.Some(x)</code>, <code>.None</code></td></tr><tr><td>Conversion</td><td><code>x.to_u64()</code>, <code>x.to_u8()</code> (no <code>as</code>)</td></tr></tbody></table>
+<h2 id="strings">Strings</h2>
+<pre><code class="language-blood">let name = "kraken"
+let s = "hello $name, ${1u64 + 2}"   // "hello kraken, 3"
+let parts = "a,b,c".split(",")
+std.text.join(parts, "-")            // "a-b-c"
+let t = "  pad  ".trim()
+let owned = t.clone()
+owned.push("!")                     // "pad!"</code></pre>
+<p>Strings have no <code>+</code>. Interpolate, or <code>push</code> onto an owned copy.</p>
+<h2 id="collections-and-closures">Collections and closures</h2>
+<pre><code class="language-blood">let xs: Vec&lt;u64&gt; = [5, 3, 9, 1]
+let big = xs.filter { x =&gt; x &gt; 4 }
+let doubled = xs.map { x =&gt; x * 2 }
+let sum = xs.fold(0, { acc, x =&gt; acc + x })
+let m = Map.new&lt;str, u64&gt;()
+m.insert("a", 1)
+assert m.get("a")? == 1
+assert (m.get("zz") ?? 0) == 0</code></pre>
+<p>Closures use <code>{ x =&gt; ... }</code>, not <code>|x|</code>.</p>
+<h2 id="structs-enums-and-match">Structs, enums and match</h2>
+<pre><code class="language-blood">@derive(Copy)
+pub struct Point { x: i64, y: i64 }
+
+pub enum Shape { Dot, Circle { r: i64 }, Rect { w: i64, h: i64 } }
+
+pub fn size(s: Shape) -&gt; i64 {
+    match s {
+        Shape.Dot =&gt; 0,
+        Shape.Circle { r } =&gt; 3 * r * r,
+        Shape.Rect { w, h } if w == h =&gt; w * h,
+        Shape.Rect { w, h } =&gt; w * h,
+    }
+}</code></pre>
+<h2 id="options">Options</h2>
+<pre><code class="language-blood">pub fn first_even(v: Vec&lt;u64&gt;) -&gt; Option&lt;u64&gt; {
+    for x in v {
+        if x % 2 == 0 {
+            return .Some(x)
+        }
+    }
+    .None
+}
+
+test "option" {
+    let v: Vec&lt;u64&gt; = [1, 3, 4]
+    if first_even(v) is .Some(x) {
+        assert x == 4
+    }
+    assert (first_even([1, 3]) ?? 0) == 0
+}</code></pre>
+<h2 id="errors">Errors</h2>
+<pre><code class="language-blood">pub enum ConfigError { Missing, BadNumber }
+
+pub fn port_of(text: str) -&gt; u64 fails { ConfigError } {
+    let t = text.trim()
+    if t.is_empty() {
+        fail ConfigError.Missing
+    }
+    std.num.parse_u64(t) catch { _ =&gt; fail ConfigError.BadNumber }
+}
+
+pub fn port_or_default(text: str) -&gt; u64 {
+    port_of(text) ?? 8080
+}</code></pre>
+<table><thead><tr><th>Operator</th><th>Meaning</th></tr></thead><tbody><tr><td><code>?</code></td><td>Pass the failure to the caller</td></tr><tr><td><code>?? fallback</code></td><td>Use a default value</td></tr><tr><td><code>try { ... } catch { E =&gt; ... }</code></td><td>Handle failures by case</td></tr></tbody></table>
+<h2 id="ownership">Ownership</h2>
+<pre><code class="language-blood">// borrows v: the caller keeps it
+pub fn total(v: Vec&lt;u64&gt;) -&gt; u64 {
+    let sum: u64 = 0
+    for x in v {
+        sum += x
+    }
+    sum
+}
+
+pub fn bump(mut n: u64) {                  // borrows n mutably
+    n += 1
+}
+
+pub fn with_extra(move v: Vec&lt;u64&gt;, x: u64) -&gt; Vec&lt;u64&gt; { // takes v
+    v.push(x)
+    v
+}
+
+test "ownership" {
+    let nums: Vec&lt;u64&gt; = [1, 2, 3]
+    assert total(nums) == 6
+    let n: u64 = 1
+    bump(mut n)
+    assert n == 2
+    let more = with_extra(move nums, 4)
+    assert more.len() == 4
+}</code></pre>
+<h2 id="effects">Effects</h2>
+<pre><code class="language-blood">pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("hi\n")?
+}
+
+test "files with memfs" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("notes.txt", "ahoy")?
+        assert std.sys.Fs.read_text("notes.txt")? == "ahoy"
+    }
+}</code></pre>
+<h2 id="loops">Loops</h2>
+<pre><code class="language-blood">let acc = loop (i: u64 = 0, acc: u64 = 0) {
+    if i == 5 {
+        break acc
+    }
+    continue(i + 1, acc + i)
+}
+// acc == 10
+
+let s: u64 = 0
+for k in 1..=4 {
+    s += k
+}
+// s == 10
+
+let n: u64 = 3
+while n &gt; 0 {
+    n -= 1
+}</code></pre>
+<p><code>break value</code> is the value of the loop. Stateful loops pass all state through <code>continue(...)</code>.</p>
+<h2 id="json">JSON</h2>
+<pre><code class="language-blood">let v = std.json.decode&lt;std.json.Value&gt;("{\"port\": 8080}")?
+let port = v.get("port")?.as_u64() ?? 0</code></pre>
+<h2 id="see-also">See also</h2>
+<ul><li><a href="../blood-hello-world/" rel="noopener noreferrer">Blood hello world</a></li><li><a href="../blood-common-errors/" rel="noopener noreferrer">Common Blood errors</a></li><li><a href="../../examples/" rel="noopener noreferrer">Examples</a></li></ul>
+</article>
+<p class="guidecta">Want printable cheat sheets and guides for Rust, Go and TypeScript developers? <a href="https://whop.com/checkout/plan_gHnxlBqbMUIr8" rel="sponsored noopener">Everything Bundle</a> (USD 29) with code <b>BLOODLAUNCH</b> for 20% off. <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
+<div class="gcols">
+<aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/core/">core</a> <span class="note">package</span></li><li><a href="../../packages/csv/">csv</a> <span class="note">package</span></li><li><a href="../../tools/#blood-snippets">blood-snippets</a> <span class="note">tool</span></li><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
+<nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../blood-hello-world/">Blood hello world, explained line by line</a></li><li><a href="../blood-common-errors/">Common Blood errors and how to fix them</a></li><li><a href="../blood-package-manager/">The Blood package manager: blood pkg explained</a></li></ul></nav>
+</div>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.25. Not affiliated with Anomaly or the Blood team.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Blood cheatsheet", "description": "A Blood programming language cheatsheet for v0.0.25: project commands, syntax, strings, collections, options, errors, ownership, effects, loops and tests, with examples tested on Blood 0.0.25.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/blood-cheatsheet/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/blood-cheatsheet/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "blood cheatsheet, blood language syntax, blood cheat sheet", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Blood cheatsheet", "item": "https://drunk-kraken.github.io/blood-harbor/guides/blood-cheatsheet/"}]}</script>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood Editor Setup: VS Code, Neovim, Zed and blood lsp · Blood Harbor</title>
+<meta name="description" content="Set up an editor for the Blood programming language (v0.0.25): blood lsp in Neovim, syntax highlighting for Neovim, Zed and Sublime Text, VS Code extensions, and what the language server supports today.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/blood-editor-lsp-setup/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Blood Editor Setup: VS Code, Neovim, Zed and blood lsp · Blood Harbor">
+<meta property="og:description" content="Set up an editor for the Blood programming language (v0.0.25): blood lsp in Neovim, syntax highlighting for Neovim, Zed and Sublime Text, VS Code extensions, and what the language server supports today.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/blood-editor-lsp-setup/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blood Editor Setup: VS Code, Neovim, Zed and blood lsp · Blood Harbor">
+<meta name="twitter:description" content="Set up an editor for the Blood programming language (v0.0.25): blood lsp in Neovim, syntax highlighting for Neovim, Zed and Sublime Text, VS Code extensions, and what the language server supports today.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/">Packages</a><a href="../../spaces/">Spaces</a><a href="../../tools/">Tools</a><a href="../../examples/">Examples</a><a href="../../guides/" class="on">Guides</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap guide">
+<div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / Blood editor and LSP setup</div>
+<article class="readme gbody">
+<h1 id="blood-editor-and-lsp-setup">Blood editor and LSP setup</h1>
+<p>Blood ships a language server, <code>blood lsp</code>, and editor support lives in the <code>editors/</code> folder of the <a href="https://github.com/anomalyco/blood/tree/v0.0.25/editors" rel="noopener noreferrer">Blood repository</a>. This guide collects the setup for Neovim, Zed, Sublime Text and VS Code, based on the official editor docs for v0.0.25.</p>
+<h2 id="what-blood-lsp-does-today">What blood lsp does today</h2>
+<p><code>blood lsp</code> speaks the Language Server Protocol over standard input and output. According to the official Neovim docs, it publishes diagnostics and supports document sync, hover, go to definition, document symbols, workspace symbols and folding ranges. It is read-only for now: <strong>completion, formatting, rename and find references are not supported yet</strong>.</p>
+<p>Make sure <code>blood</code> is on your PATH first:</p>
+<pre><code class="language-sh">blood --version</code></pre>
+<h2 id="neovim">Neovim</h2>
+<p>The official <code>blood.nvim</code> files provide filetype detection for <code>.blood</code>, indentation and comment settings on Neovim 0.10+. Tree-sitter highlighting and <code>blood lsp</code> need Neovim 0.11+.</p>
+<p>With <code>lazy.nvim</code>, from GitHub:</p>
+<pre><code class="language-lua">{
+  "anomalyco/blood",
+  rtp = "editors/nvim",
+}</code></pre>
+<p>Then enable the language server in <code>init.lua</code>:</p>
+<pre><code class="language-lua">vim.lsp.config("blood", {
+  cmd = { "blood", "lsp" },
+  filetypes = { "blood" },
+  root_dir = function(bufnr, on_dir)
+    local name = vim.api.nvim_buf_get_name(bufnr)
+    local root = vim.fs.root(name, "workspace.blood")
+      or vim.fs.root(name, "package.blood")
+      or vim.fs.root(name, ".git")
+    if root then
+      on_dir(root)
+    end
+  end,
+})
+vim.lsp.enable("blood")</code></pre>
+<p>Checking <code>workspace.blood</code> before <code>package.blood</code> attaches files in workspace members at the workspace root.</p>
+<p>For Tree-sitter highlighting, register the grammar mirror <code>https://github.com/anomalyco/tree-sitter-blood</code> with <code>nvim-treesitter</code>. Neovim 0.10 cannot load this parser because it uses Tree-sitter ABI 15.</p>
+<h2 id="zed">Zed</h2>
+<p>The Zed extension in <code>editors/zed/</code> provides syntax highlighting and language configuration. The official docs say language server configuration for Zed is planned for a follow-up release. To try it, use <strong>zed: install dev extension</strong> and select the <code>editors/zed/</code> folder of a Blood checkout.</p>
+<h2 id="sublime-text">Sublime Text</h2>
+<p><code>editors/sublime/blood.tmLanguage</code> is a TextMate-style syntax file with <code>fileTypes: ["blood"]</code>. The Sublime README in the Blood repository explains where to put it.</p>
+<h2 id="vs-code-and-cursor">VS Code and Cursor</h2>
+<p>The Blood repository does not ship a first-party VS Code extension in v0.0.25. Community extensions named "Blood" exist on the Visual Studio Marketplace; check the publisher and source before installing one, as with any extension. For snippets, <a href="../../tools/#blood-snippets" rel="noopener noreferrer">blood-snippets</a> provides Blood snippets for VS Code, Cursor and Neovim.</p>
+<p>Any editor can still use the compiler directly: run <code>blood check</code> or <code>blood test</code> in a terminal or a task runner, and read the diagnostics it prints.</p>
+<h2 id="without-an-editor-plugin">Without an editor plugin</h2>
+<p>Blood's command line covers a lot of what an IDE does:</p>
+<table><thead><tr><th>Command</th><th>Use</th></tr></thead><tbody><tr><td><code>blood check</code></td><td>Type and ownership checks</td></tr><tr><td><code>blood lint</code></td><td>Soundness, style and dead-code lints</td></tr><tr><td><code>blood show NAME --sig</code></td><td>Show a symbol's signature or source</td></tr><tr><td><code>blood map --sig</code></td><td>Outline of a package or the standard library</td></tr><tr><td><code>blood guide</code></td><td>Built-in language guide</td></tr></tbody></table>
+<h2 id="see-also">See also</h2>
+<ul><li><a href="../install-blood/" rel="noopener noreferrer">How to install Blood</a></li><li><a href="../blood-common-errors/" rel="noopener noreferrer">Common Blood errors</a></li><li><a href="../blood-ai-coding-agents/" rel="noopener noreferrer">Blood and AI coding agents</a></li><li><a href="../../tools/" rel="noopener noreferrer">Tools</a></li></ul>
+</article>
+<p class="guidecta">Prefer to start from a working project? <a href="https://whop.com/checkout/plan_LVd5EaOacVzd5" rel="sponsored noopener">Starter Templates</a> (USD 12). <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
+<div class="gcols">
+<aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/syntax/">syntax</a> <span class="note">package</span></li><li><a href="../../packages/tree_sitter/">tree_sitter</a> <span class="note">package</span></li><li><a href="../../tools/#blood-snippets">blood-snippets</a> <span class="note">tool</span></li><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
+<nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../install-blood/">How to install Blood on macOS, Linux and Windows</a></li><li><a href="../blood-hello-world/">Blood hello world, explained line by line</a></li><li><a href="../blood-ai-coding-agents/">Using Blood with AI coding agents</a></li></ul></nav>
+</div>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.25. Not affiliated with Anomaly or the Blood team.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Blood editor and LSP setup", "description": "Set up an editor for the Blood programming language (v0.0.25): blood lsp in Neovim, syntax highlighting for Neovim, Zed and Sublime Text, VS Code extensions, and what the language server supports today.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/blood-editor-lsp-setup/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/blood-editor-lsp-setup/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "blood lsp, blood vscode, blood neovim, blood editor setup, blood zed", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Blood editor and LSP setup", "item": "https://drunk-kraken.github.io/blood-harbor/guides/blood-editor-lsp-setup/"}]}</script>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

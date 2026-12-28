@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood Hello World: Your First Blood Program Explained · Blood Harbor</title>
+<meta name="description" content="Write and run a hello world program in the Blood programming language (v0.0.25): project layout, main, printing, command-line arguments, tests, and building a binary.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/blood-hello-world/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Blood Hello World: Your First Blood Program Explained · Blood Harbor">
+<meta property="og:description" content="Write and run a hello world program in the Blood programming language (v0.0.25): project layout, main, printing, command-line arguments, tests, and building a binary.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/blood-hello-world/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blood Hello World: Your First Blood Program Explained · Blood Harbor">
+<meta name="twitter:description" content="Write and run a hello world program in the Blood programming language (v0.0.25): project layout, main, printing, command-line arguments, tests, and building a binary.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/">Packages</a><a href="../../spaces/">Spaces</a><a href="../../tools/">Tools</a><a href="../../examples/">Examples</a><a href="../../guides/" class="on">Guides</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap guide">
+<div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / Blood hello world, explained line by line</div>
+<article class="readme gbody">
+<h1 id="blood-hello-world-explained-line-by-line">Blood hello world, explained line by line</h1>
+<p>This guide writes a hello world program in Blood, the new systems language from Anomaly, and explains each line. All code was run with Blood 0.0.25 on Linux x86-64. If Blood is not installed yet, start with <a href="../install-blood/" rel="noopener noreferrer">how to install Blood</a>.</p>
+<h2 id="create-the-project">Create the project</h2>
+<pre><code class="language-sh">blood new hello
+cd hello</code></pre>
+<p>The folder contains:</p>
+<pre><code class="language-text">hello/
+  AGENTS.md       notes for AI coding agents
+  main.blood      your code
+  package.blood   the package manifest</code></pre>
+<p><code>package.blood</code> looks like this:</p>
+<pre><code class="language-blood">Package {
+    name: "hello"
+    version: "0.1.0"
+    entry: "hello.main"
+}</code></pre>
+<p><code>entry</code> names the function that <code>blood run</code> starts: the <code>main</code> function in the <code>hello</code> namespace.</p>
+<h2 id="the-generated-program">The generated program</h2>
+<p><code>blood new</code> writes a small program, not just an empty file:</p>
+<pre><code class="language-blood">namespace hello
+
+pub fn greet() -&gt; str {
+    "hello from hello\n"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(greet())?
+}
+
+test "greets" {
+    assert greet() == "hello from hello\n"
+}</code></pre>
+<p>Run it:</p>
+<pre><code class="language-sh">blood run</code></pre>
+<pre><code class="language-text">hello from hello</code></pre>
+<p>Line by line:</p>
+<ul><li><code>namespace hello</code> puts everything in this file under the package name.</li><li><code>pub</code> makes a function visible outside its file. Top-level items say <code>pub</code> or <code>priv</code>.</li><li>There are no semicolons. A line break ends a statement.</li><li>The last expression in a function is its return value, so <code>greet</code> returns the string.</li><li><code>needs { std.sys.Stdio }</code> declares that <code>main</code> writes to standard output. Side effects are explicit in Blood.</li><li><code>fails { std.sys.IoError }</code> declares that writing can fail.</li><li><code>?</code> passes a failure up to the caller.</li><li><code>test "greets" { ... }</code> is a test. <code>blood test</code> runs it.</li></ul>
+<h2 id="a-hello-world-that-greets-by-name">A hello world that greets by name</h2>
+<p>Replace <code>main.blood</code> with this version, which reads the first command-line argument:</p>
+<pre><code class="language-blood">namespace hello
+
+pub fn greet(name: str) -&gt; str {
+    "Hello, $name!"
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let args = std.os.args()
+    let name = if args.len() &gt; 0 { args[0] } else { "Blood" }
+    std.sys.Stdio.write_out("${greet(name)}\n")?
+}
+
+test "greets by name" {
+    assert greet("Blood") == "Hello, Blood!"
+}</code></pre>
+<pre><code class="language-sh">blood test
+blood run
+blood run -- world</code></pre>
+<pre><code class="language-text">ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0
+Hello, Blood!
+Hello, world!</code></pre>
+<p>What changed:</p>
+<ul><li><code>"$name"</code> inserts a variable into a string. Use <code>"${...}"</code> for expressions.</li><li><code>std.os.args()[0]</code> is the first argument, not the program name.</li><li>Arguments after <code>--</code> go to your program.</li><li>Reading arguments needs <code>std.sys.Env</code>, so it is listed in <code>needs</code>.</li><li><code>if</code> is an expression, so it can be the value of <code>let</code>.</li></ul>
+<h2 id="build-a-binary">Build a binary</h2>
+<pre><code class="language-sh">blood build -o ./hello --release
+./hello</code></pre>
+<p>The release binary of the generated hello project was 106 KB on Linux x86-64, and 51 KB with <code>--opt z --lto full</code>. See <a href="../deploy-blood-program/" rel="noopener noreferrer">how to deploy a Blood program</a> for smaller builds, WebAssembly and containers.</p>
+<h2 id="habits-that-trip-up-newcomers">Habits that trip up newcomers</h2>
+<p>Coming from Rust, Go or TypeScript, these are the usual first errors:</p>
+<ul><li><code>let mut</code> is rejected: locals are mutable with plain <code>let</code>.</li><li><code>Some(x)</code> must be <code>.Some(x)</code>.</li><li>Paths use dots: <code>std.text.join</code>, never <code>std::text::join</code>.</li><li>Strings have no <code>+</code>. Interpolate, or <code>push</code> onto an owned copy.</li></ul>
+<p>The full list with the compiler's own messages is in <a href="../blood-common-errors/" rel="noopener noreferrer">common Blood errors</a>.</p>
+<h2 id="next-steps">Next steps</h2>
+<ul><li>Keep the <a href="../blood-cheatsheet/" rel="noopener noreferrer">Blood cheatsheet</a> nearby.</li><li>Learn how libraries are added in the <a href="../blood-package-manager/" rel="noopener noreferrer">Blood package manager guide</a>.</li><li>Read tested small programs on the <a href="../../examples/" rel="noopener noreferrer">Examples page</a>.</li></ul>
+</article>
+<p class="guidecta">Want more ready-made starting points? <a href="https://whop.com/checkout/plan_LVd5EaOacVzd5" rel="sponsored noopener">Starter Templates</a> (USD 12). <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
+<div class="gcols">
+<aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/core/">core</a> <span class="note">package</span></li><li><a href="../../tools/#blood-snippets">blood-snippets</a> <span class="note">tool</span></li><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
+<nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../install-blood/">How to install Blood on macOS, Linux and Windows</a></li><li><a href="../blood-cheatsheet/">Blood cheatsheet</a></li><li><a href="../blood-common-errors/">Common Blood errors and how to fix them</a></li></ul></nav>
+</div>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.25. Not affiliated with Anomaly or the Blood team.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Blood hello world, explained line by line", "description": "Write and run a hello world program in the Blood programming language (v0.0.25): project layout, main, printing, command-line arguments, tests, and building a binary.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/blood-hello-world/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/blood-hello-world/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "blood hello world, blood language hello world example, blood first program", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Blood hello world, explained line by line", "item": "https://drunk-kraken.github.io/blood-harbor/guides/blood-hello-world/"}]}</script>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

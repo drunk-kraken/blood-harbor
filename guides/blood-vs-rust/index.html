@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood vs Rust: Syntax, Ownership, Errors and Tooling Compared · Blood Harbor</title>
+<meta name="description" content="Blood vs Rust compared on syntax, mutability, ownership, strings, errors, effects, testing and tooling, with Blood examples compiled and tested on Blood v0.0.25.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/blood-vs-rust/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Blood vs Rust: Syntax, Ownership, Errors and Tooling Compared · Blood Harbor">
+<meta property="og:description" content="Blood vs Rust compared on syntax, mutability, ownership, strings, errors, effects, testing and tooling, with Blood examples compiled and tested on Blood v0.0.25.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/blood-vs-rust/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blood vs Rust: Syntax, Ownership, Errors and Tooling Compared · Blood Harbor">
+<meta name="twitter:description" content="Blood vs Rust compared on syntax, mutability, ownership, strings, errors, effects, testing and tooling, with Blood examples compiled and tested on Blood v0.0.25.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/">Packages</a><a href="../../spaces/">Spaces</a><a href="../../tools/">Tools</a><a href="../../examples/">Examples</a><a href="../../guides/" class="on">Guides</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap guide">
+<div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / Blood vs Rust</div>
+<article class="readme gbody">
+<h1 id="blood-vs-rust">Blood vs Rust</h1>
+<p>"Blood vs Rust" is the comparison people search for most about the new Blood language, and Google suggests it directly. It makes sense: Blood is a systems language with ownership and no garbage collector, and its syntax looks close to Rust at first glance. This page compares the two on the points where that resemblance breaks down.</p>
+<p>The Blood examples on this page compile and pass their tests on Blood <strong>v0.0.25</strong>. The Rust column describes stable Rust as commonly written. Blood is pre-alpha and changes between releases, so treat this as a snapshot.</p>
+<h2 id="at-a-glance">At a glance</h2>
+<table><thead><tr><th>Topic</th><th>Rust</th><th>Blood v0.0.25</th></tr></thead><tbody><tr><td>Memory</td><td>Ownership and borrowing, checked by the compiler</td><td>Ownership and borrowing, checked by the compiler</td></tr><tr><td>Garbage collector</td><td>No</td><td>No</td></tr><tr><td>Mutable local</td><td><code>let mut n = 0;</code></td><td><code>let n: u64 = 0</code> (locals are mutable by default)</td></tr><tr><td>Paths and imports</td><td><code>use std::...</code>, <code>::</code></td><td>No imports, dotted paths: <code>std.num.parse_u64</code></td></tr><tr><td>Strings</td><td><code>String</code> and <code>&amp;str</code></td><td>One <code>str</code>, plus <code>std.bytes.Bytes</code> for bytes</td></tr><tr><td>Concatenation</td><td><code>format!</code>, <code>+</code>, <code>push_str</code></td><td>No <code>+</code> on <code>str</code>: interpolate <code>"$a ${b}"</code> or <code>push</code></td></tr><tr><td>Optional value</td><td><code>Some(x)</code>, <code>None</code></td><td><code>.Some(x)</code>, <code>.None</code></td></tr><tr><td>Errors</td><td><code>Result&lt;T, E&gt;</code> returned, <code>?</code></td><td><code>fails { E }</code> in the signature, <code>fail</code>, <code>?</code>, <code>??</code></td></tr><tr><td>Side effects</td><td>Implicit</td><td>Declared with <code>needs { ... }</code>, supplied with <code>provide</code></td></tr><tr><td>Casts</td><td><code>x as u64</code></td><td><code>x.to_u64()</code></td></tr><tr><td>Statement end</td><td><code>;</code></td><td>Line break</td></tr><tr><td>Tests</td><td><code>#[test]</code>, <code>cargo test</code></td><td><code>test "name" { ... }</code>, <code>blood test</code></td></tr><tr><td>Packages</td><td>Cargo and crates.io</td><td><code>blood pkg</code>, dependencies straight from Git, no central registry</td></tr></tbody></table>
+<h2 id="mutability">Mutability</h2>
+<p>Rust makes you opt in to mutation:</p>
+<pre><code class="language-rust">let mut n: u64 = 0;
+n += 1;</code></pre>
+<p>In Blood, <code>let mut</code> is rejected with <em><code>let mut</code> was removed; write <code>let</code> instead (locals are mutable until borrowed)</em>:</p>
+<pre><code class="language-blood">let n: u64 = 0
+n += 1</code></pre>
+<h2 id="ownership-at-the-call-site">Ownership at the call site</h2>
+<p>Both languages track ownership, but Blood writes the calling convention where the call happens. A parameter is borrowed by default. <code>mut</code> borrows it mutably and <code>move</code> takes ownership:</p>
+<pre><code class="language-blood">// borrows v: the caller keeps it
+pub fn total(v: Vec&lt;u64&gt;) -&gt; u64 {
+    let sum: u64 = 0
+    for x in v {
+        sum += x
+    }
+    sum
+}
+
+// borrows n mutably
+pub fn bump(mut n: u64) {
+    n += 1
+}
+
+// takes ownership of v
+pub fn with_extra(move v: Vec&lt;u64&gt;, x: u64) -&gt; Vec&lt;u64&gt; {
+    v.push(x)
+    v
+}
+
+test "ownership" {
+    let nums: Vec&lt;u64&gt; = [1, 2, 3]
+    assert total(nums) == 6
+    assert nums.len() == 3
+    let n: u64 = 1
+    bump(mut n)
+    assert n == 2
+    let more = with_extra(move nums, 4)
+    assert more.len() == 4
+}</code></pre>
+<p>Blood has no lifetime annotations. If you try to move out of a borrowed parameter, the compiler says so and suggests <code>move</code> or <code>.clone()</code>.</p>
+<h2 id="errors">Errors</h2>
+<p>Rust returns <code>Result</code> values. Blood declares failures in the signature and raises them with <code>fail</code>:</p>
+<pre><code class="language-blood">pub enum ConfigError { Missing, BadNumber }
+
+pub fn port_of(text: str) -&gt; u64 fails { ConfigError } {
+    let t = text.trim()
+    if t.is_empty() {
+        fail ConfigError.Missing
+    }
+    let n = std.num.parse_u64(t) catch { _ =&gt; fail ConfigError.BadNumber }
+    n
+}
+
+pub fn port_or_default(text: str) -&gt; u64 {
+    port_of(text) ?? 8080
+}
+
+test "errors" {
+    assert port_of(" 3000 ")? == 3000
+    assert port_or_default("") == 8080
+    assert port_or_default("abc") == 8080
+    let r = try { port_of("x")? } catch { ConfigError.BadNumber =&gt; 1, ConfigError.Missing =&gt; 2 }
+    assert r == 1
+}</code></pre>
+<p><code>?</code> propagates, <code>??</code> gives a default, and <code>try { ... } catch { ... }</code> handles failures by case. Inside a <code>test</code> block, <code>?</code> simply fails the test.</p>
+<h2 id="effects-needs-and-provide">Effects: needs and provide</h2>
+<p>In Rust, any function can read a file. In Blood, a function that touches the host says so with <code>needs</code>, and tests can swap the implementation with <code>provide</code>:</p>
+<pre><code class="language-blood">test "files with memfs" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("notes.txt", "ahoy")?
+        assert std.sys.Fs.read_text("notes.txt")? == "ahoy"
+        assert std.sys.Fs.exists("notes.txt")?
+    }
+}</code></pre>
+<p>This test never touches the disk: <code>std.sys.MemFs</code> is an in-memory file system.</p>
+<h2 id="tooling">Tooling</h2>
+<table><thead><tr><th>Task</th><th>Rust</th><th>Blood</th></tr></thead><tbody><tr><td>New project</td><td><code>cargo new</code></td><td><code>blood new</code></td></tr><tr><td>Check</td><td><code>cargo check</code></td><td><code>blood check</code></td></tr><tr><td>Test</td><td><code>cargo test</code></td><td><code>blood test</code></td></tr><tr><td>Lint</td><td><code>cargo clippy</code></td><td><code>blood lint</code> (some fixes with <code>--fix</code>)</td></tr><tr><td>Format</td><td><code>cargo fmt</code></td><td>No formatter in the language server yet</td></tr><tr><td>Docs in the terminal</td><td><code>cargo doc</code></td><td><code>blood guide</code>, <code>blood map --docs</code></td></tr><tr><td>Language server</td><td>rust-analyzer</td><td><code>blood lsp</code> (diagnostics, hover, go to definition; no completion yet)</td></tr></tbody></table>
+<p>See <a href="../blood-editor-lsp-setup/" rel="noopener noreferrer">Blood editor and LSP setup</a> for editor configuration.</p>
+<h2 id="which-one-should-you-use">Which one should you use?</h2>
+<ul><li><strong>Rust</strong> is mature, has a huge package ecosystem on crates.io, and is used in production everywhere.</li><li><strong>Blood</strong> is pre-alpha. Its pitch is fast compilation, explicit effects, and a large set of first-party libraries that ship with the compiler, from <a href="../../packages/http/" rel="noopener noreferrer">HTTP</a> to <a href="../../packages/bsqlite/" rel="noopener noreferrer">SQLite</a>. Its own documentation warns that its cryptography and TLS packages are unaudited and not for production.</li></ul>
+<p>If you are exploring Blood from Rust, the practical risk is small syntax differences, not the ownership model. Keep <a href="../blood-common-errors/" rel="noopener noreferrer">common Blood errors</a> open while you port code.</p>
+<h2 id="see-also">See also</h2>
+<ul><li><a href="../blood-vs-go/" rel="noopener noreferrer">Blood vs Go</a></li><li><a href="../blood-vs-zig/" rel="noopener noreferrer">Blood vs Zig</a></li><li><a href="../blood-cheatsheet/" rel="noopener noreferrer">Blood cheatsheet</a></li></ul>
+</article>
+<p class="guidecta">Moving from Rust? The bundle includes the Blood guide for Rust developers: <a href="https://whop.com/checkout/plan_gHnxlBqbMUIr8" rel="sponsored noopener">Everything Bundle</a> (USD 29) with code <b>BLOODLAUNCH</b> for 20% off. <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
+<div class="gcols">
+<aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/core/">core</a> <span class="note">package</span></li><li><a href="../../packages/verify/">verify</a> <span class="note">package</span></li><li><a href="../../tools/#blood-snippets">blood-snippets</a> <span class="note">tool</span></li><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
+<nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../blood-vs-go/">Blood vs Go</a></li><li><a href="../blood-vs-zig/">Blood vs Zig</a></li><li><a href="../blood-common-errors/">Common Blood errors and how to fix them</a></li></ul></nav>
+</div>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.25. Not affiliated with Anomaly or the Blood team.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Blood vs Rust", "description": "Blood vs Rust compared on syntax, mutability, ownership, strings, errors, effects, testing and tooling, with Blood examples compiled and tested on Blood v0.0.25.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/blood-vs-rust/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/blood-vs-rust/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "blood vs rust, blood programming language vs rust, blood language vs rust", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Blood vs Rust", "item": "https://drunk-kraken.github.io/blood-harbor/guides/blood-vs-rust/"}]}</script>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

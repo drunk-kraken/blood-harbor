@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood vs Go: Errors, Concurrency, Memory and Tooling · Blood Harbor</title>
+<meta name="description" content="Blood vs Go compared on memory management, types, error handling, effects, concurrency, packages and tooling, with Blood examples tested on Blood v0.0.25.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/blood-vs-go/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Blood vs Go: Errors, Concurrency, Memory and Tooling · Blood Harbor">
+<meta property="og:description" content="Blood vs Go compared on memory management, types, error handling, effects, concurrency, packages and tooling, with Blood examples tested on Blood v0.0.25.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/blood-vs-go/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blood vs Go: Errors, Concurrency, Memory and Tooling · Blood Harbor">
+<meta name="twitter:description" content="Blood vs Go compared on memory management, types, error handling, effects, concurrency, packages and tooling, with Blood examples tested on Blood v0.0.25.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/">Packages</a><a href="../../spaces/">Spaces</a><a href="../../tools/">Tools</a><a href="../../examples/">Examples</a><a href="../../guides/" class="on">Guides</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap guide">
+<div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / Blood vs Go</div>
+<article class="readme gbody">
+<h1 id="blood-vs-go">Blood vs Go</h1>
+<p>Go and Blood aim at different points. Go is a mature, garbage-collected language built for servers and teams. Blood is a new pre-alpha systems language from Anomaly with ownership, no garbage collector, and explicit effects. This page compares them on the things you notice in the first hour.</p>
+<p>The Blood examples here compile and pass their tests on Blood <strong>v0.0.25</strong>. The Go column describes current Go as commonly written.</p>
+<h2 id="at-a-glance">At a glance</h2>
+<table><thead><tr><th>Topic</th><th>Go</th><th>Blood v0.0.25</th></tr></thead><tbody><tr><td>Memory</td><td>Garbage collector</td><td>Ownership and borrowing, no garbage collector</td></tr><tr><td>Compilation</td><td>Fast native builds, static binaries</td><td>Native builds through Clang, plus WebAssembly</td></tr><tr><td>Typing</td><td>Static, interfaces satisfied implicitly</td><td>Static, traits, enums with data, pattern matching</td></tr><tr><td>Errors</td><td>Returned <code>error</code> values, <code>if err != nil</code></td><td><code>fails { E }</code> in the signature, <code>fail</code>, <code>?</code>, <code>??</code>, <code>try/catch</code></td></tr><tr><td>Missing value</td><td>Zero values, <code>nil</code>, comma-ok</td><td><code>Option&lt;T&gt;</code> with <code>.Some(x)</code> and <code>.None</code></td></tr><tr><td>Side effects</td><td>Implicit</td><td>Declared with <code>needs { ... }</code></td></tr><tr><td>Concurrency</td><td>Goroutines and channels</td><td>Structured tasks, pools and channels</td></tr><tr><td>Dependencies</td><td>Go modules and the module proxy</td><td><code>blood pkg</code>, straight from Git, no central registry</td></tr><tr><td>Tests</td><td><code>go test</code></td><td><code>blood test</code></td></tr><tr><td>Stability</td><td>Go 1 compatibility promise</td><td>Pre-alpha, no backward compatibility before 1.0</td></tr></tbody></table>
+<h2 id="errors">Errors</h2>
+<p>In Go, a function returns an error value and the caller checks it:</p>
+<pre><code class="language-go">port, err := strconv.Atoi(text)
+if err != nil {
+    port = 8080
+}</code></pre>
+<p>In Blood, the failure is part of the signature, and <code>??</code> supplies a fallback:</p>
+<pre><code class="language-blood">pub enum ConfigError { Missing, BadNumber }
+
+pub fn port_of(text: str) -&gt; u64 fails { ConfigError } {
+    let t = text.trim()
+    if t.is_empty() {
+        fail ConfigError.Missing
+    }
+    let n = std.num.parse_u64(t) catch { _ =&gt; fail ConfigError.BadNumber }
+    n
+}
+
+pub fn port_or_default(text: str) -&gt; u64 {
+    port_of(text) ?? 8080
+}
+
+test "errors" {
+    assert port_of(" 3000 ")? == 3000
+    assert port_or_default("") == 8080
+    assert port_or_default("abc") == 8080
+    let r = try { port_of("x")? } catch { ConfigError.BadNumber =&gt; 1, ConfigError.Missing =&gt; 2 }
+    assert r == 1
+}</code></pre>
+<p>The compiler refuses to ignore a declared failure: using <code>?</code> without handling it or listing it in <code>fails</code> is an error.</p>
+<h2 id="optional-values">Optional values</h2>
+<p>Go often uses zero values or a second "ok" result. Blood uses <code>Option&lt;T&gt;</code>:</p>
+<pre><code class="language-blood">pub fn first_even(v: Vec&lt;u64&gt;) -&gt; Option&lt;u64&gt; {
+    for x in v {
+        if x % 2 == 0 {
+            return .Some(x)
+        }
+    }
+    .None
+}
+
+test "option" {
+    let v: Vec&lt;u64&gt; = [1, 3, 4]
+    if first_even(v) is .Some(x) {
+        assert x == 4
+    }
+    assert (first_even([1, 3]) ?? 0) == 0
+}</code></pre>
+<p>Note the leading dot: <code>.Some(x)</code>, not <code>Some(x)</code>.</p>
+<h2 id="effects-and-testing">Effects and testing</h2>
+<p>Blood makes host access visible. A function that reads files declares <code>needs { std.sys.Fs }</code>, and a test can provide an in-memory file system instead:</p>
+<pre><code class="language-blood">test "files with memfs" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("notes.txt", "ahoy")?
+        assert std.sys.Fs.read_text("notes.txt")? == "ahoy"
+        assert std.sys.Fs.exists("notes.txt")?
+    }
+}</code></pre>
+<p>In Go, the usual approach is to define an interface and pass a fake implementation. In Blood, the swap happens at the service level.</p>
+<p>Packages can also limit what dependencies may do. A dependency lists the capabilities it needs, such as <code>.Net</code> or <code>.Fs</code>, and <code>blood pkg add</code> asks you to approve them in <code>package.blood</code>. See the <a href="../blood-package-manager/" rel="noopener noreferrer">Blood package manager guide</a>.</p>
+<h2 id="concurrency">Concurrency</h2>
+<p>Go starts goroutines freely and coordinates them with channels. Blood's concurrency is structured: tasks started in a scope are joined before the scope ends, and the standard library provides task pools and channels. Run <code>blood guide concurrency</code> for the details of the installed version.</p>
+<h2 id="memory-and-performance-model">Memory and performance model</h2>
+<ul><li><strong>Go</strong> trades some runtime cost and garbage collection pauses for simplicity and fast builds.</li><li><strong>Blood</strong> tracks ownership at compile time, like Rust, so there is no garbage collector. Parameters borrow by default, and <code>mut</code> or <code>move</code> at the call site shows when a value is changed or handed over.</li></ul>
+<p>We did not benchmark the two languages for this page, so it makes no speed claims.</p>
+<h2 id="which-one-should-you-use">Which one should you use?</h2>
+<ul><li><strong>Go</strong> if you need a stable language, a large ecosystem and a proven choice for network services.</li><li><strong>Blood</strong> if you want to explore a young systems language with ownership, explicit effects and many first-party libraries, and you accept that pre-alpha releases can break code.</li></ul>
+<h2 id="see-also">See also</h2>
+<ul><li><a href="../blood-vs-rust/" rel="noopener noreferrer">Blood vs Rust</a></li><li><a href="../blood-vs-zig/" rel="noopener noreferrer">Blood vs Zig</a></li><li><a href="../deploy-blood-program/" rel="noopener noreferrer">Deploy a Blood program</a></li><li><a href="../../packages/http/" rel="noopener noreferrer">HTTP package</a></li></ul>
+</article>
+<p class="guidecta">Coming from Go? The bundle includes the Blood guide for Go developers: <a href="https://whop.com/checkout/plan_gHnxlBqbMUIr8" rel="sponsored noopener">Everything Bundle</a> (USD 29) with code <b>BLOODLAUNCH</b> for 20% off. <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
+<div class="gcols">
+<aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/http/">http</a> <span class="note">package</span></li><li><a href="../../packages/core/">core</a> <span class="note">package</span></li><li><a href="../../tools/#blood-deploy-templates">blood-deploy-templates</a> <span class="note">tool</span></li><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
+<nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../blood-vs-rust/">Blood vs Rust</a></li><li><a href="../blood-vs-zig/">Blood vs Zig</a></li><li><a href="../blood-package-manager/">The Blood package manager: blood pkg explained</a></li></ul></nav>
+</div>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.25. Not affiliated with Anomaly or the Blood team.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Blood vs Go", "description": "Blood vs Go compared on memory management, types, error handling, effects, concurrency, packages and tooling, with Blood examples tested on Blood v0.0.25.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/blood-vs-go/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/blood-vs-go/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "blood vs go, blood language vs go, blood programming language vs go", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Blood vs Go", "item": "https://drunk-kraken.github.io/blood-harbor/guides/blood-vs-go/"}]}</script>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Common Blood Errors and How to Fix Them (v0.0.25) · Blood Harbor</title>
+<meta name="description" content="Common Blood compiler errors and runtime traps explained with the exact messages from Blood v0.0.25: let mut, Some, :: paths, string concatenation, as casts, missing needs, unhandled failures, overflow, bounds and UTF-8 slices.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/blood-common-errors/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Common Blood Errors and How to Fix Them (v0.0.25) · Blood Harbor">
+<meta property="og:description" content="Common Blood compiler errors and runtime traps explained with the exact messages from Blood v0.0.25: let mut, Some, :: paths, string concatenation, as casts, missing needs, unhandled failures, overflow, bounds and UTF-8 slices.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/blood-common-errors/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Common Blood Errors and How to Fix Them (v0.0.25) · Blood Harbor">
+<meta name="twitter:description" content="Common Blood compiler errors and runtime traps explained with the exact messages from Blood v0.0.25: let mut, Some, :: paths, string concatenation, as casts, missing needs, unhandled failures, overflow, bounds and UTF-8 slices.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/">Packages</a><a href="../../spaces/">Spaces</a><a href="../../tools/">Tools</a><a href="../../examples/">Examples</a><a href="../../guides/" class="on">Guides</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap guide">
+<div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / Common Blood errors and how to fix them</div>
+<article class="readme gbody">
+<h1 id="common-blood-errors-and-how-to-fix-them">Common Blood errors and how to fix them</h1>
+<p>Blood's compiler usually names the fix in the error message. This page collects the errors people hit first, mostly habits carried over from Rust, Go or TypeScript, with the <strong>exact message printed by Blood 0.0.25</strong> and the fix.</p>
+<h2 id="compiler-errors">Compiler errors</h2>
+<table><thead><tr><th>You wrote</th><th>Blood 0.0.25 says</th><th>Fix</th></tr></thead><tbody><tr><td><code>let mut n = 0</code></td><td><code>let mut</code> was removed; write <code>let</code> instead (locals are mutable until borrowed)</td><td><code>let n = 0</code></td></tr><tr><td><code>Some(1)</code></td><td>unbound_name: Some. Hint: <code>Some(x)</code> is <code>.Some(x)</code></td><td><code>.Some(1)</code></td></tr><tr><td><code>std::text::join(...)</code></td><td>a path uses dots: <code>std.text.join</code></td><td>Use dots</td></tr><tr><td><code>import std.text</code></td><td>Blood has no <code>import</code>: write a name's full path where you use it</td><td><code>std.text.trim(s)</code></td></tr><tr><td><code>"a" + "b"</code></td><td><code>str</code> has no <code>+</code>: interpolate, <code>"${a}${b}"</code>, or append to an owned copy</td><td>Interpolate or <code>push</code></td></tr><tr><td><code>x as u8</code></td><td>Blood has no <code>as</code> cast operator; use <code>.to_u8()</code> instead</td><td><code>x.to_u8()</code></td></tr><tr><td><code>/* comment */</code></td><td>Blood has no <code>/*</code> block comments; write each line as a <code>//</code> comment</td><td><code>// comment</code></td></tr><tr><td><code>-&gt; String</code></td><td><code>String</code> is <code>str</code></td><td><code>str</code></td></tr><tr><td><code>fn region()</code></td><td><code>region</code> is a keyword; use <code>r#region</code> to name it</td><td>Rename</td></tr><tr><td><code>test "c"</code> next to <code>fn c</code></td><td>duplicate_definition</td><td>Give the test a different name</td></tr></tbody></table>
+<h3 id="moving-out-of-a-borrowed-parameter">Moving out of a borrowed parameter</h3>
+<pre><code class="language-blood">pub fn k(v: Vec&lt;u64&gt;) -&gt; Vec&lt;u64&gt; {
+    let w = v
+    w.push(1)
+    w
+}</code></pre>
+<pre><code class="language-text">[access] rejected moved_read_param: cannot move out of read parameter `v`; parameter 1 is a read borrow
+  hint: change parameter `v` to `move v: T` (and pass `move` at call sites), or pass `v.clone()` here</code></pre>
+<p>Parameters borrow by default. If the function needs to own the value, declare <code>move v: Vec&lt;u64&gt;</code>.</p>
+<h3 id="missing-needs">Missing needs</h3>
+<pre><code class="language-blood">pub fn m() -&gt; str fails { std.sys.IoError } {
+    std.sys.Fs.read_text("x.txt")
+}</code></pre>
+<pre><code class="language-text">[check] rejected service_wiring: this call needs `std.sys.Fs`, which the enclosing definition does not hold
+  hint: add `needs { std.sys.Fs }` after the return type</code></pre>
+<p>Host access is declared. Add <code>needs { std.sys.Fs }</code> after the return type, or <code>provide</code> an implementation.</p>
+<h3 id="unhandled-failures">Unhandled failures</h3>
+<pre><code class="language-blood">pub fn n() -&gt; u64 {
+    let x = std.num.parse_u64("3")?
+    x
+}</code></pre>
+<pre><code class="language-text">[check] rejected unhandled_failure: `std.Overflow` is not handled here — add `std.Overflow` to this function's `fails { ... }` clause</code></pre>
+<p>Either add <code>fails { std.Overflow, std.Malformed }</code> to the signature, handle it with <code>try/catch</code>, or use <code>?? fallback</code>. Inside a <code>test</code> block no <code>fails</code> clause is needed.</p>
+<h3 id="untyped-literals">Untyped literals</h3>
+<p>Sometimes a literal has no type from context:</p>
+<pre><code class="language-text">[check] rejected untyped_literal: the literal has no type from its slot: annotate the binding (`let n: u64 = 0`), suffix it (`1u64`), or type the field or parameter it fills</code></pre>
+<p>We hit this inside a string interpolation, <code>"${1 + 2}"</code>. Writing <code>"${1u64 + 2}"</code> fixed it.</p>
+<h3 id="no-project-found">No project found</h3>
+<pre><code class="language-text">error: no Blood workspace or package found in /tmp (no workspace.blood or package.blood)</code></pre>
+<p><code>blood check</code>, <code>blood test</code> and <code>blood build</code> must run inside a project. Create one with <code>blood new</code>.</p>
+<h2 id="runtime-traps">Runtime traps</h2>
+<p>Native <code>blood test</code> prints <code>blood trap: &lt;code&gt;</code> and exits 1. Built programs exit 101 on traps.</p>
+<table><thead><tr><th>Trap</th><th>Cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>integer_overflow</code></td><td><code>+</code>, <code>-</code> or <code>*</code> overflowed</td><td>Use a wider type, check first, or <code>@overflow(wrap)</code> where wrapping is intended</td></tr><tr><td><code>division_by_zero</code></td><td>Divisor is 0</td><td>Check the divisor</td></tr><tr><td><code>bounds_check</code></td><td><code>v[i]</code> past the end, e.g. index 5 for length 2</td><td>Use <code>v.get(i)?</code> or check <code>i &lt; v.len()</code></td></tr><tr><td><code>utf8_boundary</code></td><td><code>s[a..b]</code> cuts a multi-byte character, e.g. <code>"héllo"[0..2]</code></td><td>Slice at a character boundary: <code>s.floor_char_boundary</code>, <code>s.chars()</code></td></tr><tr><td><code>assertion_failed</code></td><td>An <code>assert</code> in a test was false</td><td>Read the printed values</td></tr></tbody></table>
+<p>Integer conversions never trap: a value that does not fit wraps. Limit it first with <code>std.num.clamp</code> or <code>std.num.max</code>.</p>
+<h2 id="things-blood-does-not-have-yet">Things Blood does not have yet</h2>
+<p>From <code>blood guide traps</code>:</p>
+<ul><li>No imports: only prelude names are bare.</li><li>No <code>dyn</code>, associated types or generic trait methods.</li><li>No <code>String</code> or <code>Substring</code>: use <code>str</code> or <code>std.bytes.Bytes</code>.</li><li>No <code>Map.iter()</code> or <code>Vec.iter()</code>: use <code>for</code>, <code>for_each</code>, <code>map</code>, <code>filter</code> or <code>fold</code>.</li></ul>
+<h2 id="see-also">See also</h2>
+<ul><li><a href="../blood-cheatsheet/" rel="noopener noreferrer">Blood cheatsheet</a></li><li><a href="../blood-vs-rust/" rel="noopener noreferrer">Blood vs Rust</a></li><li><a href="../blood-ai-coding-agents/" rel="noopener noreferrer">Blood and AI coding agents</a></li><li><a href="../../packages/thrombin/" rel="noopener noreferrer">thrombin</a>, a community package for structured error handling</li></ul>
+</article>
+<p class="guidecta">Want these rules in a file your coding agent reads? <a href="https://whop.com/checkout/plan_YLwKF7F8r0CVO" rel="noopener noreferrer">AGENTS.md Lite</a> (free). <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
+<div class="gcols">
+<aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/thrombin/">thrombin</a> <span class="note">package</span></li><li><a href="../../packages/core/">core</a> <span class="note">package</span></li><li><a href="../../tools/#blood-docs-mcp">blood-docs-mcp</a> <span class="note">tool</span></li><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
+<nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../blood-hello-world/">Blood hello world, explained line by line</a></li><li><a href="../blood-vs-rust/">Blood vs Rust</a></li><li><a href="../blood-cheatsheet/">Blood cheatsheet</a></li></ul></nav>
+</div>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.25. Not affiliated with Anomaly or the Blood team.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Common Blood errors and how to fix them", "description": "Common Blood compiler errors and runtime traps explained with the exact messages from Blood v0.0.25: let mut, Some, :: paths, string concatenation, as casts, missing needs, unhandled failures, overflow, bounds and UTF-8 slices.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/blood-common-errors/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/blood-common-errors/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "blood compiler error, blood language errors, blood trap, blood error messages", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Common Blood errors and how to fix them", "item": "https://drunk-kraken.github.io/blood-harbor/guides/blood-common-errors/"}]}</script>
+<script src="../../assets/app.js" defer></script>
+</body>
+</html>
