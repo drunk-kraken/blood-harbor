@@ -22,10 +22,10 @@
         },
         {
           "name": "bunny.net",
-          "url": "https://bunny.net/",
-          "affiliate": false,
+          "url": "https://bunny.net?ref=wmkbvfge6i",
+          "affiliate": true,
           "blurb": "edge CDN and storage for static sites",
-          "active": false
+          "active": true
         },
         {
           "name": "Railway",
