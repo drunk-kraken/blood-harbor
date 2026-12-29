@@ -1,8 +1,8 @@
 ---
 order: 8
-title: Common Blood Errors and How to Fix Them (v0.0.25) · Blood Harbor
+title: Common Blood Errors and How to Fix Them (v0.0.26) · Blood Harbor
 h1: Common Blood errors and how to fix them
-description: Common Blood compiler errors and runtime traps explained with the exact messages from Blood v0.0.25: let mut, Some, :: paths, string concatenation, as casts, missing needs, unhandled failures, overflow, bounds and UTF-8 slices.
+description: Common Blood compiler errors and runtime traps explained with the exact messages from Blood v0.0.26: let mut, Some, :: paths, string concatenation, as casts, missing needs, unhandled failures, overflow, bounds and UTF-8 slices.
 keyword: blood compiler error, blood language errors, blood trap, blood error messages
 summary: The errors newcomers hit in Blood, the exact compiler message, and the fix.
 cta: AGENTS.md Lite
@@ -14,11 +14,11 @@ related: blood-hello-world, blood-vs-rust, blood-cheatsheet
 
 # Common Blood errors and how to fix them
 
-Blood's compiler usually names the fix in the error message. This page collects the errors people hit first, mostly habits carried over from Rust, Go or TypeScript, with the **exact message printed by Blood 0.0.25** and the fix.
+Blood's compiler usually names the fix in the error message. This page collects the errors people hit first, mostly habits carried over from Rust, Go or TypeScript, with the **exact message printed by Blood 0.0.26** and the fix.
 
 ## Compiler errors
 
-| You wrote | Blood 0.0.25 says | Fix |
+| You wrote | Blood 0.0.26 says | Fix |
 |---|---|---|
 | `let mut n = 0` | `let mut` was removed; write `let` instead (locals are mutable until borrowed) | `let n = 0` |
 | `Some(1)` | unbound_name: Some. Hint: `Some(x)` is `.Some(x)` | `.Some(1)` |

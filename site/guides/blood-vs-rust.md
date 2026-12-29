@@ -2,7 +2,7 @@
 order: 3
 title: Blood vs Rust: Syntax, Ownership, Errors and Tooling Compared · Blood Harbor
 h1: Blood vs Rust
-description: Blood vs Rust compared on syntax, mutability, ownership, strings, errors, effects, testing and tooling, with Blood examples compiled and tested on Blood v0.0.25.
+description: Blood vs Rust compared on syntax, mutability, ownership, strings, errors, effects, testing and tooling, with Blood examples compiled and tested on Blood v0.0.26.
 keyword: blood vs rust, blood programming language vs rust, blood language vs rust
 summary: Where Blood looks like Rust, where Rust habits break, and what Blood does differently.
 cta: Everything Bundle
@@ -16,11 +16,11 @@ related: blood-vs-go, blood-vs-zig, blood-common-errors
 
 "Blood vs Rust" is the comparison people search for most about the new Blood language, and Google suggests it directly. It makes sense: Blood is a systems language with ownership and no garbage collector, and its syntax looks close to Rust at first glance. This page compares the two on the points where that resemblance breaks down.
 
-The Blood examples on this page compile and pass their tests on Blood **v0.0.25**. The Rust column describes stable Rust as commonly written. Blood is pre-alpha and changes between releases, so treat this as a snapshot.
+The Blood examples on this page compile and pass their tests on Blood **v0.0.26**. The Rust column describes stable Rust as commonly written. Blood is pre-alpha and changes between releases, so treat this as a snapshot.
 
 ## At a glance
 
-| Topic | Rust | Blood v0.0.25 |
+| Topic | Rust | Blood v0.0.26 |
 |---|---|---|
 | Memory | Ownership and borrowing, checked by the compiler | Ownership and borrowing, checked by the compiler |
 | Garbage collector | No | No |

@@ -1,8 +1,8 @@
 ---
 order: 10
-title: Blood Cheatsheet: Syntax, Types, Errors and CLI (v0.0.25) · Blood Harbor
+title: Blood Cheatsheet: Syntax, Types, Errors and CLI (v0.0.26) · Blood Harbor
 h1: Blood cheatsheet
-description: A Blood programming language cheatsheet for v0.0.25: project commands, syntax, strings, collections, options, errors, ownership, effects, loops and tests, with examples tested on Blood 0.0.25.
+description: A Blood programming language cheatsheet for v0.0.26: project commands, syntax, strings, collections, options, errors, ownership, effects, loops and tests, with examples tested on Blood 0.0.26.
 keyword: blood cheatsheet, blood language syntax, blood cheat sheet
 summary: Blood syntax, standard library and CLI on one page, with tested snippets.
 cta: Everything Bundle
@@ -14,7 +14,7 @@ related: blood-hello-world, blood-common-errors, blood-package-manager
 
 # Blood cheatsheet
 
-A one-page reference for Blood **v0.0.25**, the pre-alpha systems language from Anomaly. Every Blood snippet on this page is part of a test file whose tests pass on Blood 0.0.25.
+A one-page reference for Blood **v0.0.26**, the pre-alpha systems language from Anomaly. Every Blood snippet on this page is part of a test file whose tests pass on Blood 0.0.26.
 
 ## Command line
 

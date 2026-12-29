@@ -8,7 +8,9 @@ OUT = os.path.join(ROOT, "_site")
 DATA = os.path.join(ROOT, "data")
 SITE = "https://drunk-kraken.github.io/blood-harbor/"
 REPO = "https://github.com/drunk-kraken/blood-harbor"
-BLOOD_VERSION = "v0.0.25"
+BLOOD_VERSION = "v0.0.26"
+# The package index remains pinned to the release used to catalog its packages.
+PACKAGE_BLOOD_VERSION = "v0.0.25"
 FOOTER = "Unofficial · not affiliated with Anomaly · By The Drunk Kraken"
 TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
 OFFLINE = os.environ.get("BB_OFFLINE") == "1"
@@ -274,9 +276,9 @@ def gh_repo_of(p):
 def readme_candidates(p):
     repo = gh_repo_of(p)
     if p["kind"] == "first-party":
-        return [(f"https://raw.githubusercontent.com/{repo}/{BLOOD_VERSION}/pkg/{p['name']}/README.md",
-                 f"https://github.com/{repo}/blob/{BLOOD_VERSION}/pkg/{p['name']}/",
-                 f"https://raw.githubusercontent.com/{repo}/{BLOOD_VERSION}/pkg/{p['name']}/")]
+        return [(f"https://raw.githubusercontent.com/{repo}/{PACKAGE_BLOOD_VERSION}/pkg/{p['name']}/README.md",
+                 f"https://github.com/{repo}/blob/{PACKAGE_BLOOD_VERSION}/pkg/{p['name']}/",
+                 f"https://raw.githubusercontent.com/{repo}/{PACKAGE_BLOOD_VERSION}/pkg/{p['name']}/")]
     ref = p.get("ref") or "HEAD"
     path = (p.get("path") or "").strip("/")
     c = []
@@ -349,7 +351,7 @@ def layout(title, body, depth=0, active="", desc="Blood Harbor: an unofficial Hu
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{SITE}assets/og.png">
 <meta name="theme-color" content="#00C4D6">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://abacus.jasoncameron.dev; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="google-site-verification" content="6n0Ryf3kp8wU8vuQN5fY_y-T42qb36aWbQ-V0dilXWU" />
 <link rel="icon" href="{b}assets/favicon.svg" type="image/svg+xml">
@@ -366,6 +368,7 @@ def layout(title, body, depth=0, active="", desc="Blood Harbor: an unofficial Hu
 </main>
 <footer><div class="wrap"><span>{FOOTER}</span><span><a href="{REPO}">Source</a> · <a href="{REPO}/issues/new?template=add-package.yml">Add a package</a> · Blood {BLOOD_VERSION}</span></div></footer>
 {head_extra}<script src="{b}assets/app.js" defer></script>
+<script src="/blood-harbor/assets/measure.js" defer></script>
 </body>
 </html>
 """
@@ -421,7 +424,7 @@ SPONSOR_NOTE = "Sponsored · by The Drunk Kraken"
 def sponsor_slots(kits, depth):
     cards = []
     for k in kits:
-        extra = '<p class="code">Use code <b>BLOODLAUNCH</b> for 20% off.</p>' if k["name"] == "Everything Bundle" else ""
+        extra = '<p class="code" data-bloodlaunch>USD 23.20 with code <b>BLOODLAUNCH</b> (20% off) until January 11, 2027, 23:59 (UTC-3).</p>' if k["name"] == "Everything Bundle" else ""
         label = "Claim it free" if k["price"].lower() == "free" else "Board now"
         cards.append(f'<a class="sponsor{" hl" if k.get("highlight") else ""}" href="{esc(k["url"])}" rel="noopener noreferrer sponsored"><span class="sl">{SPONSOR_NOTE}</span><span class="sn">{esc(k["name"])}</span><span class="sp">{esc(k["price"])}</span>{extra}<span class="sc">{label} →</span></a>')
     return '<div class="grid g4">' + "".join(cards) + "</div>"
@@ -449,7 +452,7 @@ def kit_card(k):
     bundle = k["name"] == "Everything Bundle"
     if bundle:
         label = "Get the bundle"
-    code = '<p class="code">Use code <b>BLOODLAUNCH</b> for 20% off.</p>' if bundle else ""
+    code = '<p class="code" data-bloodlaunch>USD 23.20 with code <b>BLOODLAUNCH</b> (20% off) until January 11, 2027, 23:59 (UTC-3).</p>' if bundle else ""
     rel = "sponsored noopener" if k["price"].lower() != "free" else "noopener noreferrer"
     return f"""<article class="kit{hl}"><h3>{esc(k['name'])}</h3><div class="price">{esc(k['price'])}</div><p>{esc(k['note'])}</p>{code}<a class="btn {btn}" href="{esc(k['url'])}" rel="{rel}">{label}</a></article>"""
 
@@ -504,15 +507,38 @@ def bundle_cta(kits, depth=0):
     if not k:
         return ""
     return (f'<p class="bundlecta">Want every kit in one chest? <a href="{esc(k["url"])}" rel="sponsored noopener">Everything Bundle, {esc(k["price"])}</a> '
-            f'with code <b>BLOODLAUNCH</b> for 20% off. <a href="{b}kits/">See all kits →</a></p>')
+            f'<span data-bloodlaunch>or USD 23.20 with code <b>BLOODLAUNCH</b> (20% off) until January 11, 2027, 23:59 (UTC-3).</span> <a href="{b}kits/">See all kits →</a></p>')
 
+
+
+def store_links(text, is_html=False):
+    """Add documented Whop attribution while preserving each product destination."""
+    pattern = r"""https?://(?:whop\.com|(?:[a-z0-9-]+\.)?gumroad\.com)(?:/[^\s<>"'\)\]\\]*)?"""
+    def change(m):
+        raw=m.group(0)
+        url=html.unescape(raw) if is_html else raw
+        u=urllib.parse.urlsplit(url)
+        host=u.netloc.lower()
+        path=u.path
+        bundle=(host=="whop.com" and path.rstrip("/") in (
+            "/checkout/plan_gHnxlBqbMUIr8",
+            "/blueprint-kits/blood-everything-bundle-unofficial-by-the-drunk-kraken"))
+        if bundle:
+            path="/checkout/plan_gHnxlBqbMUIr8"
+        query=[(k,v) for k,v in urllib.parse.parse_qsl(u.query,keep_blank_values=True)
+               if k not in ("utm_source","utm_medium","utm_campaign","ref")]
+        query=[("utm_source","harbor"),("utm_medium","article"),("utm_campaign","blood-ene")]+query
+        out=urllib.parse.urlunsplit((u.scheme,u.netloc,path,urllib.parse.urlencode(query),u.fragment))
+        return html.escape(out,quote=False) if is_html else out
+    return re.sub(pattern,change,text)
 
 def write(path, content):
     full = os.path.join(OUT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
+    if path.endswith(".html"):
+        content = store_links(content, is_html=True)
     with open(full, "w", encoding="utf-8") as f:
         f.write(content)
-
 
 # ---------------------------------------------------------------- guides
 GUIDES = os.path.join(ROOT, "guides")
@@ -564,7 +590,7 @@ def guide_cta(g, kits, depth):
     rel = "noopener noreferrer" if free else "sponsored noopener"
     price = "free" if free else k["price"]
     text = esc(g.get("cta_text") or "Want a head start?")
-    code = "" if free or k["name"] not in ("Everything Bundle", "Upgrade Kit") else " with code <b>BLOODLAUNCH</b> for 20% off"
+    code = "" if free or k["name"] not in ("Everything Bundle", "Upgrade Kit") else (' <span data-bloodlaunch>or <b>USD 23.20</b> with code <b>BLOODLAUNCH</b> (20% off) until January 11, 2027, 23:59 (UTC-3)</span>' if k["name"] == "Everything Bundle" else ' <span data-bloodlaunch>with code <b>BLOODLAUNCH</b> for 20% off until January 11, 2027, 23:59 (UTC-3)</span>')
     return (f'<p class="guidecta">{text} <a href="{esc(k["url"])}" rel="{rel}">{esc(k["name"])}</a> ({esc(price)}){code}. '
             f'<span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="{b}kits/">All kits</a></p>')
 
@@ -672,7 +698,7 @@ def build_guides(packages, tools, kits):
 </div></div>
 """
     write("guides/index.html", layout("Blood Guides: Install, Examples, Comparisons and More · Blood Harbor", body, 1, "guides",
-          desc="Unofficial guides for the Blood programming language (v0.0.25): install Blood, hello world, Blood vs Rust, Go and Zig, packages, editor and LSP setup, errors, deploy and AI agents.",
+          desc="Unofficial guides for the Blood programming language (v0.0.26): install Blood, hello world, Blood vs Rust, Go and Zig, packages, editor and LSP setup, errors, deploy and AI agents.",
           path="guides/", head_extra=jsonld(ld)))
     return urls
 
@@ -709,7 +735,7 @@ def build():
     write("search.json", json.dumps(idx, ensure_ascii=False))
     pub = [{k: p.get(k) for k in ("name", "kind", "description", "license", "repo", "install", "ref", "path", "category", "stars", "updated")} for p in packages]
     os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
-    write("data/packages.json", json.dumps({"generated_for": f"Blood {BLOOD_VERSION}", "built_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "note": pk.get("note"), "packages": pub}, indent=2, ensure_ascii=False))
+    write("data/packages.json", json.dumps({"generated_for": f"Blood {PACKAGE_BLOOD_VERSION}", "built_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "note": pk.get("note"), "packages": pub}, indent=2, ensure_ascii=False))
     shutil.copy(os.path.join(DATA, "spaces.json"), os.path.join(OUT, "data", "spaces.json"))
 
     community = sorted([p for p in packages if p["kind"] == "community"], key=lambda p: (-(p["stars"] or 0), p["name"]))
@@ -792,7 +818,7 @@ def build():
             if p.get("path"): rows.append(("Folder", f'<code>{esc(p["path"])}</code>'))
             if isinstance(p.get("stars"), int): rows.append(("GitHub stars", str(p["stars"])))
         else:
-            rows.append(("Version", BLOOD_VERSION))
+            rows.append(("Version", PACKAGE_BLOOD_VERSION))
         if p.get("updated"): rows.append(("Last push", esc(p["updated"])))
         if p.get("category"): rows.append(("Category", esc(p["category"])))
         kv = ''.join(f'<div class="kv"><span>{a}</span><span>{b}</span></div>' for a, b in rows)
@@ -850,9 +876,9 @@ def build():
 <h1>Examples</h1>
 <p class="lead">Learn Blood by reading code that runs.</p>
 <div class="grid g2">
-<a class="ex" href="https://drunk-kraken.github.io/blood-by-example/"><span class="ic"></span><span><h3>Blood by Example</h3><p>Tested Blood v0.0.25 examples and tutorials, one small program at a time.</p></span></a>
+<a class="ex" href="https://drunk-kraken.github.io/blood-by-example/"><span class="ic"></span><span><h3>Blood by Example</h3><p>Tested Blood v0.0.26 examples and tutorials, one small program at a time.</p></span></a>
 <a class="ex" href="https://github.com/drunk-kraken/awesome-blood" rel="noopener noreferrer"><span class="ic alt"></span><span><h3>Awesome Blood</h3><p>Curated Blood resources, free tested examples, AGENTS.md Lite and a docs MCP server.</p></span></a>
-<a class="ex" href="https://github.com/anomalyco/blood/tree/v0.0.25/examples" rel="noopener noreferrer"><span class="ic"></span><span><h3>Official examples</h3><p>The examples folder in the Blood repository, from Anomaly.</p></span></a>
+<a class="ex" href="https://github.com/anomalyco/blood/tree/v0.0.26/examples" rel="noopener noreferrer"><span class="ic"></span><span><h3>Official examples</h3><p>The examples folder in the Blood repository, from Anomaly.</p></span></a>
 <a class="ex" href="../guides/"><span class="ic"></span><span><h3>Blood guides</h3><p>Install, hello world, Blood vs Rust, Go and Zig, packages, editors, errors, deployment and AI agents.</p></span></a>
 <a class="ex" href="../packages/"><span class="ic alt"></span><span><h3>Package READMEs</h3><p>Most packages document themselves. Open any package to read its README.</p></span></a>
 </div>
@@ -865,7 +891,7 @@ def build():
 <h1>Kits</h1>
 <p class="lead">Ready-made Blood material from The Drunk Kraken, for when you would rather sail than rig the ship. Unofficial, checked against Blood {BLOOD_VERSION}.</p>
 <div class="grid g4">{''.join(kit_card(k) for k in kits)}</div>
-<p class="note" style="margin-top:18px">{SPONSOR_NOTE}. Checkout is handled by Whop. Prices in US dollars. Use code <b>BLOODLAUNCH</b> for 20% off the Everything Bundle.</p>
+<p class="note" style="margin-top:18px">{SPONSOR_NOTE}. Checkout is handled by Whop. Prices in US dollars. <span data-bloodlaunch>Everything Bundle: USD 23.20 with code <b>BLOODLAUNCH</b> (20% off) until January 11, 2027, 23:59 (UTC-3).</span></p>
 </div></div>
 """
 

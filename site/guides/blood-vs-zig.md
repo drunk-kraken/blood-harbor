@@ -2,7 +2,7 @@
 order: 5
 title: Blood vs Zig: Two Young Systems Languages Compared · Blood Harbor
 h1: Blood vs Zig
-description: Blood vs Zig compared on memory management, safety checks, errors, compile-time code, effects, packages and maturity, with Blood examples tested on Blood v0.0.25.
+description: Blood vs Zig compared on memory management, safety checks, errors, compile-time code, effects, packages and maturity, with Blood examples tested on Blood v0.0.26.
 keyword: blood vs zig, zig vs blood, blood language vs zig
 summary: Blood and Zig side by side: memory, safety, errors, packages and maturity.
 cta: Everything Bundle
@@ -16,11 +16,11 @@ related: blood-vs-rust, blood-vs-go, deploy-blood-program
 
 Zig and Blood are both systems languages without a garbage collector, and both compile to native code and WebAssembly. They take different routes to safety. Zig keeps memory management manual and explicit. Blood tracks ownership and borrows in the compiler, closer to Rust. This page compares them on the points that matter when choosing one to learn.
 
-The Blood examples here compile and pass their tests on Blood **v0.0.25**. Blood is pre-alpha. Zig is older and more widely used, but also still before 1.0.
+The Blood examples here compile and pass their tests on Blood **v0.0.26**. Blood is pre-alpha. Zig is older and more widely used, but also still before 1.0.
 
 ## At a glance
 
-| Topic | Zig | Blood v0.0.25 |
+| Topic | Zig | Blood v0.0.26 |
 |---|---|---|
 | Memory | Manual allocation with explicit allocators | Ownership and borrowing checked by the compiler |
 | Garbage collector | No | No |

@@ -2,7 +2,7 @@
 order: 9
 title: Deploy a Blood Program: Release Binaries, WebAssembly and Docker · Blood Harbor
 h1: How to deploy a Blood program
-description: Deploy a Blood program (v0.0.25): build optimized release binaries, measure sizes, target WebAssembly, cross-compile, and ship with Docker, Fly.io or a static host using tested templates.
+description: Deploy a Blood program (v0.0.26): build optimized release binaries, measure sizes, target WebAssembly, cross-compile, and ship with Docker, Fly.io or a static host using tested templates.
 keyword: deploy blood program, blood release build, blood webassembly, blood docker
 summary: Build small release binaries, target WebAssembly, and ship with Docker or a static host.
 cta: Starter Templates
@@ -14,7 +14,7 @@ related: blood-hello-world, blood-package-manager, blood-vs-zig
 
 # How to deploy a Blood program
 
-Blood compiles to native binaries and WebAssembly, so deployment looks like any compiled language: build a release binary, copy it to the server or into a container, or serve a `.wasm` file from a static host. This guide shows the build options and the sizes we measured on Blood 0.0.25, Linux x86-64.
+Blood compiles to native binaries and WebAssembly, so deployment looks like any compiled language: build a release binary, copy it to the server or into a container, or serve a `.wasm` file from a static host. This guide covers Blood v0.0.26. The sample sizes below were measured on Linux x86-64 and can vary between projects and releases.
 
 ## Build a release binary
 
@@ -86,7 +86,7 @@ blood lint
 blood build -o ./app --release
 ~~~
 
-Pin the compiler with `blood toolchain use 0.0.25` so CI uses the same version as your machine. In CI there is no terminal to confirm a toolchain download, so set `BLOOD_TOOLCHAIN_AUTO=1` or install the version in the workflow.
+Pin the compiler with `blood toolchain use 0.0.26` so CI uses the same version as your machine. In CI there is no terminal to confirm a toolchain download, so set `BLOOD_TOOLCHAIN_AUTO=1` or install the version in the workflow.
 
 ## Before you ship
 

@@ -2,7 +2,7 @@
 order: 4
 title: Blood vs Go: Errors, Concurrency, Memory and Tooling · Blood Harbor
 h1: Blood vs Go
-description: Blood vs Go compared on memory management, types, error handling, effects, concurrency, packages and tooling, with Blood examples tested on Blood v0.0.25.
+description: Blood vs Go compared on memory management, types, error handling, effects, concurrency, packages and tooling, with Blood examples tested on Blood v0.0.26.
 keyword: blood vs go, blood language vs go, blood programming language vs go
 summary: How Blood differs from Go on memory, errors, effects, concurrency and tooling.
 cta: Everything Bundle
@@ -16,11 +16,11 @@ related: blood-vs-rust, blood-vs-zig, blood-package-manager
 
 Go and Blood aim at different points. Go is a mature, garbage-collected language built for servers and teams. Blood is a new pre-alpha systems language from Anomaly with ownership, no garbage collector, and explicit effects. This page compares them on the things you notice in the first hour.
 
-The Blood examples here compile and pass their tests on Blood **v0.0.25**. The Go column describes current Go as commonly written.
+The Blood examples here compile and pass their tests on Blood **v0.0.26**. The Go column describes current Go as commonly written.
 
 ## At a glance
 
-| Topic | Go | Blood v0.0.25 |
+| Topic | Go | Blood v0.0.26 |
 |---|---|---|
 | Memory | Garbage collector | Ownership and borrowing, no garbage collector |
 | Compilation | Fast native builds, static binaries | Native builds through Clang, plus WebAssembly |

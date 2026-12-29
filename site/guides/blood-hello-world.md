@@ -2,7 +2,7 @@
 order: 2
 title: Blood Hello World: Your First Blood Program Explained · Blood Harbor
 h1: Blood hello world, explained line by line
-description: Write and run a hello world program in the Blood programming language (v0.0.25): project layout, main, printing, command-line arguments, tests, and building a binary.
+description: Write and run a hello world program in the Blood programming language (v0.0.26): project layout, main, printing, command-line arguments, tests, and building a binary.
 keyword: blood hello world, blood language hello world example, blood first program
 summary: Create a project, understand every line of main.blood, take an argument, add a test and build a binary.
 cta: Starter Templates
@@ -14,7 +14,7 @@ related: install-blood, blood-cheatsheet, blood-common-errors
 
 # Blood hello world, explained line by line
 
-This guide writes a hello world program in Blood, the new systems language from Anomaly, and explains each line. All code was run with Blood 0.0.25 on Linux x86-64. If Blood is not installed yet, start with [how to install Blood](../install-blood/).
+This guide writes a hello world program in Blood, the new systems language from Anomaly, and explains each line. All code was run with Blood 0.0.26 on Linux x86-64. If Blood is not installed yet, start with [how to install Blood](../install-blood/).
 
 ## Create the project
 

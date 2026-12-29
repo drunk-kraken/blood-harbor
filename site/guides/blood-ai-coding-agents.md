@@ -2,7 +2,7 @@
 order: 11
 title: Blood and AI Coding Agents: AGENTS.md, the Blood Skill and a Fix Loop · Blood Harbor
 h1: Using Blood with AI coding agents
-description: How to get AI coding agents to write Blood that compiles (v0.0.25): why models produce Rust-flavored Blood, the AGENTS.md and skill that ship with Blood, and a compiler-driven loop that fixes the usual mistakes.
+description: How to get AI coding agents to write Blood that compiles (v0.0.26): why models produce Rust-flavored Blood, the AGENTS.md and skill that ship with Blood, and a compiler-driven loop that fixes the usual mistakes.
 keyword: blood ai agents, blood AGENTS.md, blood claude code, blood opencode, blood coding agent
 summary: Give coding agents the right Blood context and make them read compiler errors.
 cta: AI Context Pack
@@ -14,11 +14,11 @@ related: blood-common-errors, blood-cheatsheet, install-blood
 
 # Using Blood with AI coding agents
 
-Blood went public in December 2026, so most coding models learned little or no Blood. Ask an agent for Blood code and it often writes something that looks like Rust or Go with Blood names: `let mut`, `Some(x)`, `std::...`. This guide shows how to give an agent the right context and how to use the compiler as the judge. The error messages quoted here come from Blood 0.0.25.
+Blood went public in December 2026, so most coding models learned little or no Blood. Ask an agent for Blood code and it often writes something that looks like Rust or Go with Blood names: `let mut`, `Some(x)`, `std::...`. This guide shows how to give an agent the right context and how to use the compiler as the judge. The error messages quoted here come from Blood 0.0.26.
 
 ## Why agents get Blood wrong
 
-| The agent writes | Blood 0.0.25 replies |
+| The agent writes | Blood 0.0.26 replies |
 |---|---|
 | `let mut n = 0` | `let mut` was removed; write `let` instead |
 | `Some(1)` | unbound_name: Some. Hint: `Some(x)` is `.Some(x)` |
@@ -52,7 +52,7 @@ The official skill describes a similar inner loop: edit, run `blood test`, and f
 Blood is pre-alpha and syntax changes between releases. Pin the compiler so the agent and CI use the same one:
 
 ~~~sh
-blood toolchain use 0.0.25
+blood toolchain use 0.0.26
 ~~~
 
 Tell the agent which version the project targets, and ask it to check `blood guide traps` when something looks like valid Rust but fails.

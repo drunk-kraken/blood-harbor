@@ -4,7 +4,7 @@
 
 Live: https://drunk-kraken.github.io/blood-harbor/
 
-Blood Harbor is a Hugging Face-style community hub for the [Blood](https://github.com/anomalyco/blood) programming language (v0.0.25). Deposit your packages.
+Blood Harbor is a Hugging Face-style community hub for the [Blood](https://github.com/anomalyco/blood) programming language (v0.0.26). Deposit your packages.
 
 - **Packages**: first-party packages from `anomalyco/blood/pkg` plus community packages, searchable and filterable. Each card shows the license, the kind, the repository and a copyable `blood pkg add ...` command. Each package has a page with its README, rendered from the repository at build time.
 - **Spaces**: Blood demos that run in the browser, with thumbnails and a Play button.

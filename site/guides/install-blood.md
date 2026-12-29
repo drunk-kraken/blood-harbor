@@ -2,7 +2,7 @@
 order: 1
 title: How to Install Blood (macOS, Linux, Windows) · Blood Harbor
 h1: How to install Blood on macOS, Linux and Windows
-description: Install the Blood programming language v0.0.25 with the official installer on macOS, Linux or Windows, check it works, pin a compiler version per project, update, and fix common install problems.
+description: Install the Blood programming language v0.0.26 with the official installer on macOS, Linux or Windows, check it works, pin a compiler version per project, update, and fix common install problems.
 keyword: install blood programming language, blood language install, blood windows
 summary: Get the Blood compiler running on macOS, Linux or Windows, check it, and pin versions per project.
 cta: Starter Templates
@@ -14,9 +14,9 @@ related: blood-hello-world, blood-package-manager, blood-editor-lsp-setup
 
 # How to install Blood on macOS, Linux and Windows
 
-Blood is a new systems programming language from Anomaly, the team behind opencode. It is pre-alpha: the current release is **v0.0.25**, and there is no backward compatibility promised before 1.0. This guide installs the official compiler, checks that it works, and shows how to pin a version so a project keeps building when the language changes.
+Blood is a new systems programming language from Anomaly, the team behind opencode. It is pre-alpha: the current release is **v0.0.26**, and there is no backward compatibility promised before 1.0. This guide installs the official compiler, checks that it works, and shows how to pin a version so a project keeps building when the language changes.
 
-Everything below follows the official Blood README and installer docs for v0.0.25. The commands were run on Linux x86-64 with Blood 0.0.25.
+This guide describes installing Blood v0.0.26. The compiler version and project version pinning were checked on Linux x86-64 with Blood 0.0.26.
 
 ## What you need
 
@@ -61,7 +61,7 @@ blood --version
 On our Linux box this prints:
 
 ~~~text
-blood 0.0.25 (store vintage #e480e909)
+blood 0.0.26 (#9278c48e, store vintage #33f2e756)
 ~~~
 
 Then create and run a first project:
@@ -89,13 +89,13 @@ Blood sends no usage data and never checks for updates by itself. Since v0.0.23 
 
 ## Pin a compiler version per project
 
-Because Blood is pre-alpha, code that builds on v0.0.25 may not build on the next release. Pin the version in `package.blood` (or `workspace.blood`):
+Because Blood is pre-alpha, code that builds on v0.0.26 may not build on the next release. Pin the version in `package.blood` (or `workspace.blood`):
 
 ~~~sh
-blood toolchain use 0.0.25
+blood toolchain use 0.0.26
 ~~~
 
-This writes `toolchain: "0.0.25"` (no `v`). When you run `blood` in that folder, it switches to the pinned version and asks before downloading a missing one. In CI or under a coding agent there is no terminal to answer, so set `BLOOD_TOOLCHAIN_AUTO=1` to allow the download, or install the version ahead of time with `blood toolchain install 0.0.25`.
+This writes `toolchain: "0.0.26"` (no `v`). When you run `blood` in that folder, it switches to the pinned version and asks before downloading a missing one. In CI or under a coding agent there is no terminal to answer, so set `BLOOD_TOOLCHAIN_AUTO=1` to allow the download, or install the version ahead of time with `blood toolchain install 0.0.26`.
 
 ## Common install problems
 

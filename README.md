@@ -172,7 +172,7 @@ Open an issue or pull request with the repository, the package name, a tag or co
 - [Awesome Blood (unofficial)](https://github.com/drunk-kraken/awesome-blood): curated Blood resources, free tested examples, AGENTS.md Lite and a docs MCP server.
 - [blood-docs](https://github.com/drunk-kraken/blood-docs): generate API docs for your Blood package.
 - [Blood by Example](https://drunk-kraken.github.io/blood-by-example/): tested examples and tutorials.
-- Ready-made projects: [Blood Starter Templates](https://whop.com/checkout/plan_LVd5EaOacVzd5) (unofficial, paid).
+- Ready-made projects: [Blood Starter Templates](https://whop.com/checkout/plan_LVd5EaOacVzd5?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene) (unofficial, paid).
 
 ## License
 

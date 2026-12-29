@@ -141,12 +141,12 @@ Run both `blood check` and `blood test`: tests alone can miss errors in code the
 
 ## Get the full checklist
 
-The [Blood Upgrade Kit on Whop](https://whop.com/blueprint-kits/blood-upgrade-kit-unofficial-by-the-drunk-kraken/) (USD 9) has a checklist for every starting release from 0.0.19 to 0.0.26, 15 upgrade errors with before/after code checked on the official compilers, an AGENTS.md snippet for coding agents, and the official release notes, API diffs and migration rules. Use code **BLOODLAUNCH** for 20% off until January 11, 2027.
+The [Blood Upgrade Kit on Whop](https://whop.com/blueprint-kits/blood-upgrade-kit-unofficial-by-the-drunk-kraken/?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene) (USD 9) has a checklist for every starting release from 0.0.19 to 0.0.26, 15 upgrade errors with before/after code checked on the official compilers, an AGENTS.md snippet for coding agents, and the official release notes, API diffs and migration rules. Use code **BLOODLAUNCH** for 20% off until January 11, 2027.
 
 ## Take some loot from the crew
 
-- **Free:** start with [AGENTS.md Lite](https://whop.com/checkout/plan_YLwKF7F8r0CVO), no doubloons required.
-- **Everything Bundle:** get it on [Gumroad](https://blueprintkits.gumroad.com/l/yiztwj) or find it on [Whop](https://whop.com/blueprint-kits/). Use code **BLOODLAUNCH** for **20% off until January 11, 2027**.
+- **Free:** start with [AGENTS.md Lite](https://whop.com/checkout/plan_YLwKF7F8r0CVO?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene), no doubloons required.
+- **Everything Bundle:** get it on [Gumroad](https://blueprintkits.gumroad.com/l/yiztwj?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene) or find it on [Whop](https://whop.com/blueprint-kits/?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene). Use code **BLOODLAUNCH** for **20% off until January 11, 2027**.
 
 These kits are unofficial products by The Drunk Kraken, not affiliated with Anomaly.
 

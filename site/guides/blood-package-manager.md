@@ -2,7 +2,7 @@
 order: 6
 title: Blood Package Manager: blood pkg, Dependencies and Git Packages · Blood Harbor
 h1: The Blood package manager: blood pkg explained
-description: How the Blood package manager works in v0.0.25: blood pkg add, remove, update and lock, first-party vs community Git packages, capability approvals, workspaces, and publishing a library without a registry.
+description: How the Blood package manager works in v0.0.26: blood pkg add, remove, update and lock, first-party vs community Git packages, capability approvals, workspaces, and publishing a library without a registry.
 keyword: blood package manager, blood pkg add, blood packages, blood dependencies
 summary: Add first-party and Git packages with blood pkg, approve capabilities, and publish a library without a registry.
 cta: Starter Templates
@@ -14,7 +14,7 @@ related: install-blood, blood-ai-coding-agents, deploy-blood-program
 
 # The Blood package manager: blood pkg explained
 
-Blood has a package manager, `blood pkg`, but **no central registry**. Blood's own libraries ship with the compiler release, and community libraries are added straight from Git repositories. This guide shows both, including the capability approval that surprises most newcomers. Every command was run with Blood 0.0.25.
+Blood has a package manager, `blood pkg`, but **no central registry**. Blood's own libraries ship with the compiler release, and community libraries are added straight from Git repositories. This guide shows both, including the capability approval that surprises most newcomers. This guide covers Blood 0.0.26.
 
 ## The commands
 

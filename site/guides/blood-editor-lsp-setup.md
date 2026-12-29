@@ -2,7 +2,7 @@
 order: 7
 title: Blood Editor Setup: VS Code, Neovim, Zed and blood lsp · Blood Harbor
 h1: Blood editor and LSP setup
-description: Set up an editor for the Blood programming language (v0.0.25): blood lsp in Neovim, syntax highlighting for Neovim, Zed and Sublime Text, VS Code extensions, and what the language server supports today.
+description: Set up an editor for the Blood programming language (v0.0.26): blood lsp in Neovim, syntax highlighting for Neovim, Zed and Sublime Text, VS Code extensions, and what the language server supports today.
 keyword: blood lsp, blood vscode, blood neovim, blood editor setup, blood zed
 summary: Configure blood lsp and syntax highlighting in Neovim, Zed, Sublime Text and VS Code.
 cta: Starter Templates
@@ -14,7 +14,7 @@ related: install-blood, blood-hello-world, blood-ai-coding-agents
 
 # Blood editor and LSP setup
 
-Blood ships a language server, `blood lsp`, and editor support lives in the `editors/` folder of the [Blood repository](https://github.com/anomalyco/blood/tree/v0.0.25/editors). This guide collects the setup for Neovim, Zed, Sublime Text and VS Code, based on the official editor docs for v0.0.25.
+Blood ships a language server, `blood lsp`, and editor support lives in the `editors/` folder of the [Blood repository](https://github.com/anomalyco/blood/tree/v0.0.26/editors). This guide collects the setup for Neovim, Zed, Sublime Text and VS Code, based on the official editor docs for v0.0.26.
 
 ## What blood lsp does today
 
@@ -72,7 +72,7 @@ The Zed extension in `editors/zed/` provides syntax highlighting and language co
 
 ## VS Code and Cursor
 
-The Blood repository does not ship a first-party VS Code extension in v0.0.25. Community extensions named "Blood" exist on the Visual Studio Marketplace; check the publisher and source before installing one, as with any extension. For snippets, [blood-snippets](../../tools/#blood-snippets) provides Blood snippets for VS Code, Cursor and Neovim.
+The Blood repository does not ship a first-party VS Code extension in v0.0.26. Community extensions named "Blood" exist on the Visual Studio Marketplace; check the publisher and source before installing one, as with any extension. For snippets, [blood-snippets](../../tools/#blood-snippets) provides Blood snippets for VS Code, Cursor and Neovim.
 
 Any editor can still use the compiler directly: run `blood check` or `blood test` in a terminal or a task runner, and read the diagnostics it prints.
 
