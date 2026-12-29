@@ -15,7 +15,7 @@ related: blood-common-errors, install-blood, blood-package-manager
 
 # Blood 0.0.26 upgrade guide
 
-Blood 0.0.26 came out on 2026-12-28. It is a breaking release: its `api-diff.txt` reports 544 removed, 197 changed and 807 added entries. This guide walks through the upgrade in the order the official `UPGRADE.md` gives, then covers the manual fixes and two traps we reproduced on the official 0.0.26 compiler (Linux x86-64, `#9278c48e`).
+Blood 0.0.26 came out on 2026-12-28. It is a breaking release: its `api-diff.txt` reports 544 removed, 197 changed and 807 added entries. This unofficial chart by The Drunk Kraken walks through the upgrade in the order the official `UPGRADE.md` gives, then covers the manual fixes and two traps we reproduced on the official 0.0.26 compiler (Linux x86-64, `#9278c48e`).
 
 ## 1. Before you start
 
@@ -46,7 +46,7 @@ Example preview, from our Upgrade Kit verification (example 12, 0.0.25 code):
 +    let a = std.sys.AccessAdvice.Normal
 ~~~
 
-The rewrite applies renames. It does not fix everything, which is why the next step exists.
+The rule behind this step is the bundled `to-0.0.26.blood` migration. The rewrite applies renames. It does not fix everything, so check the cargo before you sail on.
 
 ## 3. Manual fixes: deps, caps and enum variants
 
@@ -54,7 +54,7 @@ The official 0.0.26 notes say: "Edit `deps`/`caps` and enum variants by hand." T
 
 **Manifests (`package.blood`).** Check these cases from the 0.0.26 migration notes:
 
-- Code that calls `otel.http.*`: `otel.http` replaces `log.otlp` and the HTTP exporter. Add `Dep { name: "otel.http", source: .Blood, caps: [.Clock, .Env, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio] }` and remove `log.otlp`. `blood pkg add otel.http` prints the required dependency and grant entries.
+- Code that calls `otel.http.*`: `otel.http` replaces `log.otlp` and the HTTP exporter. Add `Dep { name: "otel.http", source: .Blood, caps: [.Clock, .Env, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio] }` and remove `log.otlp`. `blood pkg add otel.http` prints the required dependency and grant entries. Adding only the `Dep` entry was not enough in our test: `blood pkg lock` also asked for `Grant` entries for the transitive dependencies. Review the grants it prints, add the ones you approve to your manifest's `grants`, and then lock the project.
 - `audio` and `audio.sfx` now declare `caps: []`: drop `caps: [.Fs]` from their `Dep` entries.
 - `ui.inbox` and `ui.inbox.darwin` were removed with no replacement: remove their `Dep` entries.
 - Then run `blood pkg lock`.
@@ -65,7 +65,12 @@ The compiler now also rejects references to packages that are not declared in `p
 
 - Added variants that break exhaustive matches include `CertWriteError.BadUri`, `HostCap.QuadFrost`, `Action.Secondary`, `DragState.Overlay` and `image.{Format,Raster}.{Tga,Tiff}`.
 - Removed: `bitmap.Error.UnsupportedVersion`, `otel.Error.Http`, `Facet.EmbeddedBody`.
-- `otel.Compression.None` is now `otel.Compression.Identity`.
+- `otel.Compression.None` is now `otel.Compression.Identity`. In our test, the rewrite only reported a note for this change. With an `otel` dependency declared, the old line below failed `blood check`, and the new line passed:
+
+```diff
+-    let c: otel.Compression = otel.Compression.None
++    let c: otel.Compression = otel.Compression.Identity
+```
 - `http.RouteConflict` is an enum. Matching it as a struct fails on 0.0.26 with `unsupported_pattern`: "`http.RouteConflict` is an enum and cannot be matched with a struct pattern". Match its variants instead, for example `http.RouteConflict.Duplicate { .. } | http.RouteConflict.AmbiguousParam { .. }`.
 
 **Other 0.0.26 changes to check:**
@@ -136,6 +141,13 @@ Run both `blood check` and `blood test`: tests alone can miss errors in code the
 
 ## Get the full checklist
 
-The [Blood Upgrade Kit on Whop](https://whop.com/blueprint-kits/blood-upgrade-kit-unofficial-by-the-drunk-kraken/) (USD 9) has a checklist for every starting release from 0.0.19 to 0.0.26, 15 upgrade errors with before/after code checked on the official compilers, an AGENTS.md snippet for coding agents, and the official release notes, API diffs and migration rules. Use code **BLOODLAUNCH** for 20% off.
+The [Blood Upgrade Kit on Whop](https://whop.com/blueprint-kits/blood-upgrade-kit-unofficial-by-the-drunk-kraken/) (USD 9) has a checklist for every starting release from 0.0.19 to 0.0.26, 15 upgrade errors with before/after code checked on the official compilers, an AGENTS.md snippet for coding agents, and the official release notes, API diffs and migration rules. Use code **BLOODLAUNCH** for 20% off until January 11, 2027.
+
+## Take some loot from the crew
+
+- **Free:** start with [AGENTS.md Lite](https://whop.com/checkout/plan_YLwKF7F8r0CVO), no doubloons required.
+- **Everything Bundle:** get it on [Gumroad](https://blueprintkits.gumroad.com/l/yiztwj) or find it on [Whop](https://whop.com/blueprint-kits/). Use code **BLOODLAUNCH** for **20% off until January 11, 2027**.
+
+These kits are unofficial products by The Drunk Kraken, not affiliated with Anomaly.
 
 More guides: [common Blood errors](../blood-common-errors/), [install Blood](../install-blood/), [Blood package manager](../blood-package-manager/).
