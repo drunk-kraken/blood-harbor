@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blood Package Manager: blood pkg, Dependencies and Git Packages · Blood Harbor</title>
-<meta name="description" content="How the Blood package manager works in v0.0.25: blood pkg add, remove, update and lock, first-party vs community Git packages, capability approvals, workspaces, and publishing a library without a registry.">
+<meta name="description" content="How the Blood package manager works in v0.0.26: blood pkg add, remove, update and lock, first-party vs community Git packages, capability approvals, workspaces, and publishing a library without a registry.">
 <link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/blood-package-manager/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Blood Harbor">
 <meta property="og:title" content="Blood Package Manager: blood pkg, Dependencies and Git Packages · Blood Harbor">
-<meta property="og:description" content="How the Blood package manager works in v0.0.25: blood pkg add, remove, update and lock, first-party vs community Git packages, capability approvals, workspaces, and publishing a library without a registry.">
+<meta property="og:description" content="How the Blood package manager works in v0.0.26: blood pkg add, remove, update and lock, first-party vs community Git packages, capability approvals, workspaces, and publishing a library without a registry.">
 <meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/blood-package-manager/">
 <meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Blood Package Manager: blood pkg, Dependencies and Git Packages · Blood Harbor">
-<meta name="twitter:description" content="How the Blood package manager works in v0.0.25: blood pkg add, remove, update and lock, first-party vs community Git packages, capability approvals, workspaces, and publishing a library without a registry.">
+<meta name="twitter:description" content="How the Blood package manager works in v0.0.26: blood pkg add, remove, update and lock, first-party vs community Git packages, capability approvals, workspaces, and publishing a library without a registry.">
 <meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
 <meta name="theme-color" content="#00C4D6">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://abacus.jasoncameron.dev; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="google-site-verification" content="6n0Ryf3kp8wU8vuQN5fY_y-T42qb36aWbQ-V0dilXWU" />
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -37,7 +37,7 @@
 <div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / The Blood package manager: blood pkg explained</div>
 <article class="readme gbody">
 <h1 id="the-blood-package-manager-blood-pkg-explained">The Blood package manager: blood pkg explained</h1>
-<p>Blood has a package manager, <code>blood pkg</code>, but <strong>no central registry</strong>. Blood's own libraries ship with the compiler release, and community libraries are added straight from Git repositories. This guide shows both, including the capability approval that surprises most newcomers. Every command was run with Blood 0.0.25.</p>
+<p>Blood has a package manager, <code>blood pkg</code>, but <strong>no central registry</strong>. Blood's own libraries ship with the compiler release, and community libraries are added straight from Git repositories. This guide shows both, including the capability approval that surprises most newcomers. This guide covers Blood 0.0.26.</p>
 <h2 id="the-commands">The commands</h2>
 <pre><code class="language-sh">blood pkg add csv                      # one of Blood's own packages
 blood pkg add github:owner/repo@v1.0.0 # a Git tag or 40-hex SHA
@@ -107,18 +107,19 @@ git tag v0.1.0 &amp;&amp; git push --tags</code></pre>
 <h2 id="see-also">See also</h2>
 <ul><li><a href="../../packages/" rel="noopener noreferrer">Blood Harbor packages</a>: first-party and community libraries with install commands</li><li><a href="../install-blood/" rel="noopener noreferrer">How to install Blood</a></li><li><a href="../deploy-blood-program/" rel="noopener noreferrer">Deploy a Blood program</a></li></ul>
 </article>
-<p class="guidecta">Start from a project that already wires its dependencies: <a href="https://whop.com/checkout/plan_LVd5EaOacVzd5" rel="sponsored noopener">Starter Templates</a> (USD 12). <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
+<p class="guidecta">Start from a project that already wires its dependencies: <a href="https://whop.com/checkout/plan_LVd5EaOacVzd5?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene" rel="sponsored noopener">Starter Templates</a> (USD 12). <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
 <div class="gcols">
 <aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/csv/">csv</a> <span class="note">package</span></li><li><a href="../../packages/http/">http</a> <span class="note">package</span></li><li><a href="../../packages/regex/">regex</a> <span class="note">package</span></li><li><a href="../../packages/progress_bar/">progress_bar</a> <span class="note">package</span></li><li><a href="../../packages/batatui/">batatui</a> <span class="note">package</span></li><li><a href="../../tools/#blood-pkg-index">blood-pkg-index</a> <span class="note">tool</span></li><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
 <nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../install-blood/">How to install Blood on macOS, Linux and Windows</a></li><li><a href="../blood-ai-coding-agents/">Using Blood with AI coding agents</a></li><li><a href="../deploy-blood-program/">How to deploy a Blood program</a></li></ul></nav>
 </div>
-<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.25. Not affiliated with Anomaly or the Blood team.</p>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.26. Not affiliated with Anomaly or the Blood team.</p>
 </div></div>
 
 </main>
-<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.25</span></div></footer>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "The Blood package manager: blood pkg explained", "description": "How the Blood package manager works in v0.0.25: blood pkg add, remove, update and lock, first-party vs community Git packages, capability approvals, workspaces, and publishing a library without a registry.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/blood-package-manager/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/blood-package-manager/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "blood package manager, blood pkg add, blood packages, blood dependencies", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.26</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "The Blood package manager: blood pkg explained", "description": "How the Blood package manager works in v0.0.26: blood pkg add, remove, update and lock, first-party vs community Git packages, capability approvals, workspaces, and publishing a library without a registry.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/blood-package-manager/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/blood-package-manager/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "blood package manager, blood pkg add, blood packages, blood dependencies", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "The Blood package manager: blood pkg explained", "item": "https://drunk-kraken.github.io/blood-harbor/guides/blood-package-manager/"}]}</script>
 <script src="../../assets/app.js" defer></script>
+<script src="/blood-harbor/assets/measure.js" defer></script>
 </body>
 </html>
