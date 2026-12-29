@@ -553,14 +553,18 @@ def guide_cta(g, kits, depth):
     # One discreet line pointing at the kit that matches the guide (or the bundle).
     b = "../" * depth
     want = g.get("cta", "Everything Bundle")
-    k = next((k for k in kits if k["name"] == want), None) or next((k for k in kits if k["name"] == "Everything Bundle"), None)
+    k = next((k for k in kits if k["name"] == want), None)
+    if not k and want == "Upgrade Kit":
+        # The Upgrade Kit is sold on Whop but is not a card on the Kits page.
+        k = {"name": "Upgrade Kit", "price": "USD 9", "url": "https://whop.com/blueprint-kits/blood-upgrade-kit-unofficial-by-the-drunk-kraken/"}
+    k = k or next((k for k in kits if k["name"] == "Everything Bundle"), None)
     if not k:
         return ""
     free = k["price"].lower() == "free"
     rel = "noopener noreferrer" if free else "sponsored noopener"
     price = "free" if free else k["price"]
     text = esc(g.get("cta_text") or "Want a head start?")
-    code = "" if free or k["name"] != "Everything Bundle" else " with code <b>BLOODLAUNCH</b> for 20% off"
+    code = "" if free or k["name"] not in ("Everything Bundle", "Upgrade Kit") else " with code <b>BLOODLAUNCH</b> for 20% off"
     return (f'<p class="guidecta">{text} <a href="{esc(k["url"])}" rel="{rel}">{esc(k["name"])}</a> ({esc(price)}){code}. '
             f'<span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="{b}kits/">All kits</a></p>')
 
@@ -642,7 +646,7 @@ def build_guides(packages, tools, kits):
 {guide_links(g, packages, tools, 2)}
 {rel_html}
 </div>
-<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood {BLOOD_VERSION}. Not affiliated with Anomaly or the Blood team.</p>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood {g.get("version") or BLOOD_VERSION}. Not affiliated with Anomaly or the Blood team.</p>
 </div></div>
 """
         write(path + "index.html", layout(g["title"], body, 2, "guides", desc=g["description"], path=path, head_extra=jsonld(ld) + jsonld(crumbs), og_type="article"))
