@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood 0.0.28 upgrade guide: Grant.source, TLS capabilities and OpenSSL → AWS-LC</title>
+<meta name="description" content="How to upgrade a Blood project from 0.0.26 or 0.0.27 to 0.0.28: add Grant.source, provide tls.Tls and crypto.Crypto, use tls.Disabled in tests, and replace OpenSSL with AWS-LC.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/blood-0-0-28-upgrade-guide/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Blood 0.0.28 upgrade guide: Grant.source, TLS capabilities and OpenSSL → AWS-LC">
+<meta property="og:description" content="How to upgrade a Blood project from 0.0.26 or 0.0.27 to 0.0.28: add Grant.source, provide tls.Tls and crypto.Crypto, use tls.Disabled in tests, and replace OpenSSL with AWS-LC.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/blood-0-0-28-upgrade-guide/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blood 0.0.28 upgrade guide: Grant.source, TLS capabilities and OpenSSL → AWS-LC">
+<meta name="twitter:description" content="How to upgrade a Blood project from 0.0.26 or 0.0.27 to 0.0.28: add Grant.source, provide tls.Tls and crypto.Crypto, use tls.Disabled in tests, and replace OpenSSL with AWS-LC.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://abacus.jasoncameron.dev; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="google-site-verification" content="6n0Ryf3kp8wU8vuQN5fY_y-T42qb36aWbQ-V0dilXWU" />
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../packages/">Packages</a><a href="../../spaces/">Spaces</a><a href="../../tools/">Tools</a><a href="../../examples/">Examples</a><a href="../../guides/" class="on">Guides</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap guide">
+<div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / Blood 0.0.28 upgrade guide: Grant.source, TLS capabilities and OpenSSL → AWS-LC</div>
+<article class="readme gbody">
+<h1 id="blood-0028-upgrade-guide-grantsource-tls-capabilities-and-openssl--aws-lc">Blood 0.0.28 upgrade guide: Grant.source, TLS capabilities and OpenSSL → AWS-LC</h1>
+<p>Blood 0.0.27 and 0.0.28 both came out on December 30, 2026. To move a project from 0.0.26, fix every <code>Grant</code> in <code>package.blood</code> first, provide the new TLS and crypto capabilities, and replace any OpenSSL backend with AWS-LC. This unofficial guide is by The Drunk Kraken. Sources: the official <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.27" rel="noopener noreferrer">0.0.27 release notes</a>, the <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.28" rel="noopener noreferrer">0.0.28 release notes</a> and the <code>UPGRADE.md</code> shipped with 0.0.28.</p>
+<p><strong>Blood is pre-alpha</strong>, and there is no backward compatibility before 1.0. Its crypto and TLS packages are unaudited; the official notes say not to use them in production.</p>
+<h2 id="what-changed-in-blood-0027">What changed in Blood 0.0.27</h2>
+<ul><li><strong>TLS and crypto are explicit capabilities.</strong> HTTP, gRPC, PostgreSQL, Redis and JWT now declare <code>needs { tls.Tls }</code> or <code>needs { crypto.Crypto }</code>. You choose the implementation at <code>main</code> or in a <code>test</code>.</li><li><strong><code>http.ClientTls</code> was removed.</strong> Use <code>tls.Tls</code> and provide a <code>tls.Tls</code> layer instead.</li><li><strong>Every root <code>Grant</code> needs a <code>source</code> field</strong>, in both <code>package.blood</code> and <code>workspace.blood</code>. The value is <code>.Blood</code> or <code>.Git { url, path? }</code>, matching the dependency's source. Without it, the compiler reports <code>Grant needs a field 'source'</code>.</li><li><strong>Eight new MCP packages:</strong> <code>pkg/mcp/client</code>, <code>pkg/mcp/http</code>, <code>pkg/mcp/oauth</code>, <code>pkg/mcp/process</code>, <code>pkg/mcp/skills</code>, <code>pkg/mcp/events</code>, <code>pkg/mcp/tasks</code> and <code>pkg/mcp/testing</code>.</li><li>Other 0.0.27 changes include stricter ownership checks and new restrictions on <code>provide</code> layers used with <code>fork</code>. Read the release notes if your project uses either.</li></ul>
+<h2 id="what-changed-in-blood-0028">What changed in Blood 0.0.28</h2>
+<ul><li><strong>AWS-LC and Argon2 replace OpenSSL.</strong> <code>crypto.openssl</code> and <code>tls.openssl</code> were removed. Their replacements, <code>crypto.awslc</code> and <code>tls.awslc</code>, are statically linked and cover eight targets: <code>linux-x64</code>, <code>linux-arm64</code>, <code>macos-arm64</code>, <code>macos-x64</code>, <code>windows-x64</code>, <code>ios-arm64</code>, <code>ios-sim-arm64</code> and <code>android-arm64</code>. <code>pkg/quic</code> still uses ngtcp2 and OpenSSL.</li><li><strong><code>otel</code> sends a default User-Agent</strong>, <code>OTel-OTLP-Exporter-blood/0.0.28</code>, unless you supply your own. As a result, <code>otel.grpc.Config {}.call_options()?.metadata.len()</code> is now 1 instead of 0.</li><li><strong>UI scrolling is smoother</strong> for discrete mouse-wheel events. <code>ui.Input.Wheel</code>, <code>ui.engine.Ephemera</code> and <code>ui.engine.ScrollAt</code> gained fields with defaults; update exhaustive patterns that don't end in <code>..</code>.</li><li><strong>Verification:</strong> the API diff from 0.0.27 to 0.0.28 lists 4 removed, 3 changed and 46 added public symbols.</li></ul>
+<h2 id="upgrade-step-by-step">Upgrade step by step</h2>
+<h3 id="1-install-0028-and-check-your-starting-version">1. Install 0.0.28 and check your starting version</h3>
+<p>Run <code>blood --version</code> and note the version you are on. Commit your work, then update:</p>
+<pre><code class="language-sh">blood update
+blood --version</code></pre>
+<p><code>blood update</code> works on macOS and Linux. If you run the release binary directly, set <code>BLOOD_TOOLCHAIN=local</code>. See <a href="../install-blood/" rel="noopener noreferrer">how to install Blood</a>.</p>
+<h3 id="2-fix-packageblood-before-running-the-rewrite">2. Fix package.blood before running the rewrite</h3>
+<p>On our HTTP template, running the rewrite first stopped with the missing <code>Grant.source</code> error. So edit the manifest first: add <code>source</code> to every <code>Grant</code>, replace OpenSSL dependencies and set <code>toolchain: "0.0.28"</code>. The before and after examples are below.</p>
+<p>Then regenerate the lockfile:</p>
+<pre><code class="language-sh">rm package.lock
+blood pkg lock</code></pre>
+<h3 id="3-preview-and-apply-the-rewrite">3. Preview and apply the rewrite</h3>
+<p>If you are coming from 0.0.27:</p>
+<pre><code class="language-sh">blood rewrite --to 0.0.28 --from 0.0.27
+blood rewrite --to 0.0.28 --from 0.0.27 --apply</code></pre>
+<p>If you are coming from 0.0.26, use <code>--from 0.0.26</code> instead. The rewrite runs the bundled migrations after the starting version, up to the target. Pass <code>--from</code> whenever you already changed the <code>toolchain</code> pin. The first command only previews the changes.</p>
+<p><code>blood rewrite --apply</code> refuses a dirty Git tree, including untracked files, unless you pass <code>--allow-dirty</code>. Review your manifest and lockfile changes and commit them before applying, or use <code>--allow-dirty</code> after reviewing them.</p>
+<h3 id="4-update-other-version-pins">4. Update other version pins</h3>
+<p><code>blood rewrite --apply</code> updates an existing <code>toolchain</code> pin in the root manifest, but it does <strong>not</strong> update <code>.blood-version</code>. Set that file and any CI or other external pins to <code>0.0.28</code> by hand:</p>
+<pre><code class="language-sh">echo 0.0.28 &gt; .blood-version</code></pre>
+<p>Only do this if your project uses <code>.blood-version</code>.</p>
+<h3 id="5-check-lint-and-test">5. Check, lint and test</h3>
+<pre><code class="language-sh">blood check &amp;&amp; blood lint &amp;&amp; blood test</code></pre>
+<p>Paste any remaining compiler message into the <a href="../../tools/blood-error-decoder/" rel="noopener noreferrer">Blood error decoder</a>.</p>
+<h2 id="packageblood-before-and-after">package.blood before and after</h2>
+<p>Before, on Blood 0.0.26:</p>
+<pre><code class="language-blood">Package {
+    name: "todo"
+    version: "0.1.0"
+    toolchain: "0.0.26"
+    deps: [
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+    grants: [
+        Grant { via: ["http", "schedule"], caps: [.Clock] }
+        Grant { via: ["http", "tls"], caps: [.Fs] }
+        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+    ]
+}</code></pre>
+<p>After, on Blood 0.0.28:</p>
+<pre><code class="language-blood">Package {
+    name: "todo"
+    version: "0.1.0"
+    toolchain: "0.0.28"
+    deps: [
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+    grants: [
+        Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }
+        Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }
+        Grant { via: ["http", "tls.io"], source: .Blood, caps: [.Fs, .Net] }
+    ]
+}</code></pre>
+<p>With this manifest, our HTTP template passes <code>blood check</code>, <code>blood lint</code> and <code>blood test</code> on the 0.0.28 compiler. In our compatibility run, 27 of 30 kit packages passed on 0.0.28 without changes; the three HTTP examples needed the <code>Grant.source</code> fix. The two Blood Web examples were not evaluated because they need a workspace.</p>
+<p>If a grant is for a community Git dependency, use the matching <code>.Git { url, path? }</code> source instead of <code>.Blood</code>.</p>
+<h2 id="provide-tls-and-crypto-capabilities">Provide TLS and crypto capabilities</h2>
+<p>A live HTTP client needs <code>tls.Tls</code>. Without it, <code>blood check</code> reports:</p>
+<pre><code class="language-text">[check] rejected missing_provider: layer `http.Client.Live` needs `tls.Tls`, which nothing provides here</code></pre>
+<p>A helper function can pass the capability up the call chain. Add <code>Dep { name: "tls", source: .Blood, caps: [.Fs] }</code> to any package that directly names <code>tls.Tls</code> or provides a <code>tls.Tls</code> layer (or add it under <code>test_deps</code> if only tests use it), then run <code>blood pkg lock</code>. If you make <code>tls</code> a direct dependency, remove any existing grant that gave <code>tls</code> authority through another path: the compiler reports a conflict when the same package is both direct and granted.</p>
+<p>This manifest worked for our test:</p>
+<pre><code class="language-blood">Package {
+    name: "todo"
+    version: "0.1.0"
+    toolchain: "0.0.28"
+    deps: [
+        Dep { name: "tls", source: .Blood, caps: [.Fs] }
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+    grants: [
+        Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }
+        Grant { via: ["http", "tls.io"], source: .Blood, caps: [.Fs, .Net] }
+    ]
+}</code></pre>
+<pre><code class="language-blood">namespace todo
+
+fn tls_available() -&gt; bool needs { tls.Tls } {
+    true
+}
+
+fn fetch_failed() -&gt; bool needs { tls.Tls, std.sys.Net, std.sys.Clock, std.sys.Poll, std.sys.Random, std.sys.TlsRoots, http.HostLookup, std.tasks.Tasks } {
+    provide { http.Client.Live } {
+        let r = try http.Client.get("https://127.0.0.1:9")
+        r.is_err()
+    }
+}
+
+test "TLS disabled" {
+    provide { tls.Disabled } {
+        assert tls_available()
+    }
+}
+
+test "HTTP client with TLS disabled" {
+    provide { std.tasks.Tasks = std.tasks.Tasks.Deterministic, http.LiteralLookup, std.sys.Net.Live, std.sys.Poll.Live, std.sys.Clock.Live, std.sys.Random.Live, std.sys.TlsRoots.Empty, tls.Disabled } {
+        assert fetch_failed()
+    }
+}</code></pre>
+<p>Both tests pass on Blood 0.0.28. <code>tls.Disabled</code> supplies <code>tls.Tls</code> without real TLS, which suits plaintext-only services and tests. A TLS connection attempted through it fails with <code>TlsErrorKind.Disabled</code>.</p>
+<h2 id="replace-openssl-with-aws-lc">Replace OpenSSL with AWS-LC</h2>
+<p>Replace the <code>Dep</code> entries and any matching root <code>Grant</code> <code>via</code> paths in <code>package.blood</code>:</p>
+<table><thead><tr><th>Blood 0.0.27</th><th>Blood 0.0.28</th></tr></thead><tbody><tr><td><code>crypto.openssl</code></td><td><code>crypto.awslc</code></td></tr><tr><td><code>tls.openssl</code></td><td><code>tls.awslc</code></td></tr><tr><td><code>crypto.openssl.Sys</code>, <code>crypto.openssl.Live</code></td><td><code>crypto.awslc.Sys</code>, <code>crypto.awslc.Live</code></td></tr><tr><td><code>tls.openssl.Sys</code>, <code>tls.openssl.Live</code></td><td><code>tls.awslc.Sys</code>, <code>tls.awslc.Live</code></td></tr></tbody></table>
+<p>Dependencies in <code>package.blood</code>:</p>
+<pre><code class="language-blood">deps: [
+    Dep { name: "crypto", source: .Blood },
+    Dep { name: "crypto.awslc", source: .Blood, allow_ffi: true },
+    Dep { name: "tls", source: .Blood, caps: [.Fs] },
+    Dep { name: "tls.awslc", source: .Blood, allow_ffi: true, caps: [.Fs, .Random] },
+]</code></pre>
+<p>Provide the implementations at <code>main</code> or <code>test</code>:</p>
+<pre><code class="language-blood">provide { crypto.awslc.Sys, crypto.awslc.Live, tls.awslc.Sys, tls.awslc.Live } {
+    // ...
+}</code></pre>
+<p>Then run <code>blood pkg lock</code>. The first build or test for a target downloads its native archive. For an offline build, prefetch it with <code>blood pkg fetch</code> once <code>package.lock</code> exists.</p>
+<p>Behavior to check after switching:</p>
+<ul><li><code>crypto.awslc.Live</code> supports Argon2 (Argon2d, Argon2i and Argon2id). Callers that previously expected <code>crypto.Error.Unsupported</code> now receive derived output.</li><li><code>tls.awslc.Live</code> supports both TLS 1.3 clients and servers.</li><li>AWS-LC does not implement <code>RsaPssPssSha256</code>, <code>RsaPssPssSha384</code> or <code>RsaPssPssSha512</code>. Passing one of them explicitly fails.</li><li>Targets without a published archive, such as <code>linux-*-musl</code>, <code>windows-arm64</code> and <code>wasm32-*</code>, fail when these packages are linked.</li></ul>
+<h2 id="upgrade-checklist">Upgrade checklist</h2>
+<ul><li>☐ Note the starting version and commit your work</li><li>☐ Install Blood 0.0.28</li><li>☐ Add <code>source</code> to every root <code>Grant</code> in <code>package.blood</code> and <code>workspace.blood</code></li><li>☐ Replace <code>crypto.openssl</code> and <code>tls.openssl</code> with <code>crypto.awslc</code> and <code>tls.awslc</code></li><li>☐ Replace <code>http.ClientTls</code> with <code>tls.Tls</code></li><li>☐ Provide <code>tls.Tls</code> and <code>crypto.Crypto</code>, using <code>tls.Disabled</code> where tests need no real TLS</li><li>☐ Regenerate <code>package.lock</code></li><li>☐ Preview and apply <code>blood rewrite</code>, and read its migration notes</li><li>☐ Update <code>.blood-version</code> and other external version pins by hand</li><li>☐ Run <code>blood check &amp;&amp; blood lint &amp;&amp; blood test</code> and commit the results</li></ul>
+<h2 id="faq">FAQ</h2>
+<h3 id="how-do-i-fix-grant-needs-a-field-source">How do I fix "Grant needs a field 'source'"?</h3>
+<p>Add a <code>source</code> field to every root <code>Grant</code> in <code>package.blood</code> and <code>workspace.blood</code>. For a first-party package use <code>source: .Blood</code>; for a community Git package use <code>.Git { url, path? }</code>. Then run <code>blood pkg lock</code>.</p>
+<h3 id="can-i-upgrade-directly-from-blood-0026-to-0028">Can I upgrade directly from Blood 0.0.26 to 0.0.28?</h3>
+<p>Yes. Fix the manifest for both releases, regenerate the lockfile, and run <code>blood rewrite --to 0.0.28 --from 0.0.26</code>. The rewrite includes the migrations for 0.0.27 and 0.0.28.</p>
+<h3 id="how-do-i-test-an-http-client-without-real-tls">How do I test an HTTP client without real TLS?</h3>
+<p>Wrap the test in <code>provide { tls.Disabled } { ... }</code>. This provides <code>tls.Tls</code>, and TLS connections fail with <code>TlsErrorKind.Disabled</code>.</p>
+<h3 id="does-blood-rewrite-update-blood-version">Does blood rewrite update .blood-version?</h3>
+<p>No. Update <code>.blood-version</code> and any external pins manually to <code>0.0.28</code>.</p>
+<h3 id="do-i-need-to-install-openssl-for-blood-0028">Do I need to install OpenSSL for Blood 0.0.28?</h3>
+<p>No, not for <code>crypto.awslc</code> and <code>tls.awslc</code>: they use statically linked AWS-LC and Argon2. <code>pkg/quic</code> is the exception and still uses ngtcp2 and OpenSSL.</p>
+<h2 id="kits-for-this-upgrade">Kits for this upgrade</h2>
+<ul><li><a href="https://whop.com/blueprint-kits/blood-upgrade-kit-unofficial-by-the-drunk-kraken/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=upgrade-0028&amp;utm_content=upgrade-kit" rel="noopener noreferrer">Blood Upgrade Kit</a> (USD 9): migration rules and checklists between releases.</li><li><a href="https://whop.com/checkout/plan_5ZYZEAnVZLJKb?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=upgrade-0028&amp;utm_content=ai-context" rel="noopener noreferrer">AI Context Pack</a> (USD 12): context files for coding agents that write Blood.</li><li><a href="https://whop.com/checkout/plan_LVd5EaOacVzd5?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=upgrade-0028&amp;utm_content=starter-templates" rel="noopener noreferrer">Starter Templates</a> (USD 12): ready-made Blood project templates, including an HTTP service.</li><li><a href="https://whop.com/checkout/ch_rWDsFRbvG47HJlD/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=upgrade-0028&amp;utm_content=bundle" rel="noopener noreferrer">Everything Bundle</a> (USD 29): all eight kits, also on <a href="https://blueprintkits.gumroad.com/l/yiztwj/BLOODLAUNCH?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=upgrade-0028&amp;utm_content=bundle-gumroad" rel="noopener noreferrer">Gumroad</a>.</li></ul>
+<p>Or download <a href="../../free/" rel="noopener noreferrer">AGENTS.md Lite</a> for free, with no email. If the compiler prints an error, try the <a href="../../tools/blood-error-decoder/" rel="noopener noreferrer">Blood error decoder</a>. Coming from an earlier release? See the <a href="../blood-0-0-26-upgrade-guide/" rel="noopener noreferrer">Blood 0.0.26 upgrade guide</a>.</p>
+<p>These kits are unofficial products by The Drunk Kraken. Not affiliated with Anomaly or the Blood team.</p>
+</article>
+<p class="guidecta">Migrating a larger project? See the migration kits: <a href="https://whop.com/blueprint-kits/blood-upgrade-kit-unofficial-by-the-drunk-kraken/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=upgrade-0028&amp;utm_content=footer" rel="sponsored noopener">Upgrade Kit</a> (USD 9) <span data-bloodlaunch>with code <b>BLOODLAUNCH</b> for 20% off until January 11, 2027, 23:59 (UTC-3)</span>. <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
+<div class="gcols">
+<aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/http/">http</a> <span class="note">package</span></li><li><a href="../../packages/tls/">tls</a> <span class="note">package</span></li><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
+<nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../blood-common-errors/">Common Blood errors and how to fix them</a></li><li><a href="../blood-package-manager/">The Blood package manager: blood pkg explained</a></li><li><a href="../install-blood/">How to install Blood on macOS, Linux and Windows</a></li><li><a href="../blood-0-0-26-upgrade-guide/">Blood 0.0.26 upgrade guide</a></li></ul></nav>
+</div>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.28. Not affiliated with Anomaly or the Blood team.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.28</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Blood 0.0.28 upgrade guide: Grant.source, TLS capabilities and OpenSSL → AWS-LC", "description": "How to upgrade a Blood project from 0.0.26 or 0.0.27 to 0.0.28: add Grant.source, provide tls.Tls and crypto.Crypto, use tls.Disabled in tests, and replace OpenSSL with AWS-LC.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/blood-0-0-28-upgrade-guide/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/blood-0-0-28-upgrade-guide/", "inLanguage": "en", "datePublished": "2026-12-30", "dateModified": "2026-12-30", "keywords": "blood 0.0.28 upgrade, blood migration, Grant.source, tls.Tls, tls.Disabled, crypto.awslc, tls.awslc", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I fix \"Grant needs a field 'source'\"?", "acceptedAnswer": {"@type": "Answer", "text": "Add a source field to every root Grant in package.blood and workspace.blood. For a first-party package use source: .Blood; for a community Git package use .Git { url, path? }. Then run blood pkg lock."}}, {"@type": "Question", "name": "Can I upgrade directly from Blood 0.0.26 to 0.0.28?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Fix the manifest for both releases, regenerate the lockfile, and run blood rewrite --to 0.0.28 --from 0.0.26. The rewrite includes the migrations for 0.0.27 and 0.0.28."}}, {"@type": "Question", "name": "How do I test an HTTP client without real TLS?", "acceptedAnswer": {"@type": "Answer", "text": "Wrap the test in provide { tls.Disabled } { ... }. This provides tls.Tls, and TLS connections fail with TlsErrorKind.Disabled."}}, {"@type": "Question", "name": "Does blood rewrite update .blood-version?", "acceptedAnswer": {"@type": "Answer", "text": "No. Update .blood-version and any external pins manually to 0.0.28."}}, {"@type": "Question", "name": "Do I need to install OpenSSL for Blood 0.0.28?", "acceptedAnswer": {"@type": "Answer", "text": "No, not for crypto.awslc and tls.awslc: they use statically linked AWS-LC and Argon2. pkg/quic is the exception and still uses ngtcp2 and OpenSSL."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Blood 0.0.28 upgrade guide: Grant.source, TLS capabilities and OpenSSL → AWS-LC", "item": "https://drunk-kraken.github.io/blood-harbor/guides/blood-0-0-28-upgrade-guide/"}]}</script>
+<script src="../../assets/app.js" defer></script>
+<script src="/blood-harbor/assets/measure.js" defer></script>
+</body>
+</html>

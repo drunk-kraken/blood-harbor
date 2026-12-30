@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blood Error Decoder: Paste a Compiler Error, Get the Fix (v0.0.26) · Blood Harbor</title>
-<meta name="description" content="Paste a Blood compiler error or runtime trap and get the likely cause and fix for Blood v0.0.26: let mut, Some, :: paths, imports, string +, as casts, moved parameters, missing needs, unhandled failures, overflow, bounds and UTF-8 slices. Free, runs in your browser.">
+<title>Blood Error Decoder: Paste a Compiler Error, Get the Fix (v0.0.28) · Blood Harbor</title>
+<meta name="description" content="Paste a Blood compiler error or runtime trap and get the likely cause and fix for Blood v0.0.28: let mut, Some, :: paths, imports, string +, as casts, moved parameters, missing needs, unhandled failures, overflow, bounds and UTF-8 slices. Free, runs in your browser.">
 <link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/tools/blood-error-decoder/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Blood Harbor">
-<meta property="og:title" content="Blood Error Decoder: Paste a Compiler Error, Get the Fix (v0.0.26) · Blood Harbor">
-<meta property="og:description" content="Paste a Blood compiler error or runtime trap and get the likely cause and fix for Blood v0.0.26: let mut, Some, :: paths, imports, string +, as casts, moved parameters, missing needs, unhandled failures, overflow, bounds and UTF-8 slices. Free, runs in your browser.">
+<meta property="og:title" content="Blood Error Decoder: Paste a Compiler Error, Get the Fix (v0.0.28) · Blood Harbor">
+<meta property="og:description" content="Paste a Blood compiler error or runtime trap and get the likely cause and fix for Blood v0.0.28: let mut, Some, :: paths, imports, string +, as casts, moved parameters, missing needs, unhandled failures, overflow, bounds and UTF-8 slices. Free, runs in your browser.">
 <meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/tools/blood-error-decoder/">
 <meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Blood Error Decoder: Paste a Compiler Error, Get the Fix (v0.0.26) · Blood Harbor">
-<meta name="twitter:description" content="Paste a Blood compiler error or runtime trap and get the likely cause and fix for Blood v0.0.26: let mut, Some, :: paths, imports, string +, as casts, moved parameters, missing needs, unhandled failures, overflow, bounds and UTF-8 slices. Free, runs in your browser.">
+<meta name="twitter:title" content="Blood Error Decoder: Paste a Compiler Error, Get the Fix (v0.0.28) · Blood Harbor">
+<meta name="twitter:description" content="Paste a Blood compiler error or runtime trap and get the likely cause and fix for Blood v0.0.28: let mut, Some, :: paths, imports, string +, as casts, moved parameters, missing needs, unhandled failures, overflow, bounds and UTF-8 slices. Free, runs in your browser.">
 <meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
 <meta name="theme-color" content="#00C4D6">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://abacus.jasoncameron.dev; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -37,7 +37,7 @@
 <div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Tools</a> / Blood error decoder</div>
 <article class="readme gbody">
 <h1>Blood error decoder</h1>
-<p>Paste a Blood compiler error or runtime trap and get the likely cause and the fix. The rules come from the messages printed by <strong>Blood 0.0.26</strong>, mostly habits carried over from Rust, Go or TypeScript. Everything runs in your browser: the text you paste is not sent anywhere.</p>
+<p>Paste a Blood compiler error or runtime trap and get the likely cause and the fix. The original rules come from messages printed by <strong>Blood 0.0.26</strong>, mostly habits carried over from Rust, Go or TypeScript. The decoder also recognizes migration errors checked with <strong>Blood 0.0.28</strong>; see the <a href="../../guides/blood-0-0-28-upgrade-guide/">Blood 0.0.28 upgrade guide</a>. Everything runs in your browser: the text you paste is not sent anywhere.</p>
 <label for="decoder-input"><b>Blood error message</b></label>
 <textarea id="decoder-input" rows="6" spellcheck="false" placeholder="[check] rejected unhandled_failure: `std.Overflow` is not handled here" style="display:block;width:100%;box-sizing:border-box;margin:8px 0 10px;padding:12px 14px;border:1px solid #cfd6d8;border-radius:10px;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace"></textarea>
 <p><button type="button" class="btn primary" id="decoder-run">Decode</button> <span class="note">or press Ctrl+Enter</span></p>
@@ -45,15 +45,15 @@
 <div id="decoder-out" aria-live="polite"></div>
 <style>.decoder-hit{border:1px solid #cfd6d8;border-left:4px solid #00C4D6;border-radius:10px;padding:10px 14px;margin:12px 0}.decoder-hit h3{margin:0 0 6px}.decoder-hit p{margin:0 0 8px}.decoder-hit pre{background:#0f1c1f;color:#e3eef0;border-radius:8px;padding:10px 12px;overflow:auto;font-size:13.5px;margin:0}</style>
 <h2>What it recognizes</h2>
-<p><code>let mut</code>, <code>Some</code> without the leading dot, <code>::</code> paths, <code>import</code>, <code>str</code> concatenation with <code>+</code>, <code>as</code> casts, block comments, <code>String</code>, the <code>region</code> keyword, <code>duplicate_definition</code>, <code>moved_read_param</code>, missing <code>needs</code>, <code>unhandled_failure</code>, <code>untyped_literal</code>, no project found, and the traps <code>integer_overflow</code>, <code>division_by_zero</code>, <code>bounds_check</code>, <code>utf8_boundary</code> and <code>assertion_failed</code>.</p>
+<p><code>Grant needs a field 'source'</code>, missing <code>tls.Tls</code> and <code>crypto.Crypto</code>, removed <code>http.ClientTls</code>, removed <code>crypto.openssl</code> and <code>tls.openssl</code>, an outdated <code>package.lock</code>, <code>let mut</code>, <code>Some</code> without the leading dot, <code>::</code> paths, <code>import</code>, <code>str</code> concatenation with <code>+</code>, <code>as</code> casts, block comments, <code>String</code>, the <code>region</code> keyword, <code>duplicate_definition</code>, <code>moved_read_param</code>, missing <code>needs</code>, <code>unhandled_failure</code>, <code>untyped_literal</code>, no project found, and the traps <code>integer_overflow</code>, <code>division_by_zero</code>, <code>bounds_check</code>, <code>utf8_boundary</code> and <code>assertion_failed</code>.</p>
 <h2>See also</h2>
-<ul><li><a href="../../guides/blood-common-errors/">Common Blood errors and how to fix them</a></li><li><a href="../../guides/blood-cheatsheet/">Blood cheatsheet</a></li><li><a href="../../guides/blood-ai-coding-agents/">Using Blood with AI coding agents</a></li></ul>
+<ul><li><a href="../../guides/blood-0-0-28-upgrade-guide/">Blood 0.0.28 upgrade guide</a></li><li><a href="../../guides/blood-common-errors/">Common Blood errors and how to fix them</a></li><li><a href="../../guides/blood-cheatsheet/">Blood cheatsheet</a></li><li><a href="../../guides/blood-ai-coding-agents/">Using Blood with AI coding agents</a></li></ul>
 </article>
 <p class="guidecta">Want your coding agent to avoid these errors? <a href="https://drunk-kraken.github.io/blood-harbor/free/?utm_source=harbor&amp;utm_campaign=free-push&amp;utm_content=decoder-free" rel="noopener noreferrer">Download AGENTS.md Lite</a> (free, no email). <span class="note">Unofficial, by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
 </div></div>
 </main>
-<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.26</span></div></footer>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Blood error decoder", "description": "Paste a Blood compiler error or runtime trap and get the likely cause and fix for Blood v0.0.26: let mut, Some, :: paths, imports, string +, as casts, moved parameters, missing needs, unhandled failures, overflow, bounds and UTF-8 slices. Free, runs in your browser.", "url": "https://drunk-kraken.github.io/blood-harbor/tools/blood-error-decoder/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.28</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Blood error decoder", "description": "Paste a Blood compiler error or runtime trap and get the likely cause and fix for Blood v0.0.28: let mut, Some, :: paths, imports, string +, as casts, moved parameters, missing needs, unhandled failures, overflow, bounds and UTF-8 slices. Free, runs in your browser.", "url": "https://drunk-kraken.github.io/blood-harbor/tools/blood-error-decoder/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
 <script src="../../assets/error-decoder.js" defer></script>
 <script src="../../assets/app.js" defer></script>
 <script src="/blood-harbor/assets/measure.js" defer></script>

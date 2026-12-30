@@ -37,6 +37,7 @@
 <div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / The Blood package manager: blood pkg explained</div>
 <article class="readme gbody">
 <h1 id="the-blood-package-manager-blood-pkg-explained">The Blood package manager: blood pkg explained</h1>
+<p class="note">Blood v0.0.28 is now current. This guide was written for Blood v0.0.26. To upgrade an existing project, read the <a href="../blood-0-0-28-upgrade-guide/">Blood 0.0.28 upgrade guide</a>.</p>
 <p>Blood has a package manager, <code>blood pkg</code>, but <strong>no central registry</strong>. Blood's own libraries ship with the compiler release, and community libraries are added straight from Git repositories. This guide shows both, including the capability approval that surprises most newcomers. This guide covers Blood 0.0.26.</p>
 <h2 id="the-commands">The commands</h2>
 <pre><code class="language-sh">blood pkg add csv                      # one of Blood's own packages
@@ -89,7 +90,11 @@ blood pkg why csv</code></pre>
     grants:   Grant { via: ["http", "tls"], caps: [.Fs] }
   transitive dependency 'tls.io' (via http -&gt; tls.io) requires caps: [.Fs, .Net]
     grants:   Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }</code></pre>
-<p>Nothing was changed. Add the lines it prints to <code>package.blood</code>, then run <code>blood pkg lock</code>. Capabilities are <code>.Fs</code>, <code>.Net</code>, <code>.Process</code>, <code>.Env</code>, <code>.Stdio</code>, <code>.Tty</code>, <code>.Clock</code>, <code>.Random</code>, <code>.Db</code> and <code>.Scheduler</code>.</p>
+<p>The output above was recorded on Blood 0.0.26. Since Blood 0.0.27, every Grant needs a <code>source</code> field. On Blood 0.0.28, these grants are:</p>
+<pre><code class="language-blood">Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }
+Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }
+Grant { via: ["http", "tls.io"], source: .Blood, caps: [.Fs, .Net] }</code></pre>
+<p>Nothing was changed. Add the lines it prints to <code>package.blood</code>, including <code>source</code> on every Grant, then run <code>blood pkg lock</code>. Capabilities are <code>.Fs</code>, <code>.Net</code>, <code>.Process</code>, <code>.Env</code>, <code>.Stdio</code>, <code>.Tty</code>, <code>.Clock</code>, <code>.Random</code>, <code>.Db</code> and <code>.Scheduler</code>.</p>
 <p>Packages that call C code ask for <code>allow_ffi</code>:</p>
 <pre><code class="language-text">  direct dependency 'batatui' requires allow_ffi: true (ffi (0 c_sources, 0 libs))
     flags:    --allow-ffi</code></pre>
@@ -116,7 +121,7 @@ git tag v0.1.0 &amp;&amp; git push --tags</code></pre>
 </div></div>
 
 </main>
-<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.26</span></div></footer>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.28</span></div></footer>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "The Blood package manager: blood pkg explained", "description": "How the Blood package manager works in v0.0.26: blood pkg add, remove, update and lock, first-party vs community Git packages, capability approvals, workspaces, and publishing a library without a registry.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/blood-package-manager/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/blood-package-manager/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "blood package manager, blood pkg add, blood packages, blood dependencies", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "The Blood package manager: blood pkg explained", "item": "https://drunk-kraken.github.io/blood-harbor/guides/blood-package-manager/"}]}</script>
 <script src="../../assets/app.js" defer></script>

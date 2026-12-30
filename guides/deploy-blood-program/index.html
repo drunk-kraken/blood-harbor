@@ -37,6 +37,7 @@
 <div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / How to deploy a Blood program</div>
 <article class="readme gbody">
 <h1 id="how-to-deploy-a-blood-program">How to deploy a Blood program</h1>
+<p class="note">Blood v0.0.28 is now current. This guide was written for Blood v0.0.26. To upgrade an existing project, read the <a href="../blood-0-0-28-upgrade-guide/">Blood 0.0.28 upgrade guide</a>.</p>
 <p>Blood compiles to native binaries and WebAssembly, so deployment looks like any compiled language: build a release binary, copy it to the server or into a container, or serve a <code>.wasm</code> file from a static host. This guide covers Blood v0.0.26. The sample sizes below were measured on Linux x86-64 and can vary between projects and releases.</p>
 <h2 id="build-a-release-binary">Build a release binary</h2>
 <pre><code class="language-sh">blood build -o ./app --release</code></pre>
@@ -66,7 +67,7 @@
 blood test
 blood lint
 blood build -o ./app --release</code></pre>
-<p>Pin the compiler with <code>blood toolchain use 0.0.26</code> so CI uses the same version as your machine. In CI there is no terminal to confirm a toolchain download, so set <code>BLOOD_TOOLCHAIN_AUTO=1</code> or install the version in the workflow.</p>
+<p>Pin the compiler with <code>blood toolchain use 0.0.28</code> so CI uses the same version as your machine. In CI there is no terminal to confirm a toolchain download, so set <code>BLOOD_TOOLCHAIN_AUTO=1</code> or install the version in the workflow.</p>
 <h2 id="before-you-ship">Before you ship</h2>
 <p>Blood is pre-alpha. Its own package list warns that its cryptography and TLS packages, and anything built on them such as <code>jwt</code>, are unaudited and not for production.</p>
 <h2 id="see-also">See also</h2>
@@ -81,7 +82,7 @@ blood build -o ./app --release</code></pre>
 </div></div>
 
 </main>
-<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.26</span></div></footer>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.28</span></div></footer>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to deploy a Blood program", "description": "Deploy a Blood program (v0.0.26): build optimized release binaries, measure sizes, target WebAssembly, cross-compile, and ship with Docker, Fly.io or a static host using tested templates.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/deploy-blood-program/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/deploy-blood-program/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "deploy blood program, blood release build, blood webassembly, blood docker", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "How to deploy a Blood program", "item": "https://drunk-kraken.github.io/blood-harbor/guides/deploy-blood-program/"}]}</script>
 <script src="../../assets/app.js" defer></script>

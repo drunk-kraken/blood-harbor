@@ -102,7 +102,7 @@
       var a = event.target && event.target.closest ? event.target.closest("a[href][download]") : null;
       if (!a) return;
       var u = new URL(a.href, location.href);
-      if (u.origin === location.origin && u.pathname === "/blood-harbor/downloads/blood-agents-lite-v0.0.26.zip") hit("clicks", "free");
+      if (u.origin === location.origin && (u.pathname === "/blood-harbor/downloads/blood-agents-lite-v0.0.28.zip" || u.pathname === "/blood-harbor/downloads/blood-agents-lite-v0.0.26.zip")) hit("clicks", "free");
     } catch (e) {}
   }
   document.addEventListener("click", freeDownload, true);
