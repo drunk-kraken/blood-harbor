@@ -91,6 +91,21 @@
         return link;
       }
     }
+    // AI Prompts product: keep attribution on its own checkouts.
+    var promptsPath = link.u.pathname.replace(/\/$/, "");
+    var promptsPaths = ["/checkout/ch_abYkgiufeDGjIU5", "/checkout/ch_NyGizGq4GOzqfXY", "/checkout/ch_ZXOFzQknfLmQIkx", "/checkout/ch_SEeBNZnP10tFpQh", "/checkout/ch_WdbQSWmvmhr2AYq", "/checkout/ch_gcQ6U2LhZkAMDSd", "/checkout/ch_q3IcFkC4mvSovGt"];
+    var promptsByChannel = {"x": "https://whop.com/checkout/ch_abYkgiufeDGjIU5/", "devto": "https://whop.com/checkout/ch_NyGizGq4GOzqfXY/", "hashnode": "https://whop.com/checkout/ch_ZXOFzQknfLmQIkx/", "harbor": "https://whop.com/checkout/ch_SEeBNZnP10tFpQh/", "newsletters": "https://whop.com/checkout/ch_WdbQSWmvmhr2AYq/", "discord": "https://whop.com/checkout/ch_gcQ6U2LhZkAMDSd/", "reddit": "https://whop.com/checkout/ch_q3IcFkC4mvSovGt/"};
+    if ((link.u.hostname === "whop.com" || link.u.hostname === "www.whop.com") &&
+        (promptsPaths.indexOf(promptsPath) !== -1 ||
+         promptsPath === "/checkout/plan_pWVXW5CES3M8G" ||
+         promptsPath === "/blueprint-kits/ai-prompts-for-everyday-blood-scripts-unofficial-by-the-drunk-kraken")) {
+      var promptsChannel = acquisition.channel === "x-growth" ? "x" : acquisition.channel;
+      if (Object.prototype.hasOwnProperty.call(promptsByChannel, promptsChannel)) {
+        link.u = new URL(promptsByChannel[promptsChannel]);
+        link.a.href = promptsByChannel[promptsChannel];
+        return link;
+      }
+    }
     link.u.searchParams.set("utm_source", acquisition.channel);
     link.u.searchParams.set("utm_campaign", "blood-ene");
     var medium = {x:"social","x-growth":"social",devto:"article",hashnode:"article",harbor:"article",discord:"community",newsletters:"newsletter",reddit:"community",quora:"community"};
@@ -166,6 +181,9 @@
         var curious = ["/checkout/ch_5Yhft6DFyFtiAzN", "/checkout/ch_0727aTloF7mQtHM", "/checkout/ch_NGxrqk2ABbtTqYa", "/checkout/ch_Dh0KlxyMve5whlX", "/checkout/ch_fbLTR1KHHDjhNgw", "/checkout/ch_GxzBSNujTOmFQAU", "/checkout/ch_UmrtRKKyNxUUw8p"];
         if (curious.indexOf(path) !== -1 || path === "/checkout/plan_qkks8tOzr3D2a" ||
             path === "/blueprint-kits/blood-for-the-curious-10-everyday-scripts-unofficial-by-the-drunk-kraken") hit("clicks", "curious");
+        var prompts = ["/checkout/ch_abYkgiufeDGjIU5", "/checkout/ch_NyGizGq4GOzqfXY", "/checkout/ch_ZXOFzQknfLmQIkx", "/checkout/ch_SEeBNZnP10tFpQh", "/checkout/ch_WdbQSWmvmhr2AYq", "/checkout/ch_gcQ6U2LhZkAMDSd", "/checkout/ch_q3IcFkC4mvSovGt"];
+        if (prompts.indexOf(path) !== -1 || path === "/checkout/plan_pWVXW5CES3M8G" ||
+            path === "/blueprint-kits/ai-prompts-for-everyday-blood-scripts-unofficial-by-the-drunk-kraken") hit("clicks", "prompts");
       }
     } catch (e) {}
   }

@@ -38,6 +38,12 @@
       "price": "USD 5",
       "note": "A beginner guide for curious people with no programming background: install Blood 0.0.28, your first program, and 10 everyday scripts, each a copy-paste template with a step-by-step tutorial. Unofficial, by The Drunk Kraken.",
       "url": "https://whop.com/checkout/ch_Dh0KlxyMve5whlX/"
+    },
+    {
+      "name": "AI Prompts for Everyday Blood Scripts",
+      "price": "USD 5",
+      "note": "A starter prompt plus 20 copy-paste prompts that get an AI assistant to write small everyday Blood scripts, 3 helper prompts to fix and explain code, a one-page cheat sheet, and 10 reference scripts tested with Blood 0.0.28. For curious beginners. Blood is pre-alpha. Unofficial, by The Drunk Kraken.",
+      "url": "https://whop.com/checkout/ch_SEeBNZnP10tFpQh/"
     }
   ]
 }
