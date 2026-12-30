@@ -755,6 +755,8 @@ FREE_PUSH_HOME = '<div class="wrap"><aside class="free-push" data-free-push="har
 FREE_PUSH_KITS = '<aside class="free-push" data-free-push="harbor-free-01" style="margin:18px auto;max-width:920px;padding:14px 18px;border:1px solid #9fdde4;border-left:5px solid #00C4D6;border-radius:12px;background:#eefbfc;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;text-align:left;margin:18px 0"><span><b>Free: AGENTS.md Lite for Blood v0.0.28.</b> Rules that stop coding agents from writing Blood that does not compile. Direct download, no email. <span class="note">by The Drunk Kraken</span></span><a class="btn primary" href="https://drunk-kraken.github.io/blood-harbor/free/?utm_source=harbor&amp;utm_campaign=free-push&amp;utm_content=harbor-free-01" rel="noopener noreferrer">Get the free download</a></aside>'
 DECODER_TOOL_CARD = '<div class="panel" data-tool="blood-error-decoder" style="margin:14px 0;padding:14px 18px;border:1px solid #cfd6d8;border-radius:12px"><b>Blood error decoder</b> <span class="pill fp">By The Drunk Kraken</span><p style="margin:6px 0 10px">Paste a Blood compiler error or runtime trap and get the likely cause and the fix, for Blood v0.0.28. Runs in your browser.</p><a class="btn primary" href="blood-error-decoder/">Open the decoder</a></div>'
 
+GUIDE_BANNER_HOME = '<div class="wrap"><aside class="start-here" data-guide-banner="home" aria-label="Free beginner guides" style="margin:18px auto 0;max-width:920px;padding:14px 18px;border:1px solid #d8dfe0;border-left:5px solid #111314;border-radius:12px;background:#fafbfb;color:#111314;text-align:left">Boring task? Try a free guide: <a href="https://drunk-kraken.github.io/blood-harbor/guides/batch-rename-photos/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=harbor-guide-12">rename photos</a>, <a href="https://drunk-kraken.github.io/blood-harbor/guides/count-words-in-a-text-file/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=harbor-guide-13">count words</a>, <a href="https://drunk-kraken.github.io/blood-harbor/guides/random-dinner-generator/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=harbor-guide-14">pick dinner</a>. Blood is pre-alpha (0.0.28).</aside></div>'
+
 def build():
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
@@ -811,6 +813,7 @@ def build():
 <div class="stats"><span class="stat"><i></i><b>{len(packages)}</b> packages</span><span class="stat"><i></i><b>{n_fp}</b> first-party</span><span class="stat"><i></i><b>{n_com}</b> community</span><span class="stat"><i></i><b>{len(live_spaces)}</b> playable Spaces</span></div>
 </div></section>
 {START_HERE_HOME}
+{GUIDE_BANNER_HOME}
 {FREE_PUSH_HOME}
 <div class="wrap"><p class="note"><b>Updated for Blood 0.0.28.</b> <a href="guides/blood-0-0-28-upgrade-guide/">Read the Blood 0.0.28 upgrade guide →</a></p></div>
 <section class="block"><div class="wrap">
