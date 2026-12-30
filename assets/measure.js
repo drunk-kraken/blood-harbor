@@ -141,7 +141,10 @@
   var beginnerPages = {
     "/blood-harbor/start": "start",
     "/blood-harbor/guides/your-first-blood-script": "guide-first-script",
-    "/blood-harbor/guides/automate-a-boring-task-with-blood": "guide-organize"
+    "/blood-harbor/guides/automate-a-boring-task-with-blood": "guide-organize",
+    "/blood-harbor/guides/batch-rename-photos": "guide-rename-photos",
+    "/blood-harbor/guides/count-words-in-a-text-file": "guide-word-count",
+    "/blood-harbor/guides/random-dinner-generator": "guide-dinner-picker"
   };
   try {
     var beginnerPage = location.pathname.replace(/index\.html$/, "").replace(/\/$/, "");
