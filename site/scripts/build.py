@@ -421,9 +421,18 @@ def space_card(s, depth):
 COMMUNITY_NOTE = '<div class="panel cnote"><b>Community-submitted.</b> Review the code before running.</div>'
 SPONSOR_NOTE = "Sponsored · by The Drunk Kraken"
 
+def kit_slot(k, slot):
+    """Give the MCP kit a distinct UTM content value for each placement."""
+    if k["name"] != "Blood MCP Server Kit 0.0.28":
+        return k
+    k = dict(k)
+    k["url"] = re.sub(r"utm_content=[^&]*", "utm_content=" + slot, k["url"])
+    return k
+
 def sponsor_slots(kits, depth):
     cards = []
     for k in kits:
+        k = kit_slot(k, "home-sponsor" if depth == 0 else "tools-sponsor")
         extra = '<p class="code" data-bloodlaunch>USD 23.20 with code <b>BLOODLAUNCH</b> (20% off) until January 11, 2027, 23:59 (UTC-3).</p>' if k["name"] == "Everything Bundle" else ""
         label = "Claim it free" if k["price"].lower() == "free" else "Board now"
         cards.append(f'<a class="sponsor{" hl" if k.get("highlight") else ""}" href="{esc(k["url"])}" rel="noopener noreferrer sponsored"><span class="sl">{SPONSOR_NOTE}</span><span class="sn">{esc(k["name"])}</span><span class="sp">{esc(k["price"])}</span>{extra}<span class="sc">{label} →</span></a>')
@@ -526,10 +535,11 @@ def store_links(text, is_html=False):
             "/blueprint-kits/blood-everything-bundle-unofficial-by-the-drunk-kraken",
             "/checkout/ch_rWDsFRbvG47HJlD"))
         params=urllib.parse.parse_qsl(u.query,keep_blank_values=True)
-        if dict(params).get("utm_campaign")=="upgrade-0028":
-            # Preserve the dedicated campaign used by the 0.0.28 upgrade guide.
+        campaign=dict(params).get("utm_campaign")
+        if campaign in ("upgrade-0028","mcp-0028"):
+            # Preserve dedicated campaigns used by the 0.0.28 upgrade guide and the MCP kit.
             query=[(k,v) for k,v in params if k not in ("utm_source","utm_medium","utm_campaign","ref")]
-            query=[("utm_source","harbor"),("utm_medium","article"),("utm_campaign","upgrade-0028")]+query
+            query=[("utm_source","harbor"),("utm_medium","article"),("utm_campaign",campaign)]+query
             if bundle:
                 path="/checkout/ch_rWDsFRbvG47HJlD/"
             out=urllib.parse.urlunsplit((u.scheme,u.netloc,path,urllib.parse.urlencode(query),u.fragment))
@@ -811,7 +821,7 @@ def build():
 {(lambda gs: ('<section class="block"><div class="wrap"><div class="shead"><h2>Guides <small>unofficial guides for Blood ' + BLOOD_VERSION + ' and earlier releases</small></h2><a class="more" href="guides/">All guides →</a></div><div class="grid g3">' + ''.join(f'<article class="card gcard"><h3><a href="guides/{esc(g["slug"])}/">{esc(g.get("h1") or g["title"])}</a></h3><p>{esc(g.get("summary") or g["description"])}</p></article>' for g in gs[:6]) + '</div></div></section>') if gs else '')(load_guides())}
 <section class="block"><div class="wrap">
 <div class="shead"><h2>Kits <small>by The Drunk Kraken</small></h2><a class="more" href="kits/">All kits →</a></div>
-<div class="grid g4">{''.join(kit_card(k) for k in kits)}</div>
+<div class="grid g4">{''.join(kit_card(kit_slot(k, "home")) for k in kits)}</div>
 </div></section>
 <section class="block"><div class="wrap">
 <div class="shead"><h2>Tools <small>the tool exchange</small></h2><a class="more" href="tools/">All tools →</a></div>

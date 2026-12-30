@@ -22,6 +22,12 @@
       "url": "https://whop.com/checkout/plan_5ZYZEAnVZLJKb?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene"
     },
     {
+      "name": "Blood MCP Server Kit 0.0.28",
+      "price": "USD 15",
+      "note": "Five MCP templates: a stdio notes server, a Streamable HTTP server with sessions, a client, an offline OAuth metadata helper, and a tasks server. 39 tests pass on Blood 0.0.28 (Linux x86-64). Local development use: in-memory data, HTTP on loopback only without authentication. Unofficial, by The Drunk Kraken.",
+      "url": "https://whop.com/checkout/plan_gh0AaouKjThRD?utm_source=harbor&utm_medium=article&utm_campaign=mcp-0028&utm_content=kits"
+    },
+    {
       "name": "AGENTS.md Lite",
       "price": "Free",
       "note": "A free AGENTS.md for Blood projects. Direct download, no email needed.",

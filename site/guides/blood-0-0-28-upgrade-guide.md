@@ -25,7 +25,7 @@ Blood 0.0.27 and 0.0.28 both came out on December 30, 2026. To move a project fr
 - **TLS and crypto are explicit capabilities.** HTTP, gRPC, PostgreSQL, Redis and JWT now declare `needs { tls.Tls }` or `needs { crypto.Crypto }`. You choose the implementation at `main` or in a `test`.
 - **`http.ClientTls` was removed.** Use `tls.Tls` and provide a `tls.Tls` layer instead.
 - **Every root `Grant` needs a `source` field**, in both `package.blood` and `workspace.blood`. The value is `.Blood` or `.Git { url, path? }`, matching the dependency's source. Without it, the compiler reports `Grant needs a field 'source'`.
-- **Eight new MCP packages:** `pkg/mcp/client`, `pkg/mcp/http`, `pkg/mcp/oauth`, `pkg/mcp/process`, `pkg/mcp/skills`, `pkg/mcp/events`, `pkg/mcp/tasks` and `pkg/mcp/testing`.
+- **Eight new MCP packages:** `pkg/mcp/client`, `pkg/mcp/http`, `pkg/mcp/oauth`, `pkg/mcp/process`, `pkg/mcp/skills`, `pkg/mcp/events`, `pkg/mcp/tasks` and `pkg/mcp/testing`. If you are building MCP servers in Blood, the [Blood MCP Server Kit 0.0.28](https://whop.com/checkout/plan_gh0AaouKjThRD?utm_source=harbor&utm_medium=article&utm_campaign=mcp-0028&utm_content=upgrade-guide) (USD 15, unofficial, by The Drunk Kraken) has five templates for stdio and Streamable HTTP servers, a client, offline OAuth metadata and tasks.
 - Other 0.0.27 changes include stricter ownership checks and new restrictions on `provide` layers used with `fork`. Read the release notes if your project uses either.
 
 ## What changed in Blood 0.0.28
