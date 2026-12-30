@@ -2,7 +2,7 @@
   "use strict";
   var endpoint = "https://abacus.jasoncameron.dev/hit/drunk-kraken.github.io/";
   var aliases = {
-    x: "x", devto: "devto", hashnode: "hashnode",
+    x: "x", "x-growth": "x-growth", devto: "devto", hashnode: "hashnode",
     harbor: "harbor", bloodharbor: "harbor", bloodbyexample: "harbor", brimstone: "harbor",
     discord: "discord", "blood-discord": "discord",
     newsletters: "newsletters", newsletter: "newsletters", "state-of-blood": "newsletters", stateofblood: "newsletters",
@@ -78,7 +78,7 @@
     }
     link.u.searchParams.set("utm_source", acquisition.channel);
     link.u.searchParams.set("utm_campaign", "blood-ene");
-    var medium = {x:"social",devto:"article",hashnode:"article",harbor:"article",discord:"community",newsletters:"newsletter",reddit:"community",quora:"community"};
+    var medium = {x:"social","x-growth":"social",devto:"article",hashnode:"article",harbor:"article",discord:"community",newsletters:"newsletter",reddit:"community",quora:"community"};
     link.u.searchParams.set("utm_medium", medium[acquisition.channel] || "article");
     if (acquisition.content) link.u.searchParams.set("utm_content", acquisition.content);
     else link.u.searchParams.delete("utm_content");
