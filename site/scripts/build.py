@@ -462,8 +462,6 @@ def kit_card(k):
     if bundle:
         label = "Get the bundle"
     code = '<p class="code" data-bloodlaunch>USD 23.20 with code <b>BLOODLAUNCH</b> (20% off) until January 11, 2027, 23:59 (UTC-3).</p>' if bundle else ""
-    if k["name"] == "AI Prompts for Everyday Blood Scripts":
-        code = '<p class="code" data-bloodlaunch>USD 7.20 with code <b>BLOODLAUNCH</b> (20% off) until January 11, 2027, 23:59 (UTC-3).</p>'
     rel = "sponsored noopener" if k["price"].lower() != "free" else "noopener noreferrer"
     alt = f""" <a class="btn " href="{esc(k['alt_url'])}" rel="sponsored noopener">{esc(k['alt_label'])}</a>""" if k.get("alt_url") else ""
     return f"""<article class="kit{hl}"><h3>{esc(k['name'])}</h3><div class="price">{esc(k['price'])}</div><p>{esc(k['note'])}</p>{code}<a class="btn {btn}" href="{esc(k['url'])}" rel="{rel}">{label}</a>{alt}</article>"""
