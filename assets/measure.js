@@ -64,6 +64,21 @@
   function attribute(event) {
     var link = storeLink(event);
     if (!link || !acquisition) return link;
+    // Beginner product: keep attribution on its own checkouts.
+    var curiousPath = link.u.pathname.replace(/\/$/, "");
+    var curiousPaths = ["/checkout/ch_5Yhft6DFyFtiAzN", "/checkout/ch_0727aTloF7mQtHM", "/checkout/ch_NGxrqk2ABbtTqYa", "/checkout/ch_Dh0KlxyMve5whlX", "/checkout/ch_fbLTR1KHHDjhNgw", "/checkout/ch_GxzBSNujTOmFQAU", "/checkout/ch_UmrtRKKyNxUUw8p"];
+    var curiousByChannel = {"x": "https://whop.com/checkout/ch_5Yhft6DFyFtiAzN/", "devto": "https://whop.com/checkout/ch_0727aTloF7mQtHM/", "hashnode": "https://whop.com/checkout/ch_NGxrqk2ABbtTqYa/", "harbor": "https://whop.com/checkout/ch_Dh0KlxyMve5whlX/", "newsletters": "https://whop.com/checkout/ch_fbLTR1KHHDjhNgw/", "discord": "https://whop.com/checkout/ch_GxzBSNujTOmFQAU/", "reddit": "https://whop.com/checkout/ch_UmrtRKKyNxUUw8p/"};
+    if ((link.u.hostname === "whop.com" || link.u.hostname === "www.whop.com") &&
+        (curiousPaths.indexOf(curiousPath) !== -1 ||
+         curiousPath === "/checkout/plan_qkks8tOzr3D2a" ||
+         curiousPath === "/blueprint-kits/blood-for-the-curious-10-everyday-scripts-unofficial-by-the-drunk-kraken")) {
+      var curiousChannel = acquisition.channel === "x-growth" ? "x" : acquisition.channel;
+      if (Object.prototype.hasOwnProperty.call(curiousByChannel, curiousChannel)) {
+        link.u = new URL(curiousByChannel[curiousChannel]);
+        link.a.href = curiousByChannel[curiousChannel];
+        return link;
+      }
+    }
     var checkouts = checkoutPaths;
     if ((link.u.hostname === "whop.com" || link.u.hostname === "www.whop.com") &&
         (checkouts.indexOf(link.u.pathname.replace(/\/$/, "")) !== -1 ||
@@ -121,5 +136,36 @@
   document.addEventListener("click", gumroadClick, true);
   document.addEventListener("auxclick", function (event) {
     if (event.button === 1) gumroadClick(event);
+  }, true);
+  // Beginner section counters, separate from acquisition-channel counters.
+  var beginnerPages = {
+    "/blood-harbor/start": "start",
+    "/blood-harbor/guides/your-first-blood-script": "guide-first-script",
+    "/blood-harbor/guides/automate-a-boring-task-with-blood": "guide-organize"
+  };
+  try {
+    var beginnerPage = location.pathname.replace(/index\.html$/, "").replace(/\/$/, "");
+    if (Object.prototype.hasOwnProperty.call(beginnerPages, beginnerPage)) hit("visits", beginnerPages[beginnerPage]);
+  } catch (e) {}
+  function beginnerClick(event) {
+    try {
+      var a = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+      if (!a) return;
+      var u = new URL(a.href, location.href);
+      if (u.origin === location.origin && u.pathname === "/blood-harbor/downloads/blood-beginner-templates-v0.0.28.zip") {
+        hit("clicks", "beginner-templates");
+        return;
+      }
+      if (u.hostname === "whop.com" || u.hostname === "www.whop.com") {
+        var path = u.pathname.replace(/\/$/, "");
+        var curious = ["/checkout/ch_5Yhft6DFyFtiAzN", "/checkout/ch_0727aTloF7mQtHM", "/checkout/ch_NGxrqk2ABbtTqYa", "/checkout/ch_Dh0KlxyMve5whlX", "/checkout/ch_fbLTR1KHHDjhNgw", "/checkout/ch_GxzBSNujTOmFQAU", "/checkout/ch_UmrtRKKyNxUUw8p"];
+        if (curious.indexOf(path) !== -1 || path === "/checkout/plan_qkks8tOzr3D2a" ||
+            path === "/blueprint-kits/blood-for-the-curious-10-everyday-scripts-unofficial-by-the-drunk-kraken") hit("clicks", "curious");
+      }
+    } catch (e) {}
+  }
+  document.addEventListener("click", beginnerClick, true);
+  document.addEventListener("auxclick", function (event) {
+    if (event.button === 1) beginnerClick(event);
   }, true);
 })();
