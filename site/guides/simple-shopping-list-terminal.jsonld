@@ -1,0 +1,93 @@
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "Make a simple shopping list in the terminal",
+    "description": "Create a simple shopping list saved in a text file. Add items, mark them as bought, and clear the list with a script you can copy.",
+    "url": "https://drunk-kraken.github.io/blood-harbor/guides/simple-shopping-list-terminal/",
+    "step": [
+      {
+        "@type": "HowToStep",
+        "position": 1,
+        "name": "Install Blood",
+        "text": "Check for Clang, install Blood with the official installer, and check blood --version."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 2,
+        "name": "Create the project",
+        "text": "Run blood new shopping and cd shopping."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 3,
+        "name": "Paste the script",
+        "text": "Replace the contents of main.blood with the script on this page, match package.blood, and save."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 4,
+        "name": "Add items",
+        "text": "Run blood run -- add brown rice. The script saves the list in shopping.txt."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 5,
+        "name": "Mark items as bought",
+        "text": "Run blood run -- bought 1 to mark the first item as bought."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 6,
+        "name": "Clear the list",
+        "text": "Run blood run -- clear, then blood run -- clear yes to empty the whole list."
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Where is the shopping list saved?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "In shopping.txt, in the same folder as main.blood. It's a plain text file on your computer."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I use it on my phone at the store?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The script itself runs on your computer. You can copy the contents of shopping.txt into a note on your phone before you go."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What happens if I type a number that isn't in the list?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The script asks you to choose a number from your list and leaves the list as it was."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I undo clearing the list?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Clearing empties the whole list. If you want to keep an old list, copy shopping.txt somewhere else before running blood run -- clear yes."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does clearing leave the shopping.txt file in the folder?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. The file stays, but it becomes empty. You can start a new list right away with blood run -- add."
+        }
+      }
+    ]
+  }
+]

@@ -9,7 +9,7 @@ keyword: batch rename photos
 summary: Rename a folder of photos to tidy numbered names like holiday-01.jpg with a small script an AI can write for you. Preview first, step by step.
 cta: Blood for the Curious
 cta_text: Want more everyday scripts, each with a step-by-step tutorial?
-related: count-words-in-a-text-file, random-dinner-generator, your-first-blood-script
+related: count-words-in-a-text-file, random-dinner-generator, sum-by-category-csv, simple-shopping-list-terminal
 ---
 
 # Batch rename photos with a script an AI writes for you
@@ -233,4 +233,4 @@ If you liked this one, [Blood for the Curious: 10 Everyday Scripts](https://whop
 
 New to all this? The [Start here](https://drunk-kraken.github.io/blood-harbor/start/) page explains what Blood is. [Your first Blood script](https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/) walks through installing and running a tiny hello script. [Automate a boring task](https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/) sorts a downloads folder by file type.
 
-More everyday tasks: [count words in a text file](../count-words-in-a-text-file/), [random dinner generator](../random-dinner-generator/).
+More everyday tasks: [count words in a text file](https://drunk-kraken.github.io/blood-harbor/guides/count-words-in-a-text-file/), [sum by category from a CSV](https://drunk-kraken.github.io/blood-harbor/guides/sum-by-category-csv/), [random dinner generator](https://drunk-kraken.github.io/blood-harbor/guides/random-dinner-generator/), [make a shopping list in the terminal](https://drunk-kraken.github.io/blood-harbor/guides/simple-shopping-list-terminal/).

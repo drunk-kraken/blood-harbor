@@ -1,0 +1,87 @@
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "Sum by category from a CSV file with a small script",
+    "description": "Sum values by category from a simple two-column CSV file. Copy a small script or ask an AI to write one, then run it step by step.",
+    "url": "https://drunk-kraken.github.io/blood-harbor/guides/sum-by-category-csv/",
+    "step": [
+      {
+        "@type": "HowToStep",
+        "position": 1,
+        "name": "Install Blood",
+        "text": "Check for Clang, install Blood with the official installer, and check blood --version."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 2,
+        "name": "Create the project",
+        "text": "Run blood new categories and cd categories."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 3,
+        "name": "Paste the script",
+        "text": "Replace the contents of main.blood with the script on this page, match package.blood, and save."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 4,
+        "name": "Create your CSV file",
+        "text": "Create data.csv with two columns, category,value, using whole numbers."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 5,
+        "name": "Run it",
+        "text": "Run blood run to see the total for each category."
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Can I use decimals or currency symbols?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. This script accepts whole numbers from 0 to 1000000000. It ignores rows with values like 4.5 or $12 and tells you which line it ignored."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Will it work if a category contains a comma?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. The script splits each row at commas and expects exactly two columns, even if the comma is inside quotes. Rename the category or remove the comma first."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does the script change my CSV file?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. It reads the file and prints the totals on the screen."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I save the totals to a file?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. On macOS or Linux, run blood run > totals.txt in the project folder. The terminal writes what the script prints into totals.txt. Check the run without > first if you want to see the output."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need to know Blood?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Copy the script and change the data file. You can ask an AI assistant for changes using the prompt on this page."
+        }
+      }
+    ]
+  }
+]
