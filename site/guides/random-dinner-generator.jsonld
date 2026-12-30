@@ -1,0 +1,79 @@
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "Random dinner generator: let a small script pick tonight's meal",
+    "description": "Can't decide what to eat tonight? A small script picks a random dinner from your own list. Copy it or ask an AI to write it. Step by step.",
+    "url": "https://drunk-kraken.github.io/blood-harbor/guides/random-dinner-generator/",
+    "step": [
+      {
+        "@type": "HowToStep",
+        "position": 1,
+        "name": "Install Blood",
+        "text": "Check for Clang, install Blood with the official installer, and check blood --version."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 2,
+        "name": "Create the project",
+        "text": "Run blood new dinner and cd dinner."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 3,
+        "name": "Paste the script",
+        "text": "Replace the contents of main.blood with the script on this page and save."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 4,
+        "name": "Write your dinner list",
+        "text": "Create ideas.txt in the same folder, with one dinner idea per line."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 5,
+        "name": "Run it",
+        "text": "Run blood run to pick one dinner, or blood run -- 3 to see three ideas."
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Will it pick the same dinner twice in a row?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It can. Each run picks at random, so repeats happen. Run it again if you don't like the answer."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can it suggest more than one idea?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Run blood run -- 3 and it shows three different ideas from your list."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I use it for lunch or for choosing a movie?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. The script just picks lines from ideas.txt, so you can put anything in that file, one option per line."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need to know how to program?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Copy the script, write your own list in ideas.txt, and run it."
+        }
+      }
+    ]
+  }
+]

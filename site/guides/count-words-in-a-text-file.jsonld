@@ -1,0 +1,79 @@
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "Count words in a text file with a small script",
+    "description": "Count the words and lines in any text file with a small script you can copy or ask an AI to write. Step by step for people new to the terminal.",
+    "url": "https://drunk-kraken.github.io/blood-harbor/guides/count-words-in-a-text-file/",
+    "step": [
+      {
+        "@type": "HowToStep",
+        "position": 1,
+        "name": "Install Blood",
+        "text": "Check for Clang, install Blood with the official installer, and check blood --version."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 2,
+        "name": "Create the project",
+        "text": "Run blood new word-count and cd word-count."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 3,
+        "name": "Paste the script",
+        "text": "Replace the contents of main.blood with the script on this page and save."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 4,
+        "name": "Add a text file",
+        "text": "Put a text file called notes.txt in the same folder, or use your own file."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 5,
+        "name": "Run it",
+        "text": "Run blood run, or blood run -- myfile.txt to count another file."
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does it count words the same way as my word processor?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Not always. This script counts groups of characters separated by spaces or line breaks. A word processor may count hyphenated words or numbers differently, so small differences are normal."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I count a file that is somewhere else on my computer?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Give the path after blood run --, for example blood run -- ../Documents/essay.txt."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What if the file name has spaces?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Put quotes around it, like blood run -- \"my essay.txt\"."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need to know how to program?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Copy the script, run it, and change the file name. If you want to change how it counts, give the prompt on this page to an AI assistant."
+        }
+      }
+    ]
+  }
+]

@@ -325,7 +325,7 @@ def enrich(p):
     return p
 
 # ---------------------------------------------------------------- templates
-def layout(title, body, depth=0, active="", desc="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.", path="", head_extra="", og_type="website"):
+def layout(title, body, depth=0, active="", desc="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.", path="", head_extra="", og_type="website", document_head=""):
     b = "../" * depth
     def nav(href, label, key):
         return f'<a href="{b}{href}"' + (' class="on"' if key == active else '') + f'>{label}</a>'
@@ -352,7 +352,7 @@ def layout(title, body, depth=0, active="", desc="Blood Harbor: an unofficial Hu
 <meta name="twitter:image" content="{SITE}assets/og.png">
 <meta name="theme-color" content="#00C4D6">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://abacus.jasoncameron.dev; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta name="referrer" content="no-referrer">
+{document_head}<meta name="referrer" content="no-referrer">
 <meta name="google-site-verification" content="6n0Ryf3kp8wU8vuQN5fY_y-T42qb36aWbQ-V0dilXWU" />
 <link rel="icon" href="{b}assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{b}assets/style.css">
@@ -696,6 +696,11 @@ def build_guides(packages, tools, kits):
                 plain = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", answer.strip()).replace(chr(96), "").replace("**", "")
                 entities.append({"@type": "Question", "name": question.strip(), "acceptedAnswer": {"@type": "Answer", "text": plain}})
             extra_ld = jsonld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": entities})
+        document_head = ""
+        custom_ld = os.path.join(GUIDES, slug + ".jsonld")
+        if os.path.isfile(custom_ld):
+            with open(custom_ld, encoding="utf-8") as f:
+                document_head = "".join(jsonld(obj) for obj in json.load(f))
         gv = g.get("version") or "v0.0.26"
         if gv != BLOOD_VERSION:
             note = f'<p class="note">Blood {BLOOD_VERSION} is now current. This guide was written for Blood {esc(gv)}. To upgrade an existing project, read the <a href="../blood-0-0-28-upgrade-guide/">Blood 0.0.28 upgrade guide</a>.</p>'
@@ -714,7 +719,7 @@ def build_guides(packages, tools, kits):
 <p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood {gv}. Not affiliated with Anomaly or the Blood team.</p>
 </div></div>
 """
-        write(path + "index.html", layout(g["title"], body, 2, "guides", desc=g["description"], path=path, head_extra=jsonld(ld) + extra_ld + jsonld(crumbs), og_type="article"))
+        write(path + "index.html", layout(g["title"], body, 2, "guides", desc=g["description"], path=path, head_extra=jsonld(ld) + extra_ld + jsonld(crumbs), og_type="article", document_head=document_head))
         urls.append(path)
     cards = "".join(
         f'<article class="card gcard"><h3><a href="{esc(g["slug"])}/">{esc(g.get("h1") or g["title"])}</a></h3><p>{esc(g.get("summary") or g["description"])}</p></article>'
