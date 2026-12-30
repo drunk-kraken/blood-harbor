@@ -454,7 +454,8 @@ def kit_card(k):
         label = "Get the bundle"
     code = '<p class="code" data-bloodlaunch>USD 23.20 with code <b>BLOODLAUNCH</b> (20% off) until January 11, 2027, 23:59 (UTC-3).</p>' if bundle else ""
     rel = "sponsored noopener" if k["price"].lower() != "free" else "noopener noreferrer"
-    return f"""<article class="kit{hl}"><h3>{esc(k['name'])}</h3><div class="price">{esc(k['price'])}</div><p>{esc(k['note'])}</p>{code}<a class="btn {btn}" href="{esc(k['url'])}" rel="{rel}">{label}</a></article>"""
+    alt = f""" <a class="btn " href="{esc(k['alt_url'])}" rel="sponsored noopener">{esc(k['alt_label'])}</a>""" if k.get("alt_url") else ""
+    return f"""<article class="kit{hl}"><h3>{esc(k['name'])}</h3><div class="price">{esc(k['price'])}</div><p>{esc(k['note'])}</p>{code}<a class="btn {btn}" href="{esc(k['url'])}" rel="{rel}">{label}</a>{alt}</article>"""
 
 # ---------------------------------------------------------------- affiliates
 AFFILIATE_DISCLOSURE = "Some links are sponsored/affiliate; they support this free index."
@@ -709,6 +710,10 @@ def build():
         shutil.rmtree(OUT)
     os.makedirs(OUT)
     shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(OUT, "assets"))
+    # Hand-written static pages and downloads (e.g. the free AGENTS.md Lite download page).
+    static_dir = os.path.join(ROOT, "static")
+    if os.path.isdir(static_dir):
+        shutil.copytree(static_dir, OUT, dirs_exist_ok=True)
     pk = load("packages.json")
     packages = pk["packages"]
     cats = categories()

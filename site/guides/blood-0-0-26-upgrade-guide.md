@@ -145,7 +145,7 @@ The [Blood Upgrade Kit on Whop](https://whop.com/blueprint-kits/blood-upgrade-ki
 
 ## Take some loot from the crew
 
-- **Free:** start with [AGENTS.md Lite](https://whop.com/checkout/plan_YLwKF7F8r0CVO?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene), no doubloons required.
+- **Free:** start with [AGENTS.md Lite](https://drunk-kraken.github.io/blood-harbor/free/), no doubloons required.
 - **Everything Bundle:** get it on [Gumroad](https://blueprintkits.gumroad.com/l/yiztwj?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene) or find it on [Whop](https://whop.com/blueprint-kits/?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene). Use code **BLOODLAUNCH** for **20% off until January 11, 2027**.
 
 These kits are unofficial products by The Drunk Kraken, not affiliated with Anomaly.

@@ -5,7 +5,9 @@
       "price": "USD 29",
       "note": "Eight kits for Blood v0.0.26: AI Context Pack, Starter Templates, Recipes cookbook, the Rust, Go and TypeScript guides, the Upgrade Kit, and the Bloodshot + Blood Web AI Context Pack. USD 74 if bought separately.",
       "url": "https://whop.com/checkout/ch_rWDsFRbvG47HJlD/",
-      "highlight": true
+      "highlight": true,
+      "alt_url": "https://blueprintkits.gumroad.com/l/yiztwj/BLOODLAUNCH?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene&utm_content=kits",
+      "alt_label": "Or on Gumroad, discount applied"
     },
     {
       "name": "Starter Templates",
@@ -22,8 +24,8 @@
     {
       "name": "AGENTS.md Lite",
       "price": "Free",
-      "note": "A free AGENTS.md for Blood projects. Take it, no strings.",
-      "url": "https://whop.com/checkout/plan_YLwKF7F8r0CVO?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene"
+      "note": "A free AGENTS.md for Blood projects. Direct download, no email needed.",
+      "url": "https://drunk-kraken.github.io/blood-harbor/free/"
     }
   ]
 }
