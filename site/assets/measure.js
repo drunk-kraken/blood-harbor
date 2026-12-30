@@ -109,4 +109,17 @@
   document.addEventListener("auxclick", function (event) {
     if (event.button === 1) freeDownload(event);
   }, true);
+  // Count clicks on Gumroad links separately (clicks-gumroad-<date>), without blocking navigation.
+  function gumroadClick(event) {
+    try {
+      var a = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+      if (!a) return;
+      var u = new URL(a.href, location.href);
+      if (u.hostname === "blueprintkits.gumroad.com") hit("clicks", "gumroad");
+    } catch (e) {}
+  }
+  document.addEventListener("click", gumroadClick, true);
+  document.addEventListener("auxclick", function (event) {
+    if (event.button === 1) gumroadClick(event);
+  }, true);
 })();

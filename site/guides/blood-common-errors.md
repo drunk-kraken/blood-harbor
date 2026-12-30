@@ -121,6 +121,7 @@ From `blood guide traps`:
 
 ## See also
 
+- [Blood error decoder](../../tools/blood-error-decoder/): paste an error and get the fix
 - [Blood cheatsheet](../blood-cheatsheet/)
 - [Blood vs Rust](../blood-vs-rust/)
 - [Blood and AI coding agents](../blood-ai-coding-agents/)

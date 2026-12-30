@@ -682,6 +682,7 @@ def build_guides(packages, tools, kits):
     cards = "".join(
         f'<article class="card gcard"><h3><a href="{esc(g["slug"])}/">{esc(g.get("h1") or g["title"])}</a></h3><p>{esc(g.get("summary") or g["description"])}</p></article>'
         for g in guides)
+    cards += '<article class="card gcard"><h3><a href="../tools/blood-error-decoder/">Blood error decoder</a></h3><p>Paste a Blood compiler error or runtime trap and get the likely cause and the fix.</p></article>'
     ld = {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
@@ -705,6 +706,10 @@ def build_guides(packages, tools, kits):
     return urls
 
 # ---------------------------------------------------------------- pages
+FREE_PUSH_HOME = '<div class="wrap"><aside class="free-push" data-free-push="harbor-free-01" style="margin:18px auto;max-width:920px;padding:14px 18px;border:1px solid #9fdde4;border-left:5px solid #00C4D6;border-radius:12px;background:#eefbfc;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;text-align:left"><span><b>Free: AGENTS.md Lite for Blood v0.0.26.</b> Rules that stop coding agents from writing Blood that does not compile. Direct download, no email. <span class="note">by The Drunk Kraken</span></span><a class="btn primary" href="https://drunk-kraken.github.io/blood-harbor/free/?utm_source=harbor&amp;utm_campaign=free-push&amp;utm_content=harbor-free-01" rel="noopener noreferrer">Get the free download</a></aside></div>'
+FREE_PUSH_KITS = '<aside class="free-push" data-free-push="harbor-free-01" style="margin:18px auto;max-width:920px;padding:14px 18px;border:1px solid #9fdde4;border-left:5px solid #00C4D6;border-radius:12px;background:#eefbfc;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;text-align:left;margin:18px 0"><span><b>Free: AGENTS.md Lite for Blood v0.0.26.</b> Rules that stop coding agents from writing Blood that does not compile. Direct download, no email. <span class="note">by The Drunk Kraken</span></span><a class="btn primary" href="https://drunk-kraken.github.io/blood-harbor/free/?utm_source=harbor&amp;utm_campaign=free-push&amp;utm_content=harbor-free-01" rel="noopener noreferrer">Get the free download</a></aside>'
+DECODER_TOOL_CARD = '<div class="panel" data-tool="blood-error-decoder" style="margin:14px 0;padding:14px 18px;border:1px solid #cfd6d8;border-radius:12px"><b>Blood error decoder</b> <span class="pill fp">By The Drunk Kraken</span><p style="margin:6px 0 10px">Paste a Blood compiler error or runtime trap and get the likely cause and the fix, for Blood v0.0.26. Runs in your browser.</p><a class="btn primary" href="blood-error-decoder/">Open the decoder</a></div>'
+
 def build():
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
@@ -738,6 +743,7 @@ def build():
             {"type": "Page", "name": "Submit", "description": "Add a package or Space", "href": "submit/"},
             {"type": "Page", "name": "Guides", "description": "Unofficial Blood guides: install, hello world, comparisons, packages, editors, errors, deploy, cheatsheet, AI agents", "href": "guides/"}]
     idx += [{"type": "Guide", "name": g.get("h1") or g["title"], "description": g.get("summary") or g["description"], "href": f"guides/{g['slug']}/"} for g in load_guides()]
+    idx += [{"type": "Tool", "name": "Blood error decoder", "description": "Paste a Blood compiler error or runtime trap and get the likely cause and the fix, for Blood v0.0.26.", "href": "tools/blood-error-decoder/"}]
     write("search.json", json.dumps(idx, ensure_ascii=False))
     pub = [{k: p.get(k) for k in ("name", "kind", "description", "license", "repo", "install", "ref", "path", "category", "stars", "updated")} for p in packages]
     os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
@@ -759,6 +765,7 @@ def build():
 <kbd>/</kbd><div id="hero-results" class="drop hidden" role="listbox"></div></form>
 <div class="stats"><span class="stat"><i></i><b>{len(packages)}</b> packages</span><span class="stat"><i></i><b>{n_fp}</b> first-party</span><span class="stat"><i></i><b>{n_com}</b> community</span><span class="stat"><i></i><b>{len(live_spaces)}</b> playable Spaces</span></div>
 </div></section>
+{FREE_PUSH_HOME}
 <section class="block"><div class="wrap">
 <div class="shead"><h2>Featured Spaces <small>playable in the browser</small></h2><a class="more" href="spaces/">All Spaces →</a></div>
 <div class="grid g3">{''.join(space_card(s, 0) for s in featured)}</div>
@@ -896,6 +903,7 @@ def build():
 <div class="page"><div class="wrap">
 <h1>Kits</h1>
 <p class="lead">Ready-made Blood material from The Drunk Kraken, for when you would rather sail than rig the ship. Unofficial, checked against Blood {BLOOD_VERSION}.</p>
+{FREE_PUSH_KITS}
 <div class="grid g4">{''.join(kit_card(k) for k in kits)}</div>
 <p class="note" style="margin-top:18px">{SPONSOR_NOTE}. Checkout is handled by Whop. Prices in US dollars. <span data-bloodlaunch>Everything Bundle: USD 23.20 with code <b>BLOODLAUNCH</b> (20% off) until January 11, 2027, 23:59 (UTC-3).</span></p>
 </div></div>
@@ -908,6 +916,7 @@ def build():
 <div class="page"><div class="wrap">
 <h1>Tools</h1>
 <p class="lead">The Blood tool exchange. Docs generators, package search, deploy templates, editor snippets and command-line helpers, each linked from its author's own repository at a pinned tag or commit.</p>
+{DECODER_TOOL_CARD}
 <div class="panel exchange"><b>How the exchange works.</b> Anyone can submit a tool by pull request or with the <a href="{tool_issue}" rel="noopener noreferrer">issue form</a>, linking their own repository with a pinned tag or commit. Blood Harbor only indexes and links: we never host binaries and never run submitted code in CI. Every submission is reviewed by hand before it is merged. Community-submitted entries are marked; review the code before running.</div>
 <div class="shead" style="margin-top:26px"><h2>By The Drunk Kraken</h2></div>
 <div class="grid g3">{''.join(tool_card(t, 1) for t in tools if t.get("kind") != "community")}</div>
@@ -948,7 +957,7 @@ def build():
     write(".nojekyll", "")
     # Google Search Console ownership verification file (site root)
     write("google3fed241355a4b282.html", "google-site-verification: google3fed241355a4b282.html")
-    urls = ["", "packages/", "spaces/", "tools/", "examples/", "kits/", "submit/"] + [f"packages/{p['name']}/" for p in packages] + [f"spaces/{s['id']}/" for s in spaces if s.get("embed") and s.get("status") == "live"] + guide_urls
+    urls = ["", "packages/", "spaces/", "tools/", "examples/", "kits/", "submit/"] + [f"packages/{p['name']}/" for p in packages] + [f"spaces/{s['id']}/" for s in spaces if s.get("embed") and s.get("status") == "live"] + guide_urls + ["tools/blood-error-decoder/"]
     write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "sitemap.xml\n")
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     summary = {"packages": len(packages), "first_party": n_fp, "community": n_com, "spaces": len(spaces), "live_spaces": len(live_spaces), "missing_repos": missing, "no_readme": no_readme}
