@@ -34,10 +34,10 @@
   expirePromo();
   document.addEventListener("DOMContentLoaded", expirePromo);
 
-  function hit(event) {
+  function hit(event, counterChannel) {
     if (location.hostname !== "drunk-kraken.github.io") return;
     var day = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
-    fetch(endpoint + event + "-" + channel + "-" + day, {
+    fetch(endpoint + event + "-" + (counterChannel || channel) + "-" + day, {
       method: "GET", keepalive: true, credentials: "omit", referrerPolicy: "no-referrer"
     }).catch(function () {});
   }
@@ -94,5 +94,19 @@
   }, true);
   document.addEventListener("auxclick", function (event) {
     if (event.button === 1 && attribute(event)) hit("clicks");
+  }, true);
+  // Count free ZIP downloads separately, regardless of acquisition channel.
+  function freeDownload(event) {
+    try {
+      if (location.pathname !== "/blood-harbor/free/" && location.pathname !== "/blood-harbor/free/index.html" && location.pathname !== "/blood-harbor/free") return;
+      var a = event.target && event.target.closest ? event.target.closest("a[href][download]") : null;
+      if (!a) return;
+      var u = new URL(a.href, location.href);
+      if (u.origin === location.origin && u.pathname === "/blood-harbor/downloads/blood-agents-lite-v0.0.26.zip") hit("clicks", "free");
+    } catch (e) {}
+  }
+  document.addEventListener("click", freeDownload, true);
+  document.addEventListener("auxclick", function (event) {
+    if (event.button === 1) freeDownload(event);
   }, true);
 })();
