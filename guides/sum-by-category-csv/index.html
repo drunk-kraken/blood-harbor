@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sum by Category in a CSV File with a Small Script</title>
+<meta name="description" content="Sum values by category from a simple two-column CSV file. Copy a small script or ask an AI to write one, then run it step by step.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/sum-by-category-csv/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Sum by Category in a CSV File with a Small Script">
+<meta property="og:description" content="Sum values by category from a simple two-column CSV file. Copy a small script or ask an AI to write one, then run it step by step.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/sum-by-category-csv/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sum by Category in a CSV File with a Small Script">
+<meta name="twitter:description" content="Sum values by category from a simple two-column CSV file. Copy a small script or ask an AI to write one, then run it step by step.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://abacus.jasoncameron.dev; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Sum by category from a CSV file with a small script", "description": "Sum values by category from a simple two-column CSV file. Copy a small script or ask an AI to write one, then run it step by step.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/sum-by-category-csv/", "step": [{"@type": "HowToStep", "position": 1, "name": "Install Blood", "text": "Check for Clang, install Blood with the official installer, and check blood --version."}, {"@type": "HowToStep", "position": 2, "name": "Create the project", "text": "Run blood new categories and cd categories."}, {"@type": "HowToStep", "position": 3, "name": "Paste the script", "text": "Replace the contents of main.blood with the script on this page, match package.blood, and save."}, {"@type": "HowToStep", "position": 4, "name": "Create your CSV file", "text": "Create data.csv with two columns, category,value, using whole numbers."}, {"@type": "HowToStep", "position": 5, "name": "Run it", "text": "Run blood run to see the total for each category."}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I use decimals or currency symbols?", "acceptedAnswer": {"@type": "Answer", "text": "No. This script accepts whole numbers from 0 to 1000000000. It ignores rows with values like 4.5 or $12 and tells you which line it ignored."}}, {"@type": "Question", "name": "Will it work if a category contains a comma?", "acceptedAnswer": {"@type": "Answer", "text": "No. The script splits each row at commas and expects exactly two columns, even if the comma is inside quotes. Rename the category or remove the comma first."}}, {"@type": "Question", "name": "Does the script change my CSV file?", "acceptedAnswer": {"@type": "Answer", "text": "No. It reads the file and prints the totals on the screen."}}, {"@type": "Question", "name": "Can I save the totals to a file?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. On macOS or Linux, run blood run > totals.txt in the project folder. The terminal writes what the script prints into totals.txt. Check the run without > first if you want to see the output."}}, {"@type": "Question", "name": "Do I need to know Blood?", "acceptedAnswer": {"@type": "Answer", "text": "No. Copy the script and change the data file. You can ask an AI assistant for changes using the prompt on this page."}}]}</script>
+<meta name="referrer" content="no-referrer">
+<meta name="google-site-verification" content="6n0Ryf3kp8wU8vuQN5fY_y-T42qb36aWbQ-V0dilXWU" />
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../start/">Start here</a><a href="../../packages/">Packages</a><a href="../../spaces/">Spaces</a><a href="../../tools/">Tools</a><a href="../../examples/">Examples</a><a href="../../guides/" class="on">Guides</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap guide">
+<div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / Sum by category from a CSV file with a small script</div>
+<article class="readme gbody">
+<h1 id="sum-by-category-from-a-csv-file-with-a-small-script">Sum by category from a CSV file with a small script</h1>
+<p>You have a list, and the same categories keep coming up. Food, 120. Transport, 45. Food again, 80. To sum by category, you could go through every row with a calculator, or let a small script do it. It also works for sales, items in a pantry, or hours spent on different activities.</p>
+<p>Copy the script below, or paste the prompt further down into an AI assistant and ask it to write one. The script is written in Blood. Unofficial, by The Drunk Kraken.</p>
+<blockquote><p><strong>Heads up: Blood is pre-alpha.</strong> The version used here is 0.0.28. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with <code>blood --version</code>.</p></blockquote>
+<p>This page assumes you've barely used a terminal. <a href="https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/" rel="noopener noreferrer">Your first Blood script</a> shows you how to open one and run a very small script.</p>
+<p>Checked with Blood 0.0.28 on Linux.</p>
+<h2 id="step-1-install-blood">Step 1: install Blood</h2>
+<p>Skip this if Blood already runs on your computer.</p>
+<p>First check for Clang, a helper program Blood uses to build your scripts:</p>
+<pre><code class="language-sh">clang --version</code></pre>
+<p>If it says "command not found", install it. On macOS run <code>xcode-select --install</code> and accept the popup. On Ubuntu or WSL run <code>sudo apt install clang</code>.</p>
+<p>Then install Blood:</p>
+<pre><code class="language-sh">curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh &amp;&amp; sh install.sh
+export PATH="$HOME/.blood/bin:$PATH"
+blood --version</code></pre>
+<p>You should see <code>blood 0.0.28</code> or newer. If you see <code>blood: command not found</code>, run the <code>export PATH</code> line again. The longer version is in <a href="https://drunk-kraken.github.io/blood-harbor/guides/install-blood/" rel="noopener noreferrer">how to install Blood</a>.</p>
+<p>On Windows, Blood is experimental. The easiest path is WSL (Windows Subsystem for Linux), using the Ubuntu terminal.</p>
+<h2 id="step-2-create-the-project">Step 2: create the project</h2>
+<pre><code class="language-sh">blood new categories
+cd categories</code></pre>
+<p>The first command creates a folder called <code>categories</code>. The second takes you inside it.</p>
+<h2 id="step-3-paste-the-script">Step 3: paste the script</h2>
+<p>Open <code>main.blood</code> in a plain text editor, delete what's there, and paste this:</p>
+<pre><code class="language-blood">// Sum whole numbers by category from a two-column CSV. Unofficial, by The Drunk Kraken.
+// data.csv looks like:
+// category,value
+// Food,120
+namespace categories
+
+pub fn summarize(input: str) -&gt; str {
+    let groups: Map&lt;str, u64&gt; = Map.new()
+    let warnings = ""
+    let line_number: u64 = 0
+
+    for raw in input.lines() {
+        line_number += 1
+        let row = raw.trim()
+        if row.is_empty() { continue }
+        if line_number == 1 &amp;&amp; std.text.ascii_lower_str(row.replace(" ", "")) == "category,value" { continue }
+
+        let fields = row.split(",")
+        if fields.len() != 2 {
+            warnings.push("Line $line_number ignored: use two columns, category,value.\n")
+            continue
+        }
+        let label = std.text.ascii_lower_str(fields[0].trim())
+        let value = std.num.parse_u64(fields[1].trim()) ?? 1000000001
+        if label.is_empty() || value &gt; 1000000000 {
+            warnings.push("Line $line_number ignored: use a category and a whole number from 0 to 1000000000.\n")
+            continue
+        }
+        let previous = groups.lookup(label) ?? 0
+        if previous + value &gt; 1000000000000 {
+            warnings.push("Line $line_number ignored: category total is too large.\n")
+            continue
+        }
+        groups.insert(label, previous + value)
+    }
+
+    let labels: Vec&lt;str&gt; = []
+    for key in groups.keys_view() {
+        labels.push(key.clone())
+    }
+    labels.sort()
+
+    let report = warnings.clone()
+    if labels.is_empty() {
+        report.push("No valid rows found in the file.\n")
+    } else {
+        for label in labels {
+            let sum = groups.lookup(label) ?? 0
+            report.push("$label -&gt; $sum\n")
+        }
+    }
+    report
+}
+
+pub fn main() -&gt; u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let options = std.os.args()
+    let filename = if options.is_empty() { "data.csv" } else { options[0].clone() }
+    try {
+        let input = std.sys.Fs.read_text(filename)?
+        std.sys.Stdio.write_out(summarize(input))?
+        0
+    } catch {
+        _ =&gt; {
+            std.sys.Stdio.eprintln("Could not open $filename. Put the file next to main.blood and check its name.")
+            1
+        }
+    }
+}
+
+test "combines and sorts categories" {
+    let sample = "category,value\nFood,120\nTransport,45\nfood,30\n"
+    assert summarize(sample) == "food -&gt; 150\ntransport -&gt; 45\n"
+}
+
+test "reports invalid values" {
+    assert summarize("Food,$$12\n") == "Line 1 ignored: use a category and a whole number from 0 to 1000000000.\nNo valid rows found in the file.\n"
+    assert summarize("") == "No valid rows found in the file.\n"
+}</code></pre>
+<p>Save the file. Then open <code>package.blood</code> in the same folder and make it match this:</p>
+<pre><code class="language-text">Package {
+    name: "categories"
+    version: "0.1.0"
+    entry: "categories.main"
+    toolchain: "0.0.28"
+}</code></pre>
+<h2 id="step-4-create-your-csv-file">Step 4: create your CSV file</h2>
+<p>In the same folder, create <code>data.csv</code> with two columns: the category, then a whole number.</p>
+<pre><code class="language-text">category,value
+Food,120
+Transport,45
+Food,80
+Transport,15
+Books,25</code></pre>
+<p>The first line is the header. You can leave it out; the script only skips it if it says <code>category,value</code>.</p>
+<h2 id="step-5-run-it">Step 5: run it</h2>
+<pre><code class="language-sh">blood run</code></pre>
+<p>Blood 0.0.28 prints the categories in alphabetical order:</p>
+<pre><code class="language-text">books -&gt; 25
+food -&gt; 200
+transport -&gt; 60</code></pre>
+<p>Capital letters don't matter for English category names: Food and food are added together.</p>
+<p>To use another file, add its name after <code>blood run --</code>. For example, with a <code>sales.csv</code> containing <code>Books,4</code>, <code>Games,2</code> and <code>books,3</code> on separate lines:</p>
+<pre><code class="language-text">$ blood run -- sales.csv
+books -&gt; 7
+games -&gt; 2</code></pre>
+<h2 id="change-one-thing">Change one thing</h2>
+<p>Replace the rows in <code>data.csv</code> with your own data, save, and run <code>blood run</code>. You don't need to edit the script.</p>
+<h2 id="ask-an-ai-to-write-it-for-you">Ask an AI to write it for you</h2>
+<p>Give an AI coding assistant this prompt. If it can read files, point it to <code>AGENTS.md</code>, the rules file that <code>blood new</code> puts in the project. AI models have seen little Blood and sometimes write code from other languages.</p>
+<pre><code class="language-text">Write a small script in the Blood programming language, version 0.0.28.
+Task: read a CSV with two columns, category and value, and print the total for each category.
+Example input:
+category,value
+Food,120
+Transport,45
+Food,80
+Rules:
+- Read data.csv, or another file if I run: blood run -- sales.csv
+- The header category,value is optional.
+- Accept whole numbers only.
+- Treat uppercase and lowercase English category names as the same.
+- Sort the categories alphabetically.
+- Ignore invalid rows and print the line number of each one.
+- If the file is missing, print a short friendly message.
+Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.</code></pre>
+<p>Try any script an AI gives you on the small example above first, so you know what the answer should be.</p>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<ul><li><code>blood: command not found</code>: the terminal cannot find Blood. Run <code>export PATH="$HOME/.blood/bin:$PATH"</code> and try again.</li><li><code>no Blood workspace or package found</code>: you are not inside the script folder. Use <code>cd</code> to go in, and check with <code>ls</code> that you see <code>main.blood</code>.</li><li><code>Line ... ignored</code>: the script skipped that row. Check that the row has exactly two columns and that the value is a whole number, like <code>Food,120</code>.</li><li><code>Could not open data.csv. Put the file next to main.blood and check its name.</code>: the file is missing or has another name. Run <code>ls</code> to see the files in the folder.</li><li>Red error text after you edited the file: Blood points at the line and often suggests a fix. Undo your last change, save, and run again.</li><li>A newer Blood refuses the code: run <code>blood toolchain install 0.0.28</code>, since <code>package.blood</code> asks for that version.</li></ul>
+<p>Still stuck? Paste the error message into the <a href="https://drunk-kraken.github.io/blood-harbor/tools/blood-error-decoder/" rel="noopener noreferrer">Blood error decoder</a>. It explains the likely cause and the fix in plain words.</p>
+<h2 id="faq">FAQ</h2>
+<p><strong>Can I use decimals or currency symbols?</strong> No. This script accepts whole numbers from 0 to 1000000000. It ignores rows with values like 4.5 or $12 and tells you which line it ignored.</p>
+<p><strong>Will it work if a category contains a comma?</strong> No. The script splits each row at commas and expects exactly two columns, even if the comma is inside quotes. Rename the category or remove the comma first.</p>
+<p><strong>Does the script change my CSV file?</strong> No. It reads the file and prints the totals on the screen.</p>
+<p><strong>Can I save the totals to a file?</strong> Yes. On macOS or Linux, run blood run &gt; totals.txt in the project folder. The terminal writes what the script prints into totals.txt. Check the run without &gt; first if you want to see the output.</p>
+<p><strong>Do I need to know Blood?</strong> No. Copy the script and change the data file. You can ask an AI assistant for changes using the prompt on this page.</p>
+<h2 id="get-the-free-templates">Get the free templates</h2>
+<p>The script on this page is free to copy. If you want ready-made project folders, the <a href="https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.28.zip" rel="noopener noreferrer">free beginner templates</a> have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.28.</p>
+<p>If you want 10 more ready-made scripts, <a href="https://whop.com/checkout/ch_Dh0KlxyMve5whlX/" rel="noopener noreferrer">Blood for the Curious: 10 Everyday Scripts</a> is a separate collection, and each script comes with a step-by-step tutorial. It costs USD 5. Unofficial, by The Drunk Kraken.</p>
+<h2 id="more-beginner-guides">More beginner guides</h2>
+<p>New to all this? The <a href="https://drunk-kraken.github.io/blood-harbor/start/" rel="noopener noreferrer">Start here</a> page explains what Blood is. <a href="https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/" rel="noopener noreferrer">Your first Blood script</a> walks through installing and running a tiny hello script. <a href="https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/" rel="noopener noreferrer">Automate a boring task</a> sorts a downloads folder by file type.</p>
+<p>More everyday tasks: <a href="https://drunk-kraken.github.io/blood-harbor/guides/batch-rename-photos/" rel="noopener noreferrer">batch rename photos</a>, <a href="https://drunk-kraken.github.io/blood-harbor/guides/count-words-in-a-text-file/" rel="noopener noreferrer">count words in a text file</a>, <a href="https://drunk-kraken.github.io/blood-harbor/guides/random-dinner-generator/" rel="noopener noreferrer">random dinner generator</a>, <a href="https://drunk-kraken.github.io/blood-harbor/guides/simple-shopping-list-terminal/" rel="noopener noreferrer">make a shopping list in the terminal</a>.</p>
+</article>
+<p class="guidecta">Want more everyday scripts, each with a step-by-step tutorial? <a href="https://whop.com/checkout/ch_Dh0KlxyMve5whlX/" rel="sponsored noopener">Blood for the Curious</a> (USD 5). <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
+<div class="gcols">
+<aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
+<nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../batch-rename-photos/">Batch rename photos with a script an AI writes for you</a></li><li><a href="../count-words-in-a-text-file/">Count words in a text file with a small script</a></li><li><a href="../random-dinner-generator/">Random dinner generator: let a small script pick tonight&#x27;s meal</a></li><li><a href="../simple-shopping-list-terminal/">Make a simple shopping list in the terminal</a></li></ul></nav>
+</div>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.28. Not affiliated with Anomaly or the Blood team.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.28</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Sum by category from a CSV file with a small script", "description": "Sum values by category from a simple two-column CSV file. Copy a small script or ask an AI to write one, then run it step by step.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/sum-by-category-csv/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/sum-by-category-csv/", "inLanguage": "en", "datePublished": "2026-12-30", "dateModified": "2026-12-30", "keywords": "sum by category", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Sum by category from a CSV file with a small script", "item": "https://drunk-kraken.github.io/blood-harbor/guides/sum-by-category-csv/"}]}</script>
+<script src="../../assets/app.js" defer></script>
+<script src="/blood-harbor/assets/measure.js" defer></script>
+</body>
+</html>

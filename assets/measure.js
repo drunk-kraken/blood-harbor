@@ -144,7 +144,9 @@
     "/blood-harbor/guides/automate-a-boring-task-with-blood": "guide-organize",
     "/blood-harbor/guides/batch-rename-photos": "guide-rename-photos",
     "/blood-harbor/guides/count-words-in-a-text-file": "guide-word-count",
-    "/blood-harbor/guides/random-dinner-generator": "guide-dinner-picker"
+    "/blood-harbor/guides/random-dinner-generator": "guide-dinner-picker",
+    "/blood-harbor/guides/sum-by-category-csv": "guide-sum-by-category",
+    "/blood-harbor/guides/simple-shopping-list-terminal": "guide-shopping-list"
   };
   try {
     var beginnerPage = location.pathname.replace(/index\.html$/, "").replace(/\/$/, "");

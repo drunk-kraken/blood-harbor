@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make a Simple Shopping List in the Terminal</title>
+<meta name="description" content="Create a simple shopping list saved in a text file. Add items, mark them as bought, and clear the list with a script you can copy.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/simple-shopping-list-terminal/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Make a Simple Shopping List in the Terminal">
+<meta property="og:description" content="Create a simple shopping list saved in a text file. Add items, mark them as bought, and clear the list with a script you can copy.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/simple-shopping-list-terminal/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Make a Simple Shopping List in the Terminal">
+<meta name="twitter:description" content="Create a simple shopping list saved in a text file. Add items, mark them as bought, and clear the list with a script you can copy.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://abacus.jasoncameron.dev; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Make a simple shopping list in the terminal", "description": "Create a simple shopping list saved in a text file. Add items, mark them as bought, and clear the list with a script you can copy.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/simple-shopping-list-terminal/", "step": [{"@type": "HowToStep", "position": 1, "name": "Install Blood", "text": "Check for Clang, install Blood with the official installer, and check blood --version."}, {"@type": "HowToStep", "position": 2, "name": "Create the project", "text": "Run blood new shopping and cd shopping."}, {"@type": "HowToStep", "position": 3, "name": "Paste the script", "text": "Replace the contents of main.blood with the script on this page, match package.blood, and save."}, {"@type": "HowToStep", "position": 4, "name": "Add items", "text": "Run blood run -- add brown rice. The script saves the list in shopping.txt."}, {"@type": "HowToStep", "position": 5, "name": "Mark items as bought", "text": "Run blood run -- bought 1 to mark the first item as bought."}, {"@type": "HowToStep", "position": 6, "name": "Clear the list", "text": "Run blood run -- clear, then blood run -- clear yes to empty the whole list."}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Where is the shopping list saved?", "acceptedAnswer": {"@type": "Answer", "text": "In shopping.txt, in the same folder as main.blood. It's a plain text file on your computer."}}, {"@type": "Question", "name": "Can I use it on my phone at the store?", "acceptedAnswer": {"@type": "Answer", "text": "The script itself runs on your computer. You can copy the contents of shopping.txt into a note on your phone before you go."}}, {"@type": "Question", "name": "What happens if I type a number that isn't in the list?", "acceptedAnswer": {"@type": "Answer", "text": "The script asks you to choose a number from your list and leaves the list as it was."}}, {"@type": "Question", "name": "Can I undo clearing the list?", "acceptedAnswer": {"@type": "Answer", "text": "No. Clearing empties the whole list. If you want to keep an old list, copy shopping.txt somewhere else before running blood run -- clear yes."}}, {"@type": "Question", "name": "Does clearing leave the shopping.txt file in the folder?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The file stays, but it becomes empty. You can start a new list right away with blood run -- add."}}]}</script>
+<meta name="referrer" content="no-referrer">
+<meta name="google-site-verification" content="6n0Ryf3kp8wU8vuQN5fY_y-T42qb36aWbQ-V0dilXWU" />
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../start/">Start here</a><a href="../../packages/">Packages</a><a href="../../spaces/">Spaces</a><a href="../../tools/">Tools</a><a href="../../examples/">Examples</a><a href="../../guides/" class="on">Guides</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap guide">
+<div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / Make a simple shopping list in the terminal</div>
+<article class="readme gbody">
+<h1 id="make-a-simple-shopping-list-in-the-terminal">Make a simple shopping list in the terminal</h1>
+<p>You're out of milk. Then you remember you need brown rice. Write it down before you forget, and cross it off when it goes into your basket. This small script keeps a simple shopping list in a text file, and you manage it by typing short commands in the terminal.</p>
+<p>Copy the script below, or paste the prompt further down into an AI assistant and ask it to write one. The script is written in Blood. Unofficial, by The Drunk Kraken.</p>
+<blockquote><p><strong>Heads up: Blood is pre-alpha.</strong> The version used here is 0.0.28. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with <code>blood --version</code>.</p></blockquote>
+<p>If you've never used a terminal, start with <a href="https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/" rel="noopener noreferrer">your first Blood script</a>.</p>
+<p>Checked with Blood 0.0.28 on Linux.</p>
+<h2 id="step-1-install-blood">Step 1: install Blood</h2>
+<p>Skip this if Blood already runs on your computer.</p>
+<p>First check for Clang, a helper program Blood uses to build your scripts:</p>
+<pre><code class="language-sh">clang --version</code></pre>
+<p>If it says "command not found", install it. On macOS run <code>xcode-select --install</code> and accept the popup. On Ubuntu or WSL run <code>sudo apt install clang</code>.</p>
+<p>Then install Blood:</p>
+<pre><code class="language-sh">curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh &amp;&amp; sh install.sh
+export PATH="$HOME/.blood/bin:$PATH"
+blood --version</code></pre>
+<p>You should see <code>blood 0.0.28</code> or newer. If you see <code>blood: command not found</code>, run the <code>export PATH</code> line again. The longer version is in <a href="https://drunk-kraken.github.io/blood-harbor/guides/install-blood/" rel="noopener noreferrer">how to install Blood</a>.</p>
+<p>On Windows, Blood is experimental. The easiest path is WSL (Windows Subsystem for Linux), using the Ubuntu terminal.</p>
+<h2 id="step-2-create-the-project">Step 2: create the project</h2>
+<pre><code class="language-sh">blood new shopping
+cd shopping</code></pre>
+<p><code>blood new shopping</code> creates the project folder, and <code>cd shopping</code> takes you inside it.</p>
+<h2 id="step-3-paste-the-script">Step 3: paste the script</h2>
+<p>Open <code>main.blood</code> in a plain text editor, delete what's there, and paste this:</p>
+<pre><code class="language-blood">// A shopping list kept in shopping.txt. Unofficial, by The Drunk Kraken.
+// Commands: add &lt;item&gt;, bought &lt;number&gt;, clear
+namespace shopping
+
+pub struct Entry {
+    item: str
+    purchased: bool
+}
+
+pub fn decode(saved: str) -&gt; Vec&lt;Entry&gt; {
+    let entries: Vec&lt;Entry&gt; = []
+    for raw in saved.lines() {
+        let line = raw.trim()
+        if line.starts_with("BOUGHT | ") {
+            entries.push(Entry { item: line[9..line.len()].clone(), purchased: true })
+        } else if line.starts_with("NEED | ") {
+            entries.push(Entry { item: line[7..line.len()].clone(), purchased: false })
+        } else if !line.is_empty() {
+            entries.push(Entry { item: line, purchased: false })
+        }
+    }
+    entries
+}
+
+pub fn encode(entries: Vec&lt;Entry&gt;) -&gt; str {
+    let saved = ""
+    for e in entries {
+        let label = if e.purchased { "BOUGHT" } else { "NEED" }
+        let name = e.item.clone()
+        saved.push("$label | $name\n")
+    }
+    saved
+}
+
+pub fn describe(entries: Vec&lt;Entry&gt;) -&gt; str {
+    if entries.is_empty() { return "Your shopping list is empty.\n" }
+    let screen = ""
+    for i in 0..entries.len() {
+        let number = i + 1
+        let name = entries[i].item.clone()
+        let state = if entries[i].purchased { "bought" } else { "need to buy" }
+        screen.push("$number) $name ($state)\n")
+    }
+    screen
+}
+
+pub fn main() -&gt; u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let file = "shopping.txt"
+    let words = std.os.args()
+    try {
+        let saved = if std.sys.Fs.exists(file)? { std.sys.Fs.read_text(file)? } else { "" }
+        let entries = decode(saved)
+        if words.is_empty() {
+            std.sys.Stdio.write_out(describe(entries))?
+            return 0
+        }
+
+        match words[0] {
+            "add" =&gt; {
+                let item = std.text.join(words.slice(1, words.len()), " ").trim()
+                if item.is_empty() {
+                    std.sys.Stdio.eprintln("Say what to buy. Example: blood run -- add brown rice")
+                    return 1
+                }
+                entries.push(Entry { item: item, purchased: false })
+            },
+            "bought" =&gt; {
+                let number = if words.len() == 2 { std.num.parse_u64(words[1]) ?? 0 } else { 0 }
+                if number == 0 || number &gt; entries.len() {
+                    std.sys.Stdio.eprintln("Choose an item number from your list. See the list with: blood run")
+                    return 1
+                }
+                entries[number - 1].purchased = true
+            },
+            "clear" =&gt; {
+                if words.len() != 2 || words[1] != "yes" {
+                    std.sys.Stdio.write_out("This empties the whole shopping list. To confirm, run: blood run -- clear yes\n")?
+                    return 0
+                }
+                entries.clear()
+            },
+            _ =&gt; {
+                std.sys.Stdio.eprintln("Use add &lt;item&gt;, bought &lt;number&gt;, or clear. With no words, the command shows your list.")
+                return 1
+            }
+        }
+        std.sys.write_text(file, encode(entries))?
+        std.sys.Stdio.write_out(describe(entries))?
+        0
+    } catch {
+        _ =&gt; {
+            std.sys.Stdio.eprintln("Could not open or update shopping.txt.")
+            1
+        }
+    }
+}
+
+test "saved list keeps purchased items" {
+    let saved = "BOUGHT | brown rice\nNEED | milk\n"
+    let entries = decode(saved)
+    assert entries.len() == 2
+    assert entries[0].purchased
+    assert encode(entries) == saved
+}</code></pre>
+<p>Save the file. Check that <code>package.blood</code>, in the same folder, looks like this:</p>
+<pre><code class="language-text">Package {
+    name: "shopping"
+    version: "0.1.0"
+    entry: "shopping.main"
+    toolchain: "0.0.28"
+}</code></pre>
+<h2 id="step-4-add-items">Step 4: add items</h2>
+<pre><code class="language-sh">blood run -- add brown rice
+blood run -- add milk</code></pre>
+<p>The first command saves the item in <code>shopping.txt</code>, which the script creates for you. After the second command, Blood 0.0.28 prints:</p>
+<pre><code class="language-text">1) brown rice (need to buy)
+2) milk (need to buy)</code></pre>
+<p>To see the list later, run <code>blood run</code> from the same folder.</p>
+<h2 id="step-5-mark-items-as-bought">Step 5: mark items as bought</h2>
+<p>Use the number shown next to the item:</p>
+<pre><code class="language-text">$ blood run -- bought 1
+1) brown rice (bought)
+2) milk (need to buy)</code></pre>
+<h2 id="step-6-clear-the-list-after-shopping">Step 6: clear the list after shopping</h2>
+<pre><code class="language-text">$ blood run -- clear
+This empties the whole shopping list. To confirm, run: blood run -- clear yes
+$ blood run -- clear yes
+Your shopping list is empty.</code></pre>
+<p>The first command only asks you to confirm. The second empties the whole list, including anything you hadn't bought yet. There's no undo, so check the list first.</p>
+<h2 id="change-one-thing">Change one thing</h2>
+<p>You can open <code>shopping.txt</code> in a text editor. Before clearing, the list above looks like this:</p>
+<pre><code class="language-text">BOUGHT | brown rice
+NEED | milk</code></pre>
+<p>Change the name of an item, keep the <code>NEED | </code> or <code>BOUGHT | </code> part at the beginning of the line, save, and run <code>blood run</code>.</p>
+<h2 id="ask-an-ai-to-write-it-for-you">Ask an AI to write it for you</h2>
+<p>Give an AI coding assistant this prompt. If it can read files, point it to <code>AGENTS.md</code>, the rules file that <code>blood new</code> puts in the project. AI models have seen little Blood and sometimes write code from other languages.</p>
+<pre><code class="language-text">Write a small script in the Blood programming language, version 0.0.28.
+Task: keep a shopping list in a text file called shopping.txt.
+Rules:
+- blood run shows a numbered list and says which items I still need and which I bought.
+- blood run -- add brown rice adds an item, even if it has several words.
+- blood run -- bought 1 marks item 1 as bought. If the number doesn't exist, show a message and leave the list unchanged.
+- blood run -- clear asks for confirmation.
+- blood run -- clear yes empties the whole list.
+- Save the list after every change.
+Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.</code></pre>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<ul><li><code>blood: command not found</code>: the terminal cannot find Blood. Run <code>export PATH="$HOME/.blood/bin:$PATH"</code> and try again.</li><li><code>no Blood workspace or package found</code>: you are not inside the script folder. Use <code>cd</code> to go in, and check with <code>ls</code> that you see <code>main.blood</code>.</li><li><code>Choose an item number from your list. See the list with: blood run</code>: that item doesn't exist. Run <code>blood run</code> and check the numbers.</li><li><code>Say what to buy. Example: blood run -- add brown rice</code>: you typed <code>add</code> without an item.</li><li><code>Could not open or update shopping.txt.</code>: the script couldn't read or write the file. Check that you're in the project folder and that you can save files there.</li><li>Red error text after you edited the file: Blood points at the line and often suggests a fix. Undo your last change, save, and run again.</li><li>A newer Blood refuses the code: run <code>blood toolchain install 0.0.28</code>, since <code>package.blood</code> asks for that version.</li></ul>
+<p>Still stuck? Paste the error message into the <a href="https://drunk-kraken.github.io/blood-harbor/tools/blood-error-decoder/" rel="noopener noreferrer">Blood error decoder</a>. It explains the likely cause and the fix in plain words.</p>
+<h2 id="faq">FAQ</h2>
+<p><strong>Where is the shopping list saved?</strong> In shopping.txt, in the same folder as main.blood. It's a plain text file on your computer.</p>
+<p><strong>Can I use it on my phone at the store?</strong> The script itself runs on your computer. You can copy the contents of shopping.txt into a note on your phone before you go.</p>
+<p><strong>What happens if I type a number that isn't in the list?</strong> The script asks you to choose a number from your list and leaves the list as it was.</p>
+<p><strong>Can I undo clearing the list?</strong> No. Clearing empties the whole list. If you want to keep an old list, copy shopping.txt somewhere else before running blood run -- clear yes.</p>
+<p><strong>Does clearing leave the shopping.txt file in the folder?</strong> Yes. The file stays, but it becomes empty. You can start a new list right away with blood run -- add.</p>
+<h2 id="get-the-free-templates">Get the free templates</h2>
+<p>The script on this page is free to copy. If you want ready-made project folders, the <a href="https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.28.zip" rel="noopener noreferrer">free beginner templates</a> have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.28.</p>
+<p>If you want 10 more ready-made scripts, <a href="https://whop.com/checkout/ch_Dh0KlxyMve5whlX/" rel="noopener noreferrer">Blood for the Curious: 10 Everyday Scripts</a> is a separate collection, and each script comes with a step-by-step tutorial. It costs USD 5. Unofficial, by The Drunk Kraken.</p>
+<h2 id="more-beginner-guides">More beginner guides</h2>
+<p>New to all this? The <a href="https://drunk-kraken.github.io/blood-harbor/start/" rel="noopener noreferrer">Start here</a> page explains what Blood is. <a href="https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/" rel="noopener noreferrer">Your first Blood script</a> walks through installing and running a tiny hello script. <a href="https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/" rel="noopener noreferrer">Automate a boring task</a> sorts a downloads folder by file type.</p>
+<p>More everyday tasks: <a href="https://drunk-kraken.github.io/blood-harbor/guides/batch-rename-photos/" rel="noopener noreferrer">batch rename photos</a>, <a href="https://drunk-kraken.github.io/blood-harbor/guides/count-words-in-a-text-file/" rel="noopener noreferrer">count words in a text file</a>, <a href="https://drunk-kraken.github.io/blood-harbor/guides/random-dinner-generator/" rel="noopener noreferrer">random dinner generator</a>, <a href="https://drunk-kraken.github.io/blood-harbor/guides/sum-by-category-csv/" rel="noopener noreferrer">sum by category from a CSV</a>.</p>
+</article>
+<p class="guidecta">Want more everyday scripts, each with a step-by-step tutorial? <a href="https://whop.com/checkout/ch_Dh0KlxyMve5whlX/" rel="sponsored noopener">Blood for the Curious</a> (USD 5). <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
+<div class="gcols">
+<aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
+<nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../batch-rename-photos/">Batch rename photos with a script an AI writes for you</a></li><li><a href="../count-words-in-a-text-file/">Count words in a text file with a small script</a></li><li><a href="../random-dinner-generator/">Random dinner generator: let a small script pick tonight&#x27;s meal</a></li><li><a href="../sum-by-category-csv/">Sum by category from a CSV file with a small script</a></li></ul></nav>
+</div>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.28. Not affiliated with Anomaly or the Blood team.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.28</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Make a simple shopping list in the terminal", "description": "Create a simple shopping list saved in a text file. Add items, mark them as bought, and clear the list with a script you can copy.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/simple-shopping-list-terminal/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/simple-shopping-list-terminal/", "inLanguage": "en", "datePublished": "2026-12-30", "dateModified": "2026-12-30", "keywords": "python shopping list", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Make a simple shopping list in the terminal", "item": "https://drunk-kraken.github.io/blood-harbor/guides/simple-shopping-list-terminal/"}]}</script>
+<script src="../../assets/app.js" defer></script>
+<script src="/blood-harbor/assets/measure.js" defer></script>
+</body>
+</html>
