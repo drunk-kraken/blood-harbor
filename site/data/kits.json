@@ -25,7 +25,9 @@
       "name": "Blood MCP Server Kit 0.0.28",
       "price": "USD 15",
       "note": "Five MCP templates: a stdio notes server, a Streamable HTTP server with sessions, a client, an offline OAuth metadata helper, and a tasks server. 39 tests pass on Blood 0.0.28 (Linux x86-64). Local development use: in-memory data, HTTP on loopback only without authentication. Unofficial, by The Drunk Kraken.",
-      "url": "https://whop.com/checkout/plan_gh0AaouKjThRD?utm_source=harbor&utm_medium=article&utm_campaign=mcp-0028&utm_content=kits"
+      "url": "https://whop.com/checkout/plan_gh0AaouKjThRD?utm_source=harbor&utm_medium=article&utm_campaign=mcp-0028&utm_content=kits",
+      "alt_url": "https://blueprintkits.gumroad.com/l/jmsjq?utm_source=harbor&utm_medium=article&utm_campaign=mcp-0028&utm_content=kits",
+      "alt_label": "Or on Gumroad"
     },
     {
       "name": "AGENTS.md Lite",
@@ -37,7 +39,9 @@
       "name": "Blood for the Curious",
       "price": "USD 5",
       "note": "A beginner guide for curious people with no programming background: install Blood 0.0.28, your first program, and 10 everyday scripts, each a copy-paste template with a step-by-step tutorial. Unofficial, by The Drunk Kraken.",
-      "url": "https://whop.com/checkout/ch_Dh0KlxyMve5whlX/"
+      "url": "https://whop.com/checkout/ch_Dh0KlxyMve5whlX/",
+      "alt_url": "https://blueprintkits.gumroad.com/l/tcuwxp?utm_source=harbor&utm_medium=article&utm_campaign=curious&utm_content=kits",
+      "alt_label": "Or on Gumroad"
     },
     {
       "name": "AI Prompts for Everyday Blood Scripts",
