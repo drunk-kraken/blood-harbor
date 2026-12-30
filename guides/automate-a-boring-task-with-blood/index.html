@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Automate a Boring Task with Blood: Sort Your Downloads Folder · Blood Harbor</title>
+<meta name="description" content="A beginner Blood tutorial that sorts a messy downloads folder into Images, Documents, Music, Videos and more. Free copy-paste template, preview first, tested with Blood 0.0.28.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Automate a Boring Task with Blood: Sort Your Downloads Folder · Blood Harbor">
+<meta property="og:description" content="A beginner Blood tutorial that sorts a messy downloads folder into Images, Documents, Music, Videos and more. Free copy-paste template, preview first, tested with Blood 0.0.28.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Automate a Boring Task with Blood: Sort Your Downloads Folder · Blood Harbor">
+<meta name="twitter:description" content="A beginner Blood tutorial that sorts a messy downloads folder into Images, Documents, Music, Videos and more. Free copy-paste template, preview first, tested with Blood 0.0.28.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://abacus.jasoncameron.dev; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="google-site-verification" content="6n0Ryf3kp8wU8vuQN5fY_y-T42qb36aWbQ-V0dilXWU" />
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../start/">Start here</a><a href="../../packages/">Packages</a><a href="../../spaces/">Spaces</a><a href="../../tools/">Tools</a><a href="../../examples/">Examples</a><a href="../../guides/" class="on">Guides</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap guide">
+<div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / Automate a boring task with Blood: sort your downloads folder</div>
+<article class="readme gbody">
+<h1 id="automate-a-boring-task-with-blood-sort-your-downloads-folder">Automate a boring task with Blood: sort your downloads folder</h1>
+<p>Sorting a downloads folder by hand is boring. A short Blood script can do it in a second: photos go to Images, PDFs to Documents, songs to Music, and so on. This tutorial is for beginners. If you have not run a Blood script yet, start with <a href="../your-first-blood-script/" rel="noopener noreferrer">your first Blood script</a>.</p>
+<p>The script is <strong>safe by default</strong>: the first run only shows what it would do. Nothing moves until you say <code>go</code>.</p>
+<p>Checked with <strong>Blood 0.0.28</strong> on Linux. It uses the <code>mv</code> command, which comes with macOS and Linux.</p>
+<h2 id="step-1-create-the-project">Step 1: create the project</h2>
+<pre><code class="language-sh">blood new organize
+cd organize
+mkdir downloads</code></pre>
+<p><code>mkdir downloads</code> makes an empty folder named <code>downloads</code> next to <code>main.blood</code>. Put a few files of different types in it to try, for example a photo, a PDF and a song.</p>
+<h2 id="step-2-paste-the-template">Step 2: paste the template</h2>
+<p>Open <code>main.blood</code> in a plain text editor, delete what is there, and paste:</p>
+<pre><code class="language-blood">// 04 Organize downloads: sort the files in a messy folder into folders by type. Unofficial, by The Drunk Kraken.
+// Safe by default: it only shows what it would do. Add "go" to really move files: blood run -- go
+namespace organize
+
+pub fn extension(name: str) -&gt; str {
+    let parts = name.split(".")
+    if parts.len() &lt; 2 { return "" }
+    std.text.ascii_lower_str(parts[parts.len() - 1].clone())
+}
+
+pub fn folder_for(ext: str) -&gt; str {
+    if " jpg jpeg png gif webp heic ".contains(" $ext ") { return "Images" }
+    if " pdf doc docx txt odt md ".contains(" $ext ") { return "Documents" }
+    if " mp3 wav flac m4a ".contains(" $ext ") { return "Music" }
+    if " mp4 mov mkv webm ".contains(" $ext ") { return "Videos" }
+    if " zip tar gz rar 7z ".contains(" $ext ") { return "Archives" }
+    if " csv xls xlsx ods ".contains(" $ext ") { return "Spreadsheets" }
+    "Other"
+}
+
+pub fn move_file(from: str, to: str) needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero } {
+    let cmd = std.sys.command("mv")
+    std.sys.arg(mut cmd, "-n")
+    std.sys.arg(mut cmd, from)
+    std.sys.arg(mut cmd, to)
+    let _ = std.sys.Process.run(cmd)?
+}
+
+pub fn main() -&gt; u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Process } {
+    let folder = "downloads"
+    let args = std.os.args()
+    let really = args.len() &gt; 0 &amp;&amp; args[0] == "go"
+    try {
+        let names: Vec&lt;str&gt; = []
+        for e in std.sys.Fs.list(folder)? {
+            if e.kind is .File &amp;&amp; !e.name.starts_with(".") { names.push(e.name.clone()) }
+        }
+        names.sort()
+        for name in names {
+            let target_dir = folder_for(extension(name))
+            if really {
+                std.sys.Fs.make_dir_all(std.path.join(folder, target_dir))?
+                move_file(std.path.join(folder, name), std.path.join(std.path.join(folder, target_dir), name))?
+                std.sys.Stdio.write_out("Moved $name -&gt; ${target_dir}/\n")?
+            } else {
+                std.sys.Stdio.write_out("Would move $name -&gt; ${target_dir}/\n")?
+            }
+        }
+        if names.is_empty() { std.sys.Stdio.write_out("Nothing to organize. The folder is tidy!\n")? }
+        if !really &amp;&amp; !names.is_empty() { std.sys.Stdio.write_out("Preview only. Run: blood run -- go\n")? }
+        0
+    } catch {
+        _ =&gt; {
+            std.sys.Stdio.eprintln("Something went wrong. Is there a folder called $folder next to main.blood?")
+            1
+        }
+    }
+}
+
+test "files go to the right folder" {
+    assert folder_for(extension("Beach.JPG")) == "Images"
+    assert folder_for(extension("ticket.pdf")) == "Documents"
+    assert folder_for(extension("song.mp3")) == "Music"
+    assert folder_for(extension("backup.zip")) == "Archives"
+    assert folder_for(extension("readme")) == "Other"
+}</code></pre>
+<p>And make sure <code>package.blood</code> looks like this:</p>
+<pre><code class="language-text">Package {
+    name: "organize"
+    version: "0.1.0"
+    entry: "organize.main"
+    toolchain: "0.0.28"
+}</code></pre>
+<h2 id="step-3-preview">Step 3: preview</h2>
+<pre><code class="language-sh">blood run</code></pre>
+<p>With a sample folder of 8 files, Blood 0.0.28 prints:</p>
+<pre><code class="language-text">Would move backup.zip -&gt; Archives/
+Would move beach.jpg -&gt; Images/
+Would move budget.csv -&gt; Spreadsheets/
+Would move clip.mp4 -&gt; Videos/
+Would move mystery.xyz -&gt; Other/
+Would move readme.txt -&gt; Documents/
+Would move song.mp3 -&gt; Music/
+Would move ticket.pdf -&gt; Documents/
+Preview only. Run: blood run -- go</code></pre>
+<h2 id="step-4-do-it-for-real">Step 4: do it for real</h2>
+<pre><code class="language-sh">blood run -- go</code></pre>
+<pre><code class="language-text">Moved backup.zip -&gt; Archives/
+Moved beach.jpg -&gt; Images/
+Moved budget.csv -&gt; Spreadsheets/
+Moved clip.mp4 -&gt; Videos/
+Moved mystery.xyz -&gt; Other/
+Moved readme.txt -&gt; Documents/
+Moved song.mp3 -&gt; Music/
+Moved ticket.pdf -&gt; Documents/</code></pre>
+<p>Now <code>downloads</code> has folders like <code>Images</code>, <code>Documents</code> and <code>Music</code>, each with its files inside. Running it again says <code>Nothing to organize. The folder is tidy!</code></p>
+<h2 id="step-5-change-one-thing">Step 5: change one thing</h2>
+<p>To also treat <code>.svg</code> files as images, find this line:</p>
+<pre><code class="language-blood">    if " jpg jpeg png gif webp heic ".contains(" $ext ") { return "Images" }</code></pre>
+<p>Add <code>svg</code> inside the quotes:</p>
+<pre><code class="language-blood">    if " jpg jpeg png gif webp heic svg ".contains(" $ext ") { return "Images" }</code></pre>
+<p>Save and run <code>blood run</code> to preview the change. You can add your own folder the same way, for example by copying a line and changing the names.</p>
+<h2 id="try-it-on-your-real-downloads-folder">Try it on your real Downloads folder</h2>
+<p>Copy this project folder somewhere safe first, and copy (not move) your files into its <code>downloads</code> folder. Always look at the preview before <code>blood run -- go</code>.</p>
+<h2 id="get-the-template">Get the template</h2>
+<ul><li>Free template ZIP with this script and the hello script, ready to run: <a href="../../downloads/blood-beginner-templates-v0.0.28.zip" rel="noopener noreferrer">beginner templates</a></li><li>Free <a href="../../free/" rel="noopener noreferrer">AGENTS.md Lite download</a></li><li>Stuck on an error? Try the <a href="../../tools/blood-error-decoder/" rel="noopener noreferrer">Blood error decoder</a></li><li>Want 10 everyday scripts like this, each with a step-by-step tutorial? <a href="https://whop.com/blueprint-kits/blood-for-the-curious-10-everyday-scripts-unofficial-by-the-drunk-kraken/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=guide-organize" rel="noopener noreferrer">Blood for the Curious: 10 Everyday Scripts</a> (USD 5)</li></ul>
+</article>
+<p class="guidecta">Want more everyday scripts, like renaming photos, expense totals and reminders? <a href="https://whop.com/blueprint-kits/blood-for-the-curious-10-everyday-scripts-unofficial-by-the-drunk-kraken/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=kits" rel="sponsored noopener">Blood for the Curious</a> (USD 5). <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
+<div class="gcols">
+<aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
+<nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../your-first-blood-script/">Your first Blood script: a beginner tutorial, step by step</a></li><li><a href="../install-blood/">How to install Blood on macOS, Linux and Windows</a></li><li><a href="../blood-hello-world/">Blood hello world, explained line by line</a></li></ul></nav>
+</div>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.28. Not affiliated with Anomaly or the Blood team.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.28</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Automate a boring task with Blood: sort your downloads folder", "description": "A beginner Blood tutorial that sorts a messy downloads folder into Images, Documents, Music, Videos and more. Free copy-paste template, preview first, tested with Blood 0.0.28.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "automate tasks with blood, blood script to organize files, blood beginner tutorial", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Automate a boring task with Blood: sort your downloads folder", "item": "https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/"}]}</script>
+<script src="../../assets/app.js" defer></script>
+<script src="/blood-harbor/assets/measure.js" defer></script>
+</body>
+</html>

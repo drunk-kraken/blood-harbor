@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your First Blood Script: A Beginner Tutorial Step by Step · Blood Harbor</title>
+<meta name="description" content="Write and run your first Blood script with no programming background. What a terminal is, how to install Blood 0.0.28, how to create a project, run it, and change one thing to make it yours.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Your First Blood Script: A Beginner Tutorial Step by Step · Blood Harbor">
+<meta property="og:description" content="Write and run your first Blood script with no programming background. What a terminal is, how to install Blood 0.0.28, how to create a project, run it, and change one thing to make it yours.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your First Blood Script: A Beginner Tutorial Step by Step · Blood Harbor">
+<meta name="twitter:description" content="Write and run your first Blood script with no programming background. What a terminal is, how to install Blood 0.0.28, how to create a project, run it, and change one thing to make it yours.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://abacus.jasoncameron.dev; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="google-site-verification" content="6n0Ryf3kp8wU8vuQN5fY_y-T42qb36aWbQ-V0dilXWU" />
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../start/">Start here</a><a href="../../packages/">Packages</a><a href="../../spaces/">Spaces</a><a href="../../tools/">Tools</a><a href="../../examples/">Examples</a><a href="../../guides/" class="on">Guides</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap guide">
+<div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / Your first Blood script: a beginner tutorial, step by step</div>
+<article class="readme gbody">
+<h1 id="your-first-blood-script-a-beginner-tutorial-step-by-step">Your first Blood script: a beginner tutorial, step by step</h1>
+<p>New to Blood? This tutorial is for curious people who have never programmed much. You will install Blood, run a tiny script that says hello, and change one line to make it yours. Every command and output below was checked with <strong>Blood 0.0.28</strong>.</p>
+<p>New here? The <a href="../../start/" rel="noopener noreferrer">Start here page</a> explains what Blood is and why a curious person might try it.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul><li>A computer with macOS or Linux. On Windows, Blood is experimental; the easiest path is WSL (Windows Subsystem for Linux).</li><li>A <strong>terminal</strong>: a window where you type commands instead of clicking. On macOS press Cmd + Space, type Terminal and press Enter. On Linux open the Terminal app.</li></ul>
+<p>Type <code>pwd</code> and press Enter. The terminal prints the folder you are in. That is all a terminal is: you type, it answers.</p>
+<h2 id="step-1-install-blood">Step 1: install Blood</h2>
+<p>First check for Clang, a helper Blood uses:</p>
+<pre><code class="language-sh">clang --version</code></pre>
+<p>If it says "command not found", install it: on macOS run <code>xcode-select --install</code>, on Ubuntu run <code>sudo apt install clang</code>.</p>
+<p>Then install Blood:</p>
+<pre><code class="language-sh">curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh &amp;&amp; sh install.sh
+export PATH="$HOME/.blood/bin:$PATH"
+blood --version</code></pre>
+<p>You should see <code>blood 0.0.28</code> (or newer). If you see <code>blood: command not found</code>, run the <code>export PATH</code> line again. More detail is in <a href="../install-blood/" rel="noopener noreferrer">how to install Blood</a>.</p>
+<h2 id="step-2-create-a-project">Step 2: create a project</h2>
+<pre><code class="language-sh">blood new hello
+cd hello</code></pre>
+<p><code>blood new</code> makes a folder named <code>hello</code>. <code>cd hello</code> takes you inside it. Inside there is <code>main.blood</code>, which holds the code, and <code>package.blood</code>, a small label with the project name.</p>
+<h2 id="step-3-paste-the-template">Step 3: paste the template</h2>
+<p>Open <code>main.blood</code> in any plain text editor, delete what is there, and paste this template:</p>
+<pre><code class="language-blood">// 01 Hello: your first Blood script. Unofficial, by The Drunk Kraken.
+namespace hello
+
+pub fn greeting(name: str) -&gt; str {
+    "Hello, $name! Welcome aboard.\n"
+}
+
+pub fn main() -&gt; u8 needs { std.sys.Env, std.sys.Stdio } {
+    let args = std.os.args()
+    let name = if args.len() &gt; 0 { args[0].clone() } else { "curious human" }
+    std.sys.Stdio.write_out(greeting(name)) ?? ()
+    0
+}
+
+test "greets by name" {
+    assert greeting("Sam") == "Hello, Sam! Welcome aboard.\n"
+}</code></pre>
+<p>Save the file. If your <code>package.blood</code> does not have a <code>toolchain</code> line, you can add <code>toolchain: "0.0.28"</code> so the project keeps using this version.</p>
+<h2 id="step-4-run-it">Step 4: run it</h2>
+<pre><code class="language-sh">blood run</code></pre>
+<pre><code class="language-text">$ blood run
+Hello, curious human! Welcome aboard.
+$ blood run -- Sam
+Hello, Sam! Welcome aboard.</code></pre>
+<p>You ran your first Blood script.</p>
+<h2 id="step-5-change-one-thing">Step 5: change one thing</h2>
+<p>Find the line with <code>Welcome aboard</code>. Change it to <code>Nice to meet you</code>, save, and run <code>blood run</code> again:</p>
+<pre><code class="language-text">Hello, curious human! Nice to meet you.
+Hello, Sam! Nice to meet you.</code></pre>
+<p>Any text between quotes can be changed the same way.</p>
+<h2 id="what-the-code-means-in-plain-words">What the code means, in plain words</h2>
+<ul><li><code>namespace hello</code> gives the script a name.</li><li><code>pub fn greeting(name: str) -&gt; str</code> is a small recipe that takes a name and returns a sentence. <code>$name</code> inside the quotes is replaced by the name.</li><li><code>pub fn main()</code> is where the script starts.</li><li><code>let args = std.os.args()</code> collects the words you typed after <code>blood run --</code>.</li><li><code>std.sys.Stdio.write_out(...)</code> prints text on the screen.</li><li><code>test "greets by name"</code> is a small check. Run <code>blood test</code> to run it.</li></ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<ul><li><strong><code>blood: command not found</code></strong>: run <code>export PATH="$HOME/.blood/bin:$PATH"</code>.</li><li><strong>Red error text after editing</strong>: Blood points at the line and often suggests a fix. Undo your last change and compare with the template. You can also paste the error into the <a href="../../tools/blood-error-decoder/" rel="noopener noreferrer">Blood error decoder</a>.</li></ul>
+<h2 id="next-steps">Next steps</h2>
+<ul><li><a href="../automate-a-boring-task-with-blood/" rel="noopener noreferrer">Automate a boring task with Blood</a>: sort a messy downloads folder.</li><li>Get the free <a href="../../free/" rel="noopener noreferrer">AGENTS.md Lite download</a>.</li><li>Want more? <a href="https://whop.com/blueprint-kits/blood-for-the-curious-10-everyday-scripts-unofficial-by-the-drunk-kraken/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=guide-first-script" rel="noopener noreferrer">Blood for the Curious: 10 Everyday Scripts</a> (USD 5) has 10 templates like this one, each with a step-by-step tutorial.</li></ul>
+</article>
+<p class="guidecta">Want 10 everyday scripts like this one, each with a step-by-step tutorial? <a href="https://whop.com/blueprint-kits/blood-for-the-curious-10-everyday-scripts-unofficial-by-the-drunk-kraken/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=kits" rel="sponsored noopener">Blood for the Curious</a> (USD 5). <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
+<div class="gcols">
+<aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
+<nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../automate-a-boring-task-with-blood/">Automate a boring task with Blood: sort your downloads folder</a></li><li><a href="../install-blood/">How to install Blood on macOS, Linux and Windows</a></li><li><a href="../blood-hello-world/">Blood hello world, explained line by line</a></li></ul></nav>
+</div>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.28. Not affiliated with Anomaly or the Blood team.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.28</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Your first Blood script: a beginner tutorial, step by step", "description": "Write and run your first Blood script with no programming background. What a terminal is, how to install Blood 0.0.28, how to create a project, run it, and change one thing to make it yours.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "your first blood script, blood tutorial for beginners, learn blood programming language", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Your first Blood script: a beginner tutorial, step by step", "item": "https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/"}]}</script>
+<script src="../../assets/app.js" defer></script>
+<script src="/blood-harbor/assets/measure.js" defer></script>
+</body>
+</html>
