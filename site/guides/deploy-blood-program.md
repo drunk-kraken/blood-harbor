@@ -86,7 +86,7 @@ blood lint
 blood build -o ./app --release
 ~~~
 
-Pin the compiler with `blood toolchain use 0.0.26` so CI uses the same version as your machine. In CI there is no terminal to confirm a toolchain download, so set `BLOOD_TOOLCHAIN_AUTO=1` or install the version in the workflow.
+Pin the compiler with `blood toolchain use 0.0.28` so CI uses the same version as your machine. In CI there is no terminal to confirm a toolchain download, so set `BLOOD_TOOLCHAIN_AUTO=1` or install the version in the workflow.
 
 ## Before you ship
 

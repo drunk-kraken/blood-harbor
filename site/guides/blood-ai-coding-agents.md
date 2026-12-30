@@ -52,7 +52,7 @@ The official skill describes a similar inner loop: edit, run `blood test`, and f
 Blood is pre-alpha and syntax changes between releases. Pin the compiler so the agent and CI use the same one:
 
 ~~~sh
-blood toolchain use 0.0.26
+blood toolchain use 0.0.28
 ~~~
 
 Tell the agent which version the project targets, and ask it to check `blood guide traps` when something looks like valid Rust but fails.

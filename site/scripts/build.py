@@ -8,7 +8,7 @@ OUT = os.path.join(ROOT, "_site")
 DATA = os.path.join(ROOT, "data")
 SITE = "https://drunk-kraken.github.io/blood-harbor/"
 REPO = "https://github.com/drunk-kraken/blood-harbor"
-BLOOD_VERSION = "v0.0.26"
+BLOOD_VERSION = "v0.0.28"
 # The package index remains pinned to the release used to catalog its packages.
 PACKAGE_BLOOD_VERSION = "v0.0.25"
 FOOTER = "Unofficial · not affiliated with Anomaly · By The Drunk Kraken"
@@ -525,6 +525,15 @@ def store_links(text, is_html=False):
             "/checkout/plan_gHnxlBqbMUIr8",
             "/blueprint-kits/blood-everything-bundle-unofficial-by-the-drunk-kraken",
             "/checkout/ch_rWDsFRbvG47HJlD"))
+        params=urllib.parse.parse_qsl(u.query,keep_blank_values=True)
+        if dict(params).get("utm_campaign")=="upgrade-0028":
+            # Preserve the dedicated campaign used by the 0.0.28 upgrade guide.
+            query=[(k,v) for k,v in params if k not in ("utm_source","utm_medium","utm_campaign","ref")]
+            query=[("utm_source","harbor"),("utm_medium","article"),("utm_campaign","upgrade-0028")]+query
+            if bundle:
+                path="/checkout/ch_rWDsFRbvG47HJlD/"
+            out=urllib.parse.urlunsplit((u.scheme,u.netloc,path,urllib.parse.urlencode(query),u.fragment))
+            return html.escape(out,quote=False) if is_html else out
         if bundle:
             return "https://whop.com/checkout/ch_rWDsFRbvG47HJlD/"
         query=[(k,v) for k,v in urllib.parse.parse_qsl(u.query,keep_blank_values=True)
@@ -588,6 +597,9 @@ def guide_cta(g, kits, depth):
     k = k or next((k for k in kits if k["name"] == "Everything Bundle"), None)
     if not k:
         return ""
+    if g.get("slug") == "blood-0-0-28-upgrade-guide":
+        k = dict(k)
+        k["url"] = k["url"].split("?")[0] + "?utm_source=harbor&utm_medium=article&utm_campaign=upgrade-0028&utm_content=footer"
     free = k["price"].lower() == "free"
     rel = "noopener noreferrer" if free else "sponsored noopener"
     price = "free" if free else k["price"]
@@ -663,6 +675,19 @@ def build_guides(packages, tools, kits):
                 {"@type": "ListItem", "position": 3, "name": h1, "item": canon},
             ],
         }
+        extra_ld = ""
+        if g.get("faq") == "true":
+            faq_section = g["body"].split("\n## FAQ\n", 1)[1].split("\n## ", 1)[0]
+            entities = []
+            for part in re.split(r"(?m)^### ", faq_section)[1:]:
+                question, answer = part.split("\n", 1)
+                plain = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", answer.strip()).replace(chr(96), "").replace("**", "")
+                entities.append({"@type": "Question", "name": question.strip(), "acceptedAnswer": {"@type": "Answer", "text": plain}})
+            extra_ld = jsonld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": entities})
+        gv = g.get("version") or "v0.0.26"
+        if gv != BLOOD_VERSION:
+            note = f'<p class="note">Blood {BLOOD_VERSION} is now current. This guide was written for Blood {esc(gv)}. To upgrade an existing project, read the <a href="../blood-0-0-28-upgrade-guide/">Blood 0.0.28 upgrade guide</a>.</p>'
+            html_body = re.sub(r"(</h1>)", lambda m: m.group(1) + "\n" + note, html_body, count=1)
         body = f"""
 <div class="page"><div class="wrap guide">
 <div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / {esc(h1)}</div>
@@ -674,10 +699,10 @@ def build_guides(packages, tools, kits):
 {guide_links(g, packages, tools, 2)}
 {rel_html}
 </div>
-<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood {g.get("version") or BLOOD_VERSION}. Not affiliated with Anomaly or the Blood team.</p>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood {gv}. Not affiliated with Anomaly or the Blood team.</p>
 </div></div>
 """
-        write(path + "index.html", layout(g["title"], body, 2, "guides", desc=g["description"], path=path, head_extra=jsonld(ld) + jsonld(crumbs), og_type="article"))
+        write(path + "index.html", layout(g["title"], body, 2, "guides", desc=g["description"], path=path, head_extra=jsonld(ld) + extra_ld + jsonld(crumbs), og_type="article"))
         urls.append(path)
     cards = "".join(
         f'<article class="card gcard"><h3><a href="{esc(g["slug"])}/">{esc(g.get("h1") or g["title"])}</a></h3><p>{esc(g.get("summary") or g["description"])}</p></article>'
@@ -695,20 +720,20 @@ def build_guides(packages, tools, kits):
 <div class="page"><div class="wrap">
 <div class="crumb"><a href="../">Blood Harbor</a> / Guides</div>
 <h1>Blood guides</h1>
-<p class="lead">Practical, unofficial guides for the Blood programming language by Anomaly, checked against Blood {BLOOD_VERSION}. From installing the compiler to shipping a binary.</p>
+<p class="lead">Practical, unofficial guides for the Blood programming language by Anomaly. The current release is Blood {BLOOD_VERSION}; each guide notes the version it was checked against. From installing the compiler to shipping a binary.</p>
 <div class="grid g3">{cards}</div>
 {bundle_cta(kits, 1)}
 </div></div>
 """
     write("guides/index.html", layout("Blood Guides: Install, Examples, Comparisons and More · Blood Harbor", body, 1, "guides",
-          desc="Unofficial guides for the Blood programming language (v0.0.26): install Blood, hello world, Blood vs Rust, Go and Zig, packages, editor and LSP setup, errors, deploy and AI agents.",
+          desc="Unofficial guides for the Blood programming language (v0.0.28): install Blood, hello world, Blood vs Rust, Go and Zig, packages, editor and LSP setup, errors, deploy and AI agents.",
           path="guides/", head_extra=jsonld(ld)))
     return urls
 
 # ---------------------------------------------------------------- pages
-FREE_PUSH_HOME = '<div class="wrap"><aside class="free-push" data-free-push="harbor-free-01" style="margin:18px auto;max-width:920px;padding:14px 18px;border:1px solid #9fdde4;border-left:5px solid #00C4D6;border-radius:12px;background:#eefbfc;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;text-align:left"><span><b>Free: AGENTS.md Lite for Blood v0.0.26.</b> Rules that stop coding agents from writing Blood that does not compile. Direct download, no email. <span class="note">by The Drunk Kraken</span></span><a class="btn primary" href="https://drunk-kraken.github.io/blood-harbor/free/?utm_source=harbor&amp;utm_campaign=free-push&amp;utm_content=harbor-free-01" rel="noopener noreferrer">Get the free download</a></aside></div>'
-FREE_PUSH_KITS = '<aside class="free-push" data-free-push="harbor-free-01" style="margin:18px auto;max-width:920px;padding:14px 18px;border:1px solid #9fdde4;border-left:5px solid #00C4D6;border-radius:12px;background:#eefbfc;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;text-align:left;margin:18px 0"><span><b>Free: AGENTS.md Lite for Blood v0.0.26.</b> Rules that stop coding agents from writing Blood that does not compile. Direct download, no email. <span class="note">by The Drunk Kraken</span></span><a class="btn primary" href="https://drunk-kraken.github.io/blood-harbor/free/?utm_source=harbor&amp;utm_campaign=free-push&amp;utm_content=harbor-free-01" rel="noopener noreferrer">Get the free download</a></aside>'
-DECODER_TOOL_CARD = '<div class="panel" data-tool="blood-error-decoder" style="margin:14px 0;padding:14px 18px;border:1px solid #cfd6d8;border-radius:12px"><b>Blood error decoder</b> <span class="pill fp">By The Drunk Kraken</span><p style="margin:6px 0 10px">Paste a Blood compiler error or runtime trap and get the likely cause and the fix, for Blood v0.0.26. Runs in your browser.</p><a class="btn primary" href="blood-error-decoder/">Open the decoder</a></div>'
+FREE_PUSH_HOME = '<div class="wrap"><aside class="free-push" data-free-push="harbor-free-01" style="margin:18px auto;max-width:920px;padding:14px 18px;border:1px solid #9fdde4;border-left:5px solid #00C4D6;border-radius:12px;background:#eefbfc;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;text-align:left"><span><b>Free: AGENTS.md Lite for Blood v0.0.28.</b> Rules that stop coding agents from writing Blood that does not compile. Direct download, no email. <span class="note">by The Drunk Kraken</span></span><a class="btn primary" href="https://drunk-kraken.github.io/blood-harbor/free/?utm_source=harbor&amp;utm_campaign=free-push&amp;utm_content=harbor-free-01" rel="noopener noreferrer">Get the free download</a></aside></div>'
+FREE_PUSH_KITS = '<aside class="free-push" data-free-push="harbor-free-01" style="margin:18px auto;max-width:920px;padding:14px 18px;border:1px solid #9fdde4;border-left:5px solid #00C4D6;border-radius:12px;background:#eefbfc;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;text-align:left;margin:18px 0"><span><b>Free: AGENTS.md Lite for Blood v0.0.28.</b> Rules that stop coding agents from writing Blood that does not compile. Direct download, no email. <span class="note">by The Drunk Kraken</span></span><a class="btn primary" href="https://drunk-kraken.github.io/blood-harbor/free/?utm_source=harbor&amp;utm_campaign=free-push&amp;utm_content=harbor-free-01" rel="noopener noreferrer">Get the free download</a></aside>'
+DECODER_TOOL_CARD = '<div class="panel" data-tool="blood-error-decoder" style="margin:14px 0;padding:14px 18px;border:1px solid #cfd6d8;border-radius:12px"><b>Blood error decoder</b> <span class="pill fp">By The Drunk Kraken</span><p style="margin:6px 0 10px">Paste a Blood compiler error or runtime trap and get the likely cause and the fix, for Blood v0.0.28. Runs in your browser.</p><a class="btn primary" href="blood-error-decoder/">Open the decoder</a></div>'
 
 def build():
     if os.path.exists(OUT):
@@ -743,7 +768,7 @@ def build():
             {"type": "Page", "name": "Submit", "description": "Add a package or Space", "href": "submit/"},
             {"type": "Page", "name": "Guides", "description": "Unofficial Blood guides: install, hello world, comparisons, packages, editors, errors, deploy, cheatsheet, AI agents", "href": "guides/"}]
     idx += [{"type": "Guide", "name": g.get("h1") or g["title"], "description": g.get("summary") or g["description"], "href": f"guides/{g['slug']}/"} for g in load_guides()]
-    idx += [{"type": "Tool", "name": "Blood error decoder", "description": "Paste a Blood compiler error or runtime trap and get the likely cause and the fix, for Blood v0.0.26.", "href": "tools/blood-error-decoder/"}]
+    idx += [{"type": "Tool", "name": "Blood error decoder", "description": "Paste a Blood compiler error or runtime trap and get the likely cause and the fix, for Blood v0.0.28.", "href": "tools/blood-error-decoder/"}]
     write("search.json", json.dumps(idx, ensure_ascii=False))
     pub = [{k: p.get(k) for k in ("name", "kind", "description", "license", "repo", "install", "ref", "path", "category", "stars", "updated")} for p in packages]
     os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
@@ -766,6 +791,7 @@ def build():
 <div class="stats"><span class="stat"><i></i><b>{len(packages)}</b> packages</span><span class="stat"><i></i><b>{n_fp}</b> first-party</span><span class="stat"><i></i><b>{n_com}</b> community</span><span class="stat"><i></i><b>{len(live_spaces)}</b> playable Spaces</span></div>
 </div></section>
 {FREE_PUSH_HOME}
+<div class="wrap"><p class="note"><b>Updated for Blood 0.0.28.</b> <a href="guides/blood-0-0-28-upgrade-guide/">Read the Blood 0.0.28 upgrade guide →</a></p></div>
 <section class="block"><div class="wrap">
 <div class="shead"><h2>Featured Spaces <small>playable in the browser</small></h2><a class="more" href="spaces/">All Spaces →</a></div>
 <div class="grid g3">{''.join(space_card(s, 0) for s in featured)}</div>
@@ -782,7 +808,7 @@ def build():
 <div class="shead"><h2>First-party staples <small>ship with the compiler</small></h2><a class="more" href="packages/?kind=first-party">All first-party →</a></div>
 <div class="grid g3">{''.join(pkg_card(p, 0) for p in fp_picks)}</div>
 </div></section>
-{(lambda gs: ('<section class="block"><div class="wrap"><div class="shead"><h2>Guides <small>unofficial, checked on Blood ' + BLOOD_VERSION + '</small></h2><a class="more" href="guides/">All guides →</a></div><div class="grid g3">' + ''.join(f'<article class="card gcard"><h3><a href="guides/{esc(g["slug"])}/">{esc(g.get("h1") or g["title"])}</a></h3><p>{esc(g.get("summary") or g["description"])}</p></article>' for g in gs[:6]) + '</div></div></section>') if gs else '')(load_guides())}
+{(lambda gs: ('<section class="block"><div class="wrap"><div class="shead"><h2>Guides <small>unofficial guides for Blood ' + BLOOD_VERSION + ' and earlier releases</small></h2><a class="more" href="guides/">All guides →</a></div><div class="grid g3">' + ''.join(f'<article class="card gcard"><h3><a href="guides/{esc(g["slug"])}/">{esc(g.get("h1") or g["title"])}</a></h3><p>{esc(g.get("summary") or g["description"])}</p></article>' for g in gs[:6]) + '</div></div></section>') if gs else '')(load_guides())}
 <section class="block"><div class="wrap">
 <div class="shead"><h2>Kits <small>by The Drunk Kraken</small></h2><a class="more" href="kits/">All kits →</a></div>
 <div class="grid g4">{''.join(kit_card(k) for k in kits)}</div>
@@ -891,7 +917,7 @@ def build():
 <div class="grid g2">
 <a class="ex" href="https://drunk-kraken.github.io/blood-by-example/"><span class="ic"></span><span><h3>Blood by Example</h3><p>Tested Blood v0.0.26 examples and tutorials, one small program at a time.</p></span></a>
 <a class="ex" href="https://github.com/drunk-kraken/awesome-blood" rel="noopener noreferrer"><span class="ic alt"></span><span><h3>Awesome Blood</h3><p>Curated Blood resources, free tested examples, AGENTS.md Lite and a docs MCP server.</p></span></a>
-<a class="ex" href="https://github.com/anomalyco/blood/tree/v0.0.26/examples" rel="noopener noreferrer"><span class="ic"></span><span><h3>Official examples</h3><p>The examples folder in the Blood repository, from Anomaly.</p></span></a>
+<a class="ex" href="https://github.com/anomalyco/blood/tree/v0.0.28/examples" rel="noopener noreferrer"><span class="ic"></span><span><h3>Official examples</h3><p>The examples folder in the Blood repository, from Anomaly.</p></span></a>
 <a class="ex" href="../guides/"><span class="ic"></span><span><h3>Blood guides</h3><p>Install, hello world, Blood vs Rust, Go and Zig, packages, editors, errors, deployment and AI agents.</p></span></a>
 <a class="ex" href="../packages/"><span class="ic alt"></span><span><h3>Package READMEs</h3><p>Most packages document themselves. Open any package to read its README.</p></span></a>
 </div>
@@ -902,7 +928,8 @@ def build():
     body = f"""
 <div class="page"><div class="wrap">
 <h1>Kits</h1>
-<p class="lead">Ready-made Blood material from The Drunk Kraken, for when you would rather sail than rig the ship. Unofficial, checked against Blood {BLOOD_VERSION}.</p>
+<p class="lead">Ready-made Blood material from The Drunk Kraken, for when you would rather sail than rig the ship. Unofficial, targeting Blood {BLOOD_VERSION}.</p>
+<p class="note"><b>Updated for Blood 0.0.28.</b> <a href="../guides/blood-0-0-28-upgrade-guide/">Read the Blood 0.0.28 upgrade guide →</a></p>
 {FREE_PUSH_KITS}
 <div class="grid g4">{''.join(kit_card(k) for k in kits)}</div>
 <p class="note" style="margin-top:18px">{SPONSOR_NOTE}. Checkout is handled by Whop. Prices in US dollars. <span data-bloodlaunch>Everything Bundle: USD 23.20 with code <b>BLOODLAUNCH</b> (20% off) until January 11, 2027, 23:59 (UTC-3).</span></p>
@@ -957,7 +984,7 @@ def build():
     write(".nojekyll", "")
     # Google Search Console ownership verification file (site root)
     write("google3fed241355a4b282.html", "google-site-verification: google3fed241355a4b282.html")
-    urls = ["", "packages/", "spaces/", "tools/", "examples/", "kits/", "submit/"] + [f"packages/{p['name']}/" for p in packages] + [f"spaces/{s['id']}/" for s in spaces if s.get("embed") and s.get("status") == "live"] + guide_urls + ["tools/blood-error-decoder/"]
+    urls = ["", "packages/", "spaces/", "tools/", "examples/", "kits/", "free/", "submit/"] + [f"packages/{p['name']}/" for p in packages] + [f"spaces/{s['id']}/" for s in spaces if s.get("embed") and s.get("status") == "live"] + guide_urls + ["tools/blood-error-decoder/"]
     write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "sitemap.xml\n")
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     summary = {"packages": len(packages), "first_party": n_fp, "community": n_com, "spaces": len(spaces), "live_spaces": len(live_spaces), "missing_repos": missing, "no_readme": no_readme}

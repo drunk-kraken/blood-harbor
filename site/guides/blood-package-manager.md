@@ -107,7 +107,15 @@ pkg: authority approval required (no files modified)
     grants:   Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
 ~~~
 
-Nothing was changed. Add the lines it prints to `package.blood`, then run `blood pkg lock`. Capabilities are `.Fs`, `.Net`, `.Process`, `.Env`, `.Stdio`, `.Tty`, `.Clock`, `.Random`, `.Db` and `.Scheduler`.
+The output above was recorded on Blood 0.0.26. Since Blood 0.0.27, every Grant needs a `source` field. On Blood 0.0.28, these grants are:
+
+~~~blood
+Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }
+Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }
+Grant { via: ["http", "tls.io"], source: .Blood, caps: [.Fs, .Net] }
+~~~
+
+Nothing was changed. Add the lines it prints to `package.blood`, including `source` on every Grant, then run `blood pkg lock`. Capabilities are `.Fs`, `.Net`, `.Process`, `.Env`, `.Stdio`, `.Tty`, `.Clock`, `.Random`, `.Db` and `.Scheduler`.
 
 Packages that call C code ask for `allow_ffi`:
 

@@ -1,9 +1,9 @@
-# Blood rules for coding agents (lite, v0.0.26)
+# Blood rules for coding agents (lite, v0.0.28)
 
 **by The Drunk Kraken** · Blueprint Kits
 
 > **Unofficial.** This pack is not affiliated with, endorsed by, or maintained by Anomaly or the Blood team.
-> **Targets Blood v0.0.26** (released 2026-12-28). Blood is pre-alpha and changes often. Check `blood --version`; if it differs, trust `blood guide` and the compiler over this file.
+> **Targets Blood v0.0.28** (released 2026-12-30). Blood is pre-alpha and changes often. Check `blood --version`; if it differs, trust `blood guide` and the compiler over this file.
 > Free updates: buyers get updated versions of this pack at no extra cost.
 
 Copy this file to the root of your Blood project as `AGENTS.md`.
@@ -26,13 +26,21 @@ Look up APIs with `blood map --sig 'std.text.*'` and read `blood guide` for buil
 
 ## Changes in Blood 0.0.26
 
-- If you copy rules from an older project, update its compiler and dependency pins to 0.0.26 and run `blood pkg update`.
+- If you copy rules from an older project, update its compiler and dependency pins to 0.0.28 and run `blood pkg update`.
 - `std.bytes.Writer` was removed: use `Vec<u8>`. `std.MmapAdvice` and `std.sys.FileAdvice` are now `std.sys.AccessAdvice`; `std.compress.gzip.Bits` is now `std.compress.deflate.Bits`.
 - Shorthand `{ CONST }` patterns always bind a local. Write `{ CONST: CONST }` to match a constant or unit variant.
 - Declare every package you reference in `package.blood`. Run both `blood check` and `blood test`: passing tests do not replace a full check.
 - `blood daemon` and `BLOOD_DAEMON*` were removed.
 
-## Example (compiled with Blood v0.0.26)
+## Changes in Blood 0.0.27 and 0.0.28
+
+- Every root Grant in package.blood needs a source field. For first-party packages: Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }.
+- TLS and crypto are explicit capabilities: tls.Tls and crypto.Crypto. http.ClientTls was removed; use tls.Tls.
+- In tests that need no real TLS, provide tls.Disabled.
+- crypto.openssl and tls.openssl were removed: use crypto.awslc and tls.awslc, and provide crypto.awslc.Sys, crypto.awslc.Live, tls.awslc.Sys, tls.awslc.Live.
+- After editing deps or grants, run blood pkg lock. Update .blood-version manually when upgrading.
+
+## Example (compiled with Blood v0.0.28)
 ```blood
 namespace kit
 

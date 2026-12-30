@@ -60,4 +60,4 @@ body:
       options:
         - label: The repository is public and written in Blood.
           required: true
-        - label: For packages, `blood pkg add ... --dry-run` resolves on Blood v0.0.25.
+        - label: For packages, `blood pkg add ... --dry-run` resolves on Blood v0.0.28.
