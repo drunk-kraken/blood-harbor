@@ -123,4 +123,4 @@ Any text between quotes can be changed the same way.
 
 - [Automate a boring task with Blood](../automate-a-boring-task-with-blood/): sort a messy downloads folder.
 - Get the free [AGENTS.md Lite download](../../free/).
-- Want more? [Blood for the Curious: 10 Everyday Scripts](https://whop.com/blueprint-kits/blood-for-the-curious-10-everyday-scripts-unofficial-by-the-drunk-kraken/?utm_source=harbor&utm_medium=article&utm_campaign=beginners&utm_content=guide-first-script) (USD 5) has 10 templates like this one, each with a step-by-step tutorial.
+- Want more? [Blood for the Curious: 10 Everyday Scripts](https://whop.com/checkout/ch_Dh0KlxyMve5whlX/) (USD 5) has 10 templates like this one, each with a step-by-step tutorial.

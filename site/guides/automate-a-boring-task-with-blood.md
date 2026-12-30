@@ -177,4 +177,4 @@ Copy this project folder somewhere safe first, and copy (not move) your files in
 - Free template ZIP with this script and the hello script, ready to run: [beginner templates](../../downloads/blood-beginner-templates-v0.0.28.zip)
 - Free [AGENTS.md Lite download](../../free/)
 - Stuck on an error? Try the [Blood error decoder](../../tools/blood-error-decoder/)
-- Want 10 everyday scripts like this, each with a step-by-step tutorial? [Blood for the Curious: 10 Everyday Scripts](https://whop.com/blueprint-kits/blood-for-the-curious-10-everyday-scripts-unofficial-by-the-drunk-kraken/?utm_source=harbor&utm_medium=article&utm_campaign=beginners&utm_content=guide-organize) (USD 5)
+- Want 10 everyday scripts like this, each with a step-by-step tutorial? [Blood for the Curious: 10 Everyday Scripts](https://whop.com/checkout/ch_Dh0KlxyMve5whlX/) (USD 5)

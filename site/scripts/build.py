@@ -546,6 +546,8 @@ def store_links(text, is_html=False):
             return html.escape(out,quote=False) if is_html else out
         if bundle:
             return "https://whop.com/checkout/ch_rWDsFRbvG47HJlD/"
+        if host=="whop.com" and path.rstrip("/") in ("/checkout/plan_qkks8tOzr3D2a", "/blueprint-kits/blood-for-the-curious-10-everyday-scripts-unofficial-by-the-drunk-kraken", "/checkout/ch_Dh0KlxyMve5whlX"):
+            return "https://whop.com/checkout/ch_Dh0KlxyMve5whlX/"
         query=[(k,v) for k,v in urllib.parse.parse_qsl(u.query,keep_blank_values=True)
                if k not in ("utm_source","utm_medium","utm_campaign","ref")]
         query=[("utm_source","harbor"),("utm_medium","article"),("utm_campaign","blood-ene")]+query
