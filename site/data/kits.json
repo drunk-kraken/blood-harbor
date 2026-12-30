@@ -3,7 +3,7 @@
     {
       "name": "Everything Bundle",
       "price": "USD 29",
-      "note": "Eight kits targeting Blood v0.0.28: AI Context Pack, Starter Templates, Recipes cookbook, the Rust, Go and TypeScript guides, the Upgrade Kit, and the Bloodshot + Blood Web AI Context Pack. USD 74 if bought separately.",
+      "note": "Eight kits verified with Blood v0.0.28: AI Context Pack, Starter Templates, Recipes cookbook, the Rust, Go and TypeScript guides, the Upgrade Kit, and the Bloodshot + Blood Web AI Context Pack. USD 74 if bought separately.",
       "url": "https://whop.com/checkout/ch_rWDsFRbvG47HJlD/",
       "highlight": true,
       "alt_url": "https://blueprintkits.gumroad.com/l/yiztwj/BLOODLAUNCH?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene&utm_content=kits",
@@ -12,13 +12,13 @@
     {
       "name": "Starter Templates",
       "price": "USD 12",
-      "note": "Ready-made Blood project templates, targeting Blood v0.0.28.",
+      "note": "Ready-made Blood project templates, checked with Blood v0.0.28.",
       "url": "https://whop.com/checkout/plan_LVd5EaOacVzd5?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene"
     },
     {
       "name": "AI Context Pack",
       "price": "USD 12",
-      "note": "Context files for coding agents that write Blood, targeting v0.0.28.",
+      "note": "Context files for coding agents that write Blood, checked against v0.0.28.",
       "url": "https://whop.com/checkout/plan_5ZYZEAnVZLJKb?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene"
     },
     {

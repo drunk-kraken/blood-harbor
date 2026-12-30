@@ -120,6 +120,9 @@ Package {
     deps: [
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
+    test_deps: [
+        Dep { name: "tls", source: .Blood, caps: [.Fs] }
+    ]
     grants: [
         Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }
         Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }
@@ -128,7 +131,24 @@ Package {
 }
 ~~~
 
-With this manifest, our HTTP template passes `blood check`, `blood lint` and `blood test` on the 0.0.28 compiler. In our compatibility run, 27 of 30 kit packages passed on 0.0.28 without changes; the three HTTP examples needed the `Grant.source` fix. The two Blood Web examples were not evaluated because they need a workspace.
+The updated manifest also adds `tls` under `test_deps`, because only the tests refer to `tls.Disabled`. Using `test_deps` keeps all three original grants. Each HTTP test now includes `tls.Disabled`:
+
+~~~blood
+test "add then read back" {
+    provide { Todos.Memory, Todos.Http.App, http.Call.Loopback, tls.Disabled } {
+        let api = Todos.Http.Client { base: "http://local" }
+        let made = api.add(Todo.Draft { title: "buy rum" })?
+        assert made.id == 1 && !made.done
+        assert api.get(made.id)? == made
+        api.add(Todo.Draft { title: "fix sail" })?
+        assert api.list()?.len() == 2
+    }
+}
+~~~
+
+With these changes, the HTTP template in our Starter Templates passes `blood check`, `blood lint` and `blood test` on the 0.0.28 compiler. Its `main` function serves plain HTTP only, so it needs no TLS layer.
+
+In our initial compatibility run, 27 of 30 kit packages passed on 0.0.28 without changes. The three HTTP examples then passed with only the `Grant.source` fix, because their loopback tests don't need TLS; the final kits also provide `tls.Disabled` in those tests. The other two packages, the Blood Web examples, needed their workspace: inside it, both pass on 0.0.28 without changes. After the update, all 31 non-Web kit packages, including three new Upgrade Kit examples, pass `blood check` and `blood test`.
 
 If a grant is for a community Git dependency, use the matching `.Git { url, path? }` source instead of `.Blood`.
 
@@ -235,7 +255,7 @@ Behavior to check after switching:
 - ☐ Add `source` to every root `Grant` in `package.blood` and `workspace.blood`
 - ☐ Replace `crypto.openssl` and `tls.openssl` with `crypto.awslc` and `tls.awslc`
 - ☐ Replace `http.ClientTls` with `tls.Tls`
-- ☐ Provide `tls.Tls` and `crypto.Crypto`, using `tls.Disabled` where tests need no real TLS
+- ☐ Provide `tls.Tls` and `crypto.Crypto`, using `tls.Disabled` where tests need no real TLS (declare `tls` in `test_deps` if only tests use it)
 - ☐ Regenerate `package.lock`
 - ☐ Preview and apply `blood rewrite`, and read its migration notes
 - ☐ Update `.blood-version` and other external version pins by hand
@@ -253,7 +273,7 @@ Yes. Fix the manifest for both releases, regenerate the lockfile, and run `blood
 
 ### How do I test an HTTP client without real TLS?
 
-Wrap the test in `provide { tls.Disabled } { ... }`. This provides `tls.Tls`, and TLS connections fail with `TlsErrorKind.Disabled`.
+Add `Dep { name: "tls", source: .Blood, caps: [.Fs] }` to `test_deps` in `package.blood`, run `blood pkg lock`, and provide `tls.Disabled` in the test. This provides `tls.Tls`, and TLS connections fail with `TlsErrorKind.Disabled`.
 
 ### Does blood rewrite update .blood-version?
 
@@ -265,7 +285,7 @@ No, not for `crypto.awslc` and `tls.awslc`: they use statically linked AWS-LC an
 
 ## Kits for this upgrade
 
-- [Blood Upgrade Kit](https://whop.com/blueprint-kits/blood-upgrade-kit-unofficial-by-the-drunk-kraken/?utm_source=harbor&utm_medium=article&utm_campaign=upgrade-0028&utm_content=upgrade-kit) (USD 9): migration rules and checklists between releases.
+- [Blood Upgrade Kit](https://whop.com/blueprint-kits/blood-upgrade-kit-unofficial-by-the-drunk-kraken/?utm_source=harbor&utm_medium=article&utm_campaign=upgrade-0028&utm_content=upgrade-kit) (USD 9): migration checklists up to 0.0.28 and 18 verified upgrade errors with before/after code, including `16-grant-source`, `17-http-client-tls` and `18-openssl-to-awslc`.
 - [AI Context Pack](https://whop.com/checkout/plan_5ZYZEAnVZLJKb?utm_source=harbor&utm_medium=article&utm_campaign=upgrade-0028&utm_content=ai-context) (USD 12): context files for coding agents that write Blood.
 - [Starter Templates](https://whop.com/checkout/plan_LVd5EaOacVzd5?utm_source=harbor&utm_medium=article&utm_campaign=upgrade-0028&utm_content=starter-templates) (USD 12): ready-made Blood project templates, including an HTTP service.
 - [Everything Bundle](https://whop.com/checkout/ch_rWDsFRbvG47HJlD/?utm_source=harbor&utm_medium=article&utm_campaign=upgrade-0028&utm_content=bundle) (USD 29): all eight kits, also on [Gumroad](https://blueprintkits.gumroad.com/l/yiztwj/BLOODLAUNCH?utm_source=harbor&utm_medium=article&utm_campaign=upgrade-0028&utm_content=bundle-gumroad).

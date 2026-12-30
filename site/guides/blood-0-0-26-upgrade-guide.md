@@ -8,7 +8,7 @@ description: How to upgrade a Blood project to v0.0.26: run the to-0.0.26 rewrit
 keyword: blood 0.0.26 upgrade, blood migration, blood rewrite to-0.0.26, upgrade blood project
 summary: Move a project to Blood 0.0.26: run the bundled rewrite, then fix manifests and enum variants by hand, and read two migration traps.
 cta: Upgrade Kit
-cta_text: Want the full checklist from 0.0.19 to 0.0.26, with 15 verified before/after errors?
+cta_text: Want the full checklist up to Blood 0.0.28, with 18 verified before/after errors?
 packages: core
 related: blood-common-errors, install-blood, blood-package-manager
 ---
@@ -141,7 +141,7 @@ Run both `blood check` and `blood test`: tests alone can miss errors in code the
 
 ## Get the full checklist
 
-The [Blood Upgrade Kit on Whop](https://whop.com/blueprint-kits/blood-upgrade-kit-unofficial-by-the-drunk-kraken/?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene) (USD 9) has a checklist for every starting release from 0.0.19 to 0.0.26, 15 upgrade errors with before/after code checked on the official compilers, an AGENTS.md snippet for coding agents, and the official release notes, API diffs and migration rules. Use code **BLOODLAUNCH** for 20% off until January 11, 2027.
+The [Blood Upgrade Kit on Whop](https://whop.com/blueprint-kits/blood-upgrade-kit-unofficial-by-the-drunk-kraken/?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene) (USD 9) has upgrade checklists through 0.0.28, 18 upgrade errors with before/after code checked on the official compilers, an AGENTS.md snippet for coding agents, and the official release notes, API diffs and migration rules. Use code **BLOODLAUNCH** for 20% off until January 11, 2027.
 
 ## Take some loot from the crew
 

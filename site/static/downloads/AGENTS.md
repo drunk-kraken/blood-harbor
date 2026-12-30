@@ -26,7 +26,7 @@ Look up APIs with `blood map --sig 'std.text.*'` and read `blood guide` for buil
 
 ## Changes in Blood 0.0.26
 
-- If you copy rules from an older project, update its compiler and dependency pins to 0.0.28 and run `blood pkg update`.
+- If you copy rules from an older project, update its compiler and dependency pins to the current release and run `blood pkg update`.
 - `std.bytes.Writer` was removed: use `Vec<u8>`. `std.MmapAdvice` and `std.sys.FileAdvice` are now `std.sys.AccessAdvice`; `std.compress.gzip.Bits` is now `std.compress.deflate.Bits`.
 - Shorthand `{ CONST }` patterns always bind a local. Write `{ CONST: CONST }` to match a constant or unit variant.
 - Declare every package you reference in `package.blood`. Run both `blood check` and `blood test`: passing tests do not replace a full check.
@@ -34,11 +34,11 @@ Look up APIs with `blood map --sig 'std.text.*'` and read `blood guide` for buil
 
 ## Changes in Blood 0.0.27 and 0.0.28
 
-- Every root Grant in package.blood needs a source field. For first-party packages: Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }.
-- TLS and crypto are explicit capabilities: tls.Tls and crypto.Crypto. http.ClientTls was removed; use tls.Tls.
-- In tests that need no real TLS, provide tls.Disabled.
-- crypto.openssl and tls.openssl were removed: use crypto.awslc and tls.awslc, and provide crypto.awslc.Sys, crypto.awslc.Live, tls.awslc.Sys, tls.awslc.Live.
-- After editing deps or grants, run blood pkg lock. Update .blood-version manually when upgrading.
+- Since 0.0.27, every root `Grant` in `package.blood` or `workspace.blood` needs `source`: `.Blood` or `.Git { url, path? }`. Write `Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }`. Without it, the compiler reports `Grant needs a field 'source'`.
+- Since 0.0.27, TLS and cryptography are explicit capabilities: `needs { tls.Tls }` and `needs { crypto.Crypto }`. Provide a TLS layer at `main` or in a test. Use `provide { tls.Disabled } { ... }` in tests and plaintext-only services; it refuses TLS operations. Declare `tls` in `deps`, or in `test_deps` if only tests refer to it.
+- `http.ClientTls` was removed in 0.0.27: use `tls.Tls` with a provided TLS layer.
+- In 0.0.28, `crypto.openssl` and `tls.openssl` were replaced by `crypto.awslc` and `tls.awslc`. Change the dependencies to `crypto.awslc` and `tls.awslc` (with `allow_ffi: true`), update matching grants, and use `provide { crypto.awslc.Sys, crypto.awslc.Live, tls.awslc.Sys, tls.awslc.Live } { ... }`.
+- When upgrading, update `toolchain` and `.blood-version` manually, then run `blood pkg lock`, `blood check` and `blood test`.
 
 ## Example (compiled with Blood v0.0.28)
 ```blood
