@@ -562,6 +562,18 @@ def write(path, content):
     os.makedirs(os.path.dirname(full), exist_ok=True)
     if path.endswith(".html"):
         content = store_links(content, is_html=True)
+        if path == "guides/split-a-text-file/index.html":
+            # Keep the existing attributed checkouts and add this guide's UTM tags.
+            for checkout, tag in (
+                ("ch_Dh0KlxyMve5whlX", "split-text-curious"),
+                ("ch_SEeBNZnP10tFpQh", "split-text-prompts"),
+            ):
+                base = f"https://whop.com/checkout/{checkout}/"
+                query = urllib.parse.urlencode({"utm_source": "harbor", "utm_medium": "article",
+                                                "utm_campaign": "blood-ene", "utm_content": tag})
+                content = content.replace(f'href="{base}"', f'href="{html.escape(base + "?" + query, quote=True)}"')
+            content = re.sub(r"<p>(Use code <strong>BLOODLAUNCH</strong>.*?)</p>",
+                             r"<p data-bloodlaunch>\1</p>", content)
     with open(full, "w", encoding="utf-8") as f:
         f.write(content)
 
