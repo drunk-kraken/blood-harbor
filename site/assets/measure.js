@@ -6,7 +6,7 @@
     harbor: "harbor", bloodharbor: "harbor", bloodbyexample: "harbor", brimstone: "harbor",
     discord: "discord", "blood-discord": "discord",
     newsletters: "newsletters", newsletter: "newsletters", "state-of-blood": "newsletters", stateofblood: "newsletters",
-    reddit: "reddit", quora: "quora"
+    reddit: "reddit", quora: "quora", github: "github"
   };
   var storageKey = "drunk-kraken-acquisition";
   var params = new URLSearchParams(location.search);
@@ -108,7 +108,7 @@
     }
     link.u.searchParams.set("utm_source", acquisition.channel);
     link.u.searchParams.set("utm_campaign", "blood-ene");
-    var medium = {x:"social","x-growth":"social",devto:"article",hashnode:"article",harbor:"article",discord:"community",newsletters:"newsletter",reddit:"community",quora:"community"};
+    var medium = {x:"social","x-growth":"social",devto:"article",hashnode:"article",harbor:"article",discord:"community",newsletters:"newsletter",reddit:"community",quora:"community",github:"repo"};
     link.u.searchParams.set("utm_medium", medium[acquisition.channel] || "article");
     if (acquisition.content) link.u.searchParams.set("utm_content", acquisition.content);
     else link.u.searchParams.delete("utm_content");
@@ -187,6 +187,18 @@
       }
     } catch (e) {}
   }
+  // Count clicks from Harbor to the free GitHub templates, separately from store clicks.
+  function githubTemplatesClick(event) {
+    try {
+      var a = event.target && event.target.closest ? event.target.closest("a[data-github-templates]") : null;
+      if (a) hit("clicks", "github-templates");
+    } catch (e) {}
+  }
+  document.addEventListener("click", githubTemplatesClick, true);
+  document.addEventListener("auxclick", function (event) {
+    if (event.button === 1) githubTemplatesClick(event);
+  }, true);
+
   document.addEventListener("click", beginnerClick, true);
   document.addEventListener("auxclick", function (event) {
     if (event.button === 1) beginnerClick(event);
