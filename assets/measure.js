@@ -6,7 +6,8 @@
     harbor: "harbor", bloodharbor: "harbor", bloodbyexample: "harbor", brimstone: "harbor",
     discord: "discord", "blood-discord": "discord",
     newsletters: "newsletters", newsletter: "newsletters", "state-of-blood": "newsletters", stateofblood: "newsletters",
-    reddit: "reddit", quora: "quora", github: "github"
+    reddit: "reddit", quora: "quora", github: "github",
+    other: "other", referral: "referral"
   };
   var storageKey = "drunk-kraken-acquisition";
   var params = new URLSearchParams(location.search);
@@ -17,13 +18,24 @@
   if (!acquisition ||
       !Object.prototype.hasOwnProperty.call(aliases, acquisition.channel)) acquisition = null;
   if (incoming !== null) {
-    acquisition = Object.prototype.hasOwnProperty.call(aliases, incoming)
-      ? {channel: aliases[incoming], content: validContent(params.get("utm_content")) ? params.get("utm_content") : ""}
-      : null;
+    // Unknown utm_source goes to "other" instead of being lost in "direct".
+    acquisition = {
+      channel: Object.prototype.hasOwnProperty.call(aliases, incoming) ? aliases[incoming] : "other",
+      content: validContent(params.get("utm_content")) ? params.get("utm_content") : ""
+    };
     try {
       if (acquisition) sessionStorage.setItem(storageKey, JSON.stringify(acquisition));
       else sessionStorage.removeItem(storageKey);
     } catch (e) {}
+  }
+  // No UTM but arriving from another site: count as "referral", not "direct".
+  if (!acquisition && incoming === null) {
+    var refHost = "";
+    try { refHost = document.referrer ? new URL(document.referrer).hostname : ""; } catch (e) { refHost = ""; }
+    if (refHost && refHost !== location.hostname) {
+      acquisition = {channel: "referral", content: ""};
+      try { sessionStorage.setItem(storageKey, JSON.stringify(acquisition)); } catch (e) {}
+    }
   }
   var channel = acquisition ? acquisition.channel : "direct";
 
@@ -108,7 +120,7 @@
     }
     link.u.searchParams.set("utm_source", acquisition.channel);
     link.u.searchParams.set("utm_campaign", "blood-ene");
-    var medium = {x:"social","x-growth":"social",devto:"article",hashnode:"article",harbor:"article",discord:"community",newsletters:"newsletter",reddit:"community",quora:"community",github:"repo"};
+    var medium = {x:"social","x-growth":"social",devto:"article",hashnode:"article",harbor:"article",discord:"community",newsletters:"newsletter",reddit:"community",quora:"community",github:"repo",other:"other",referral:"referral"};
     link.u.searchParams.set("utm_medium", medium[acquisition.channel] || "article");
     if (acquisition.content) link.u.searchParams.set("utm_content", acquisition.content);
     else link.u.searchParams.delete("utm_content");
