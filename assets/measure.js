@@ -7,7 +7,8 @@
     discord: "discord", "blood-discord": "discord",
     newsletters: "newsletters", newsletter: "newsletters", "state-of-blood": "newsletters", stateofblood: "newsletters",
     reddit: "reddit", quora: "quora", github: "github",
-    other: "other", referral: "referral"
+    other: "other", referral: "referral",
+    devshot: "devshot", aitoolsnewsletter: "aitoolsnewsletter", wdrl: "wdrl"
   };
   var storageKey = "drunk-kraken-acquisition";
   var params = new URLSearchParams(location.search);
@@ -76,6 +77,8 @@
   function attribute(event) {
     var link = storeLink(event);
     if (!link || !acquisition) return link;
+    var nlSources = {devshot: 1, aitoolsnewsletter: 1, wdrl: 1};
+    var groupChannel = nlSources[acquisition.channel] ? "newsletters" : acquisition.channel;
     // Beginner product: keep attribution on its own checkouts.
     var curiousPath = link.u.pathname.replace(/\/$/, "");
     var curiousPaths = ["/checkout/ch_5Yhft6DFyFtiAzN", "/checkout/ch_0727aTloF7mQtHM", "/checkout/ch_NGxrqk2ABbtTqYa", "/checkout/ch_Dh0KlxyMve5whlX", "/checkout/ch_fbLTR1KHHDjhNgw", "/checkout/ch_GxzBSNujTOmFQAU", "/checkout/ch_UmrtRKKyNxUUw8p"];
@@ -84,7 +87,7 @@
         (curiousPaths.indexOf(curiousPath) !== -1 ||
          curiousPath === "/checkout/plan_qkks8tOzr3D2a" ||
          curiousPath === "/blueprint-kits/blood-for-the-curious-10-everyday-scripts-unofficial-by-the-drunk-kraken")) {
-      var curiousChannel = acquisition.channel === "x-growth" ? "x" : acquisition.channel;
+      var curiousChannel = groupChannel === "x-growth" ? "x" : groupChannel;
       if (Object.prototype.hasOwnProperty.call(curiousByChannel, curiousChannel)) {
         link.u = new URL(curiousByChannel[curiousChannel]);
         link.a.href = curiousByChannel[curiousChannel];
@@ -95,8 +98,8 @@
     if ((link.u.hostname === "whop.com" || link.u.hostname === "www.whop.com") &&
         (checkouts.indexOf(link.u.pathname.replace(/\/$/, "")) !== -1 ||
          /^\/checkout\/plan_gHnxlBqbMUIr8\/?$/.test(link.u.pathname))) {
-      var target = Object.prototype.hasOwnProperty.call(checkoutByChannel, acquisition.channel)
-        ? checkoutByChannel[acquisition.channel] : null;
+      var target = Object.prototype.hasOwnProperty.call(checkoutByChannel, groupChannel)
+        ? checkoutByChannel[groupChannel] : null;
       if (target) {
         link.u = new URL(target);
         link.a.href = target;
@@ -111,7 +114,7 @@
         (promptsPaths.indexOf(promptsPath) !== -1 ||
          promptsPath === "/checkout/plan_pWVXW5CES3M8G" ||
          promptsPath === "/blueprint-kits/ai-prompts-for-everyday-blood-scripts-unofficial-by-the-drunk-kraken")) {
-      var promptsChannel = acquisition.channel === "x-growth" ? "x" : acquisition.channel;
+      var promptsChannel = groupChannel === "x-growth" ? "x" : groupChannel;
       if (Object.prototype.hasOwnProperty.call(promptsByChannel, promptsChannel)) {
         link.u = new URL(promptsByChannel[promptsChannel]);
         link.a.href = promptsByChannel[promptsChannel];
@@ -120,7 +123,7 @@
     }
     link.u.searchParams.set("utm_source", acquisition.channel);
     link.u.searchParams.set("utm_campaign", "blood-ene");
-    var medium = {x:"social","x-growth":"social",devto:"article",hashnode:"article",harbor:"article",discord:"community",newsletters:"newsletter",reddit:"community",quora:"community",github:"repo",other:"other",referral:"referral"};
+    var medium = {x:"social","x-growth":"social",devto:"article",hashnode:"article",harbor:"article",discord:"community",newsletters:"newsletter",reddit:"community",quora:"community",github:"repo",other:"other",referral:"referral",devshot:"newsletter",aitoolsnewsletter:"newsletter",wdrl:"newsletter"};
     link.u.searchParams.set("utm_medium", medium[acquisition.channel] || "article");
     if (acquisition.content) link.u.searchParams.set("utm_content", acquisition.content);
     else link.u.searchParams.delete("utm_content");
