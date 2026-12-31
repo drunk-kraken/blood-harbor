@@ -1,6 +1,6 @@
 {
   "generated_for": "Blood v0.0.25",
-  "built_at": "2026-12-28T21:17:11+00:00",
+  "built_at": "2026-12-31T14:12:26+00:00",
   "note": "Unofficial index. Not affiliated with Anomaly or the Blood team. Blood has no central registry; community packages are added from Git.",
   "packages": [
     {
@@ -1184,7 +1184,7 @@
       "path": null,
       "category": "Community",
       "stars": 7,
-      "updated": "2026-12-27"
+      "updated": "2026-12-30"
     },
     {
       "name": "amqp",
@@ -1197,7 +1197,7 @@
       "path": null,
       "category": "Community",
       "stars": 2,
-      "updated": "2026-12-27"
+      "updated": "2026-12-30"
     },
     {
       "name": "aorte",
@@ -1210,7 +1210,7 @@
       "path": "aorte",
       "category": "Community",
       "stars": 1,
-      "updated": "2026-12-28"
+      "updated": "2026-12-30"
     },
     {
       "name": "batatui",
@@ -1222,8 +1222,8 @@
       "ref": "v0.1.0",
       "path": null,
       "category": "Community",
-      "stars": 107,
-      "updated": "2026-12-23"
+      "stars": 123,
+      "updated": "2026-12-28"
     },
     {
       "name": "mail",
@@ -1248,8 +1248,8 @@
       "ref": "v0.3.1",
       "path": "pkg/bsoup",
       "category": "Community",
-      "stars": 3,
-      "updated": "2026-12-28"
+      "stars": 6,
+      "updated": "2026-12-30"
     },
     {
       "name": "clot",
@@ -1262,7 +1262,7 @@
       "path": "pkg/clot",
       "category": "Community",
       "stars": 1,
-      "updated": "2026-12-28"
+      "updated": "2026-12-31"
     },
     {
       "name": "spatter",
@@ -1301,7 +1301,7 @@
       "path": "thrombin",
       "category": "Community",
       "stars": 0,
-      "updated": "2026-12-28"
+      "updated": "2026-12-30"
     },
     {
       "name": "tofu",
@@ -1314,7 +1314,7 @@
       "path": null,
       "category": "Community",
       "stars": 0,
-      "updated": "2026-12-28"
+      "updated": "2026-12-30"
     },
     {
       "name": "phonenumber",
@@ -1327,7 +1327,7 @@
       "path": null,
       "category": "Community",
       "stars": 0,
-      "updated": "2026-12-27"
+      "updated": "2026-12-30"
     },
     {
       "name": "partial_json",
@@ -1339,7 +1339,7 @@
       "ref": "v0.1.0",
       "path": null,
       "category": "Community",
-      "stars": 1,
+      "stars": 2,
       "updated": "2026-12-25"
     },
     {
@@ -1365,8 +1365,8 @@
       "ref": "c572361cd84c224e9ec0f18545fe91e33c7ca1a5",
       "path": null,
       "category": "Community",
-      "stars": 2,
-      "updated": "2026-12-27"
+      "stars": 4,
+      "updated": "2026-12-31"
     },
     {
       "name": "heme",
@@ -1379,7 +1379,7 @@
       "path": null,
       "category": "Community",
       "stars": 3,
-      "updated": "2026-12-27"
+      "updated": "2026-12-30"
     }
   ]
 }

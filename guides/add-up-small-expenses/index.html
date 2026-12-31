@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add up a List of Small Expenses with Blood</title>
+<meta name="description" content="This beginner guide builds a small Blood calculator.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/add-up-small-expenses/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Add up a List of Small Expenses with Blood">
+<meta property="og:description" content="This beginner guide builds a small Blood calculator.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/add-up-small-expenses/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Add up a List of Small Expenses with Blood">
+<meta name="twitter:description" content="This beginner guide builds a small Blood calculator.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://abacus.jasoncameron.dev; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="google-site-verification" content="6n0Ryf3kp8wU8vuQN5fY_y-T42qb36aWbQ-V0dilXWU" />
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../start/">Start here</a><a href="../../packages/">Packages</a><a href="../../spaces/">Spaces</a><a href="../../tools/">Tools</a><a href="../../examples/">Examples</a><a href="../../guides/" class="on">Guides</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap guide">
+<div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / Add up a list of small expenses with Blood</div>
+<article class="readme gbody">
+<h1 id="add-up-a-list-of-small-expenses-with-blood">Add up a list of small expenses with Blood</h1>
+<p>This beginner guide builds a small Blood calculator. It adds whole numbers, one per line, like the number of dollars you spent on each thing today.</p>
+<p>Install Blood using the free guide if you haven't already: https://drunk-kraken.github.io/blood-harbor/guides/install-blood/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=b-w1-01</p>
+<p>Create a project with blood new app, open the app folder, and replace the contents of main.blood with this program:</p>
+<pre><code class="language-blood">namespace app
+
+pub fn total(text: str) -&gt; u64 fails { std.Malformed, std.Overflow } {
+    let sum: u64 = 0
+    for line in text.lines() {
+        let l = line.trim()
+        if !l.is_empty() {
+            sum += std.num.parse_u64(l)?
+        }
+    }
+    sum
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let sum = total("4\n7\n9")?
+    std.sys.Stdio.write_out("Total: $sum\n")?
+}
+
+test "adds expenses" {
+    assert total("4\n7\n9")? == 20
+    assert total("")? == 0
+}</code></pre>
+<h2 id="how-the-calculator-works">How the calculator works</h2>
+<p>main gives total some sample text and prints Total: 20.</p>
+<p>The total function starts with sum at zero. For each line that isn't empty, std.num.parse_u64 turns the text into a number, and += adds that number to sum.</p>
+<h2 id="what-happens-with-a-typo">What happens with a typo?</h2>
+<p>Replace 7 with seven and run blood run. The program stops with an error because seven isn't a number. Put 7 back and try again.</p>
+<p>The fails part of total says which errors can happen. The ? passes an error along instead of continuing with a wrong calculation.</p>
+<p>This example only handles whole, non-negative numbers.</p>
+<p>Start here: https://drunk-kraken.github.io/blood-harbor/start/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=b-w1-01</p>
+<p>If you get an error, paste it into the free decoder: https://drunk-kraken.github.io/blood-harbor/tools/blood-error-decoder/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=b-w1-01</p>
+<p>Our unofficial USD 5 beginner pack has 10 everyday scripts with step-by-step tutorials: https://whop.com/checkout/ch_Dh0KlxyMve5whlX/?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene&utm_content=b-w1-01</p>
+<p>Unofficial, by The Drunk Kraken. Not affiliated with Anomaly or the Blood team.</p>
+</article>
+<p class="guidecta">Want more everyday scripts, each with a step-by-step tutorial? <a href="https://whop.com/checkout/ch_Dh0KlxyMve5whlX/?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene&utm_content=b-w1-01" rel="sponsored noopener">Blood for the Curious</a> (USD 5). <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
+<div class="gcols">
+<aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
+<nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../sum-by-category-csv/">Sum by category from a CSV file with a small script</a></li><li><a href="../simple-shopping-list-terminal/">Make a simple shopping list in the terminal</a></li><li><a href="../your-first-blood-script/">Your first Blood script: a beginner tutorial, step by step</a></li><li><a href="../install-blood/">How to install Blood on macOS, Linux and Windows</a></li></ul></nav>
+</div>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.28. Not affiliated with Anomaly or the Blood team.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.28</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Add up a list of small expenses with Blood", "description": "This beginner guide builds a small Blood calculator.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/add-up-small-expenses/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/add-up-small-expenses/", "inLanguage": "en", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "keywords": "add up expenses", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Add up a list of small expenses with Blood", "item": "https://drunk-kraken.github.io/blood-harbor/guides/add-up-small-expenses/"}]}</script>
+<script src="../../assets/app.js" defer></script>
+<script src="/blood-harbor/assets/measure.js" defer></script>
+</body>
+</html>
