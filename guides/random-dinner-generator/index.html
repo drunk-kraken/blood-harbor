@@ -41,9 +41,9 @@
 <h1 id="random-dinner-generator-let-a-small-script-pick-tonights-meal">Random dinner generator: let a small script pick tonight's meal</h1>
 <p>"What should we eat tonight?" can take longer than cooking. If you keep a short list of meals you like, a small script can pick one at random and settle it.</p>
 <p>You can copy the script below, or paste the prompt on this page into an AI assistant and ask it to write one for you. The script here is written in Blood, a new programming language. It is unofficial, by The Drunk Kraken.</p>
-<blockquote><p><strong>Heads up: Blood is pre-alpha.</strong> The version used here is 0.0.28. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with <code>blood --version</code>.</p></blockquote>
+<blockquote><p><strong>Heads up: Blood is pre-alpha.</strong> The version used here is 0.0.30. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with <code>blood --version</code>.</p></blockquote>
 <p>This page is for people who have barely used a terminal. If you have never run a script, start with <a href="https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/" rel="noopener noreferrer">your first Blood script</a>.</p>
-<p>Checked with Blood 0.0.28 on Linux.</p>
+<p>Checked with Blood 0.0.30 on Linux.</p>
 <h2 id="step-1-install-blood">Step 1: install Blood</h2>
 <p>Skip this if Blood already runs on your computer.</p>
 <p>First check for Clang, a helper program Blood uses to build your scripts:</p>
@@ -53,7 +53,7 @@
 <pre><code class="language-sh">curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh &amp;&amp; sh install.sh
 export PATH="$HOME/.blood/bin:$PATH"
 blood --version</code></pre>
-<p>You should see <code>blood 0.0.28</code> or newer. If you see <code>blood: command not found</code>, run the <code>export PATH</code> line again. The longer version is in <a href="https://drunk-kraken.github.io/blood-harbor/guides/install-blood/" rel="noopener noreferrer">how to install Blood</a>.</p>
+<p>You should see <code>blood 0.0.30</code> or newer. If you see <code>blood: command not found</code>, run the <code>export PATH</code> line again. The longer version is in <a href="https://drunk-kraken.github.io/blood-harbor/guides/install-blood/" rel="noopener noreferrer">how to install Blood</a>.</p>
 <p>On Windows, Blood is experimental. The easiest path is WSL (Windows Subsystem for Linux), using the Ubuntu terminal.</p>
 <h2 id="step-2-create-the-project">Step 2: create the project</h2>
 <pre><code class="language-sh">blood new dinner
@@ -126,7 +126,7 @@ test "picks different ideas" {
     name: "dinner"
     version: "0.1.0"
     entry: "dinner.main"
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
 }</code></pre>
 <h2 id="step-4-write-your-dinner-list">Step 4: write your dinner list</h2>
 <p>Create a file called <code>ideas.txt</code> in the same folder as <code>main.blood</code>, with one dinner idea per line. For example:</p>
@@ -138,7 +138,7 @@ Pasta with tomato sauce
 Rice and beans</code></pre>
 <h2 id="step-5-run-it">Step 5: run it</h2>
 <pre><code class="language-sh">blood run</code></pre>
-<p>One possible result with Blood 0.0.28 (yours will change from run to run):</p>
+<p>One possible result with Blood 0.0.30 (yours will change from run to run):</p>
 <pre><code class="language-text">Tonight's dinner: Tacos</code></pre>
 <p>To see a few ideas instead of one, add a number after <code>blood run --</code>:</p>
 <pre><code class="language-text">$ blood run -- 3
@@ -152,7 +152,7 @@ Dinner ideas:
 <p>Open <code>ideas.txt</code>, delete the meals you don't like, add your favorites, save, and run <code>blood run</code> again. You don't need to touch the code.</p>
 <h2 id="ask-an-ai-to-write-it-for-you">Ask an AI to write it for you</h2>
 <p>Paste this into an AI coding assistant. If the assistant can read files, also give it the rules file that <code>blood new</code> writes into the project (<code>AGENTS.md</code>), because most AI models have seen little Blood and sometimes mix in code from other languages.</p>
-<pre><code class="language-text">Write a small script in the Blood programming language, version 0.0.28.
+<pre><code class="language-text">Write a small script in the Blood programming language, version 0.0.30.
 Task: pick tonight's dinner at random from a list in a file called ideas.txt, one idea per line.
 Rules:
 - blood run picks one idea and prints: Tonight's dinner: Tacos
@@ -160,10 +160,10 @@ Rules:
 - Skip empty lines.
 - If ideas.txt is empty, print a short friendly message.
 - If ideas.txt is missing, print a short friendly message instead of a crash.
-Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.</code></pre>
+Follow the Blood 0.0.30 syntax in AGENTS.md. Do not use syntax from Rust or Go.</code></pre>
 <p>Run the result a few times and check that it only prints meals from your list.</p>
 <h2 id="if-something-goes-wrong">If something goes wrong</h2>
-<ul><li><code>blood: command not found</code>: the terminal cannot find Blood. Run <code>export PATH="$HOME/.blood/bin:$PATH"</code> and try again.</li><li><code>no Blood workspace or package found</code>: you are not inside the script folder. Use <code>cd</code> to go in, and check with <code>ls</code> that you see <code>main.blood</code>.</li><li><code>Could not read ideas.txt. Is it in the same folder as main.blood?</code>: the file is missing or has another name. Run <code>ls</code> to see the files in the folder.</li><li>Red error text after you edited the file: Blood points at the line and often suggests a fix. Undo your last change, save, and run again.</li><li>A newer Blood refuses the code: run <code>blood toolchain install 0.0.28</code>, since <code>package.blood</code> asks for that version.</li></ul>
+<ul><li><code>blood: command not found</code>: the terminal cannot find Blood. Run <code>export PATH="$HOME/.blood/bin:$PATH"</code> and try again.</li><li><code>no Blood workspace or package found</code>: you are not inside the script folder. Use <code>cd</code> to go in, and check with <code>ls</code> that you see <code>main.blood</code>.</li><li><code>Could not read ideas.txt. Is it in the same folder as main.blood?</code>: the file is missing or has another name. Run <code>ls</code> to see the files in the folder.</li><li>Red error text after you edited the file: Blood points at the line and often suggests a fix. Undo your last change, save, and run again.</li><li>A newer Blood refuses the code: run <code>blood toolchain install 0.0.30</code>, since <code>package.blood</code> asks for that version.</li></ul>
 <p>Still stuck? Paste the error message into the <a href="https://drunk-kraken.github.io/blood-harbor/tools/blood-error-decoder/" rel="noopener noreferrer">Blood error decoder</a>. It explains the likely cause and the fix in plain words.</p>
 <h2 id="faq">FAQ</h2>
 <p><strong>Will it pick the same dinner twice in a row?</strong> It can. Each run picks at random, so repeats happen. Run it again if you don't like the answer.</p>
@@ -171,7 +171,7 @@ Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.<
 <p><strong>Can I use it for lunch or for choosing a movie?</strong> Yes. The script just picks lines from ideas.txt, so you can put anything in that file, one option per line.</p>
 <p><strong>Do I need to know how to program?</strong> No. Copy the script, write your own list in ideas.txt, and run it.</p>
 <h2 id="get-the-free-templates">Get the free templates</h2>
-<p>The script on this page is free to copy. If you want ready-made project folders, the <a href="https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.28.zip" rel="noopener noreferrer">free beginner templates</a> have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.28.</p>
+<p>The script on this page is free to copy. If you want ready-made project folders, the <a href="https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.30.zip" rel="noopener noreferrer">free beginner templates</a> have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.30.</p>
 <p>If you liked this one, <a href="https://whop.com/checkout/ch_Dh0KlxyMve5whlX/" rel="noopener noreferrer">Blood for the Curious: 10 Everyday Scripts</a> has this script and nine more, each with a step-by-step tutorial. It costs USD 5. Unofficial, by The Drunk Kraken.</p>
 <h2 id="more-beginner-guides">More beginner guides</h2>
 <p>New to all this? The <a href="https://drunk-kraken.github.io/blood-harbor/start/" rel="noopener noreferrer">Start here</a> page explains what Blood is. <a href="https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/" rel="noopener noreferrer">Your first Blood script</a> walks through installing and running a tiny hello script. <a href="https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/" rel="noopener noreferrer">Automate a boring task</a> sorts a downloads folder by file type.</p>
@@ -182,11 +182,11 @@ Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.<
 <aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
 <nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../batch-rename-photos/">Batch rename photos with a script an AI writes for you</a></li><li><a href="../count-words-in-a-text-file/">Count words in a text file with a small script</a></li><li><a href="../sum-by-category-csv/">Sum by category from a CSV file with a small script</a></li><li><a href="../simple-shopping-list-terminal/">Make a simple shopping list in the terminal</a></li></ul></nav>
 </div>
-<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.28. Not affiliated with Anomaly or the Blood team.</p>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.30. Not affiliated with Anomaly or the Blood team.</p>
 </div></div>
 
 </main>
-<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.28</span></div></footer>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.30</span></div></footer>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Random dinner generator: let a small script pick tonight's meal", "description": "Can't decide what to eat tonight? A small script picks a random dinner from your own list. Copy it or ask an AI to write it. Step by step.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/random-dinner-generator/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/random-dinner-generator/", "inLanguage": "en", "datePublished": "2026-12-30", "dateModified": "2026-12-30", "keywords": "random dinner generator", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Random dinner generator: let a small script pick tonight's meal", "item": "https://drunk-kraken.github.io/blood-harbor/guides/random-dinner-generator/"}]}</script>
 <script src="../../assets/app.js" defer></script>

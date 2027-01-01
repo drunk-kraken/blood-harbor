@@ -41,9 +41,9 @@
 <h1 id="sum-by-category-from-a-csv-file-with-a-small-script">Sum by category from a CSV file with a small script</h1>
 <p>You have a list, and the same categories keep coming up. Food, 120. Transport, 45. Food again, 80. To sum by category, you could go through every row with a calculator, or let a small script do it. It also works for sales, items in a pantry, or hours spent on different activities.</p>
 <p>Copy the script below, or paste the prompt further down into an AI assistant and ask it to write one. The script is written in Blood. Unofficial, by The Drunk Kraken.</p>
-<blockquote><p><strong>Heads up: Blood is pre-alpha.</strong> The version used here is 0.0.28. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with <code>blood --version</code>.</p></blockquote>
+<blockquote><p><strong>Heads up: Blood is pre-alpha.</strong> The version used here is 0.0.30. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with <code>blood --version</code>.</p></blockquote>
 <p>This page assumes you've barely used a terminal. <a href="https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/" rel="noopener noreferrer">Your first Blood script</a> shows you how to open one and run a very small script.</p>
-<p>Checked with Blood 0.0.28 on Linux.</p>
+<p>Checked with Blood 0.0.30 on Linux.</p>
 <h2 id="step-1-install-blood">Step 1: install Blood</h2>
 <p>Skip this if Blood already runs on your computer.</p>
 <p>First check for Clang, a helper program Blood uses to build your scripts:</p>
@@ -53,7 +53,7 @@
 <pre><code class="language-sh">curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh &amp;&amp; sh install.sh
 export PATH="$HOME/.blood/bin:$PATH"
 blood --version</code></pre>
-<p>You should see <code>blood 0.0.28</code> or newer. If you see <code>blood: command not found</code>, run the <code>export PATH</code> line again. The longer version is in <a href="https://drunk-kraken.github.io/blood-harbor/guides/install-blood/" rel="noopener noreferrer">how to install Blood</a>.</p>
+<p>You should see <code>blood 0.0.30</code> or newer. If you see <code>blood: command not found</code>, run the <code>export PATH</code> line again. The longer version is in <a href="https://drunk-kraken.github.io/blood-harbor/guides/install-blood/" rel="noopener noreferrer">how to install Blood</a>.</p>
 <p>On Windows, Blood is experimental. The easiest path is WSL (Windows Subsystem for Linux), using the Ubuntu terminal.</p>
 <h2 id="step-2-create-the-project">Step 2: create the project</h2>
 <pre><code class="language-sh">blood new categories
@@ -144,7 +144,7 @@ test "reports invalid values" {
     name: "categories"
     version: "0.1.0"
     entry: "categories.main"
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
 }</code></pre>
 <h2 id="step-4-create-your-csv-file">Step 4: create your CSV file</h2>
 <p>In the same folder, create <code>data.csv</code> with two columns: the category, then a whole number.</p>
@@ -157,7 +157,7 @@ Books,25</code></pre>
 <p>The first line is the header. You can leave it out; the script only skips it if it says <code>category,value</code>.</p>
 <h2 id="step-5-run-it">Step 5: run it</h2>
 <pre><code class="language-sh">blood run</code></pre>
-<p>Blood 0.0.28 prints the categories in alphabetical order:</p>
+<p>Blood 0.0.30 prints the categories in alphabetical order:</p>
 <pre><code class="language-text">books -&gt; 25
 food -&gt; 200
 transport -&gt; 60</code></pre>
@@ -170,7 +170,7 @@ games -&gt; 2</code></pre>
 <p>Replace the rows in <code>data.csv</code> with your own data, save, and run <code>blood run</code>. You don't need to edit the script.</p>
 <h2 id="ask-an-ai-to-write-it-for-you">Ask an AI to write it for you</h2>
 <p>Give an AI coding assistant this prompt. If it can read files, point it to <code>AGENTS.md</code>, the rules file that <code>blood new</code> puts in the project. AI models have seen little Blood and sometimes write code from other languages.</p>
-<pre><code class="language-text">Write a small script in the Blood programming language, version 0.0.28.
+<pre><code class="language-text">Write a small script in the Blood programming language, version 0.0.30.
 Task: read a CSV with two columns, category and value, and print the total for each category.
 Example input:
 category,value
@@ -185,10 +185,10 @@ Rules:
 - Sort the categories alphabetically.
 - Ignore invalid rows and print the line number of each one.
 - If the file is missing, print a short friendly message.
-Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.</code></pre>
+Follow the Blood 0.0.30 syntax in AGENTS.md. Do not use syntax from Rust or Go.</code></pre>
 <p>Try any script an AI gives you on the small example above first, so you know what the answer should be.</p>
 <h2 id="if-something-goes-wrong">If something goes wrong</h2>
-<ul><li><code>blood: command not found</code>: the terminal cannot find Blood. Run <code>export PATH="$HOME/.blood/bin:$PATH"</code> and try again.</li><li><code>no Blood workspace or package found</code>: you are not inside the script folder. Use <code>cd</code> to go in, and check with <code>ls</code> that you see <code>main.blood</code>.</li><li><code>Line ... ignored</code>: the script skipped that row. Check that the row has exactly two columns and that the value is a whole number, like <code>Food,120</code>.</li><li><code>Could not open data.csv. Put the file next to main.blood and check its name.</code>: the file is missing or has another name. Run <code>ls</code> to see the files in the folder.</li><li>Red error text after you edited the file: Blood points at the line and often suggests a fix. Undo your last change, save, and run again.</li><li>A newer Blood refuses the code: run <code>blood toolchain install 0.0.28</code>, since <code>package.blood</code> asks for that version.</li></ul>
+<ul><li><code>blood: command not found</code>: the terminal cannot find Blood. Run <code>export PATH="$HOME/.blood/bin:$PATH"</code> and try again.</li><li><code>no Blood workspace or package found</code>: you are not inside the script folder. Use <code>cd</code> to go in, and check with <code>ls</code> that you see <code>main.blood</code>.</li><li><code>Line ... ignored</code>: the script skipped that row. Check that the row has exactly two columns and that the value is a whole number, like <code>Food,120</code>.</li><li><code>Could not open data.csv. Put the file next to main.blood and check its name.</code>: the file is missing or has another name. Run <code>ls</code> to see the files in the folder.</li><li>Red error text after you edited the file: Blood points at the line and often suggests a fix. Undo your last change, save, and run again.</li><li>A newer Blood refuses the code: run <code>blood toolchain install 0.0.30</code>, since <code>package.blood</code> asks for that version.</li></ul>
 <p>Still stuck? Paste the error message into the <a href="https://drunk-kraken.github.io/blood-harbor/tools/blood-error-decoder/" rel="noopener noreferrer">Blood error decoder</a>. It explains the likely cause and the fix in plain words.</p>
 <h2 id="faq">FAQ</h2>
 <p><strong>Can I use decimals or currency symbols?</strong> No. This script accepts whole numbers from 0 to 1000000000. It ignores rows with values like 4.5 or $12 and tells you which line it ignored.</p>
@@ -197,7 +197,7 @@ Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.<
 <p><strong>Can I save the totals to a file?</strong> Yes. On macOS or Linux, run blood run &gt; totals.txt in the project folder. The terminal writes what the script prints into totals.txt. Check the run without &gt; first if you want to see the output.</p>
 <p><strong>Do I need to know Blood?</strong> No. Copy the script and change the data file. You can ask an AI assistant for changes using the prompt on this page.</p>
 <h2 id="get-the-free-templates">Get the free templates</h2>
-<p>The script on this page is free to copy. If you want ready-made project folders, the <a href="https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.28.zip" rel="noopener noreferrer">free beginner templates</a> have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.28.</p>
+<p>The script on this page is free to copy. If you want ready-made project folders, the <a href="https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.30.zip" rel="noopener noreferrer">free beginner templates</a> have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.30.</p>
 <p>If you want 10 more ready-made scripts, <a href="https://whop.com/checkout/ch_Dh0KlxyMve5whlX/" rel="noopener noreferrer">Blood for the Curious: 10 Everyday Scripts</a> is a separate collection, and each script comes with a step-by-step tutorial. It costs USD 5. Unofficial, by The Drunk Kraken.</p>
 <h2 id="more-beginner-guides">More beginner guides</h2>
 <p>New to all this? The <a href="https://drunk-kraken.github.io/blood-harbor/start/" rel="noopener noreferrer">Start here</a> page explains what Blood is. <a href="https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/" rel="noopener noreferrer">Your first Blood script</a> walks through installing and running a tiny hello script. <a href="https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/" rel="noopener noreferrer">Automate a boring task</a> sorts a downloads folder by file type.</p>
@@ -208,11 +208,11 @@ Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.<
 <aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
 <nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../batch-rename-photos/">Batch rename photos with a script an AI writes for you</a></li><li><a href="../count-words-in-a-text-file/">Count words in a text file with a small script</a></li><li><a href="../random-dinner-generator/">Random dinner generator: let a small script pick tonight&#x27;s meal</a></li><li><a href="../simple-shopping-list-terminal/">Make a simple shopping list in the terminal</a></li></ul></nav>
 </div>
-<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.28. Not affiliated with Anomaly or the Blood team.</p>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.30. Not affiliated with Anomaly or the Blood team.</p>
 </div></div>
 
 </main>
-<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.28</span></div></footer>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.30</span></div></footer>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Sum by category from a CSV file with a small script", "description": "Sum values by category from a simple two-column CSV file. Copy a small script or ask an AI to write one, then run it step by step.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/sum-by-category-csv/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/sum-by-category-csv/", "inLanguage": "en", "datePublished": "2026-12-30", "dateModified": "2026-12-30", "keywords": "sum by category", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Sum by category from a CSV file with a small script", "item": "https://drunk-kraken.github.io/blood-harbor/guides/sum-by-category-csv/"}]}</script>
 <script src="../../assets/app.js" defer></script>

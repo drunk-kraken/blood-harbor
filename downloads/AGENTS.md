@@ -1,9 +1,9 @@
-# Blood rules for coding agents (lite, v0.0.28)
+# Blood rules for coding agents (lite, v0.0.30)
 
 **by The Drunk Kraken** · Blueprint Kits
 
 > **Unofficial.** This pack is not affiliated with, endorsed by, or maintained by Anomaly or the Blood team.
-> **Targets Blood v0.0.28** (released 2026-12-30). Blood is pre-alpha and changes often. Check `blood --version`; if it differs, trust `blood guide` and the compiler over this file.
+> **Targets Blood v0.0.30** (released 2027-01-01 UTC). Blood is pre-alpha and changes often. Check `blood --version`; if it differs, trust `blood guide` and the compiler over this file.
 > Free updates: buyers get updated versions of this pack at no extra cost.
 
 Copy this file to the root of your Blood project as `AGENTS.md`.
@@ -40,7 +40,16 @@ Look up APIs with `blood map --sig 'std.text.*'` and read `blood guide` for buil
 - In 0.0.28, `crypto.openssl` and `tls.openssl` were replaced by `crypto.awslc` and `tls.awslc`. Change the dependencies to `crypto.awslc` and `tls.awslc` (with `allow_ffi: true`), update matching grants, and use `provide { crypto.awslc.Sys, crypto.awslc.Live, tls.awslc.Sys, tls.awslc.Live } { ... }`.
 - When upgrading, update `toolchain` and `.blood-version` manually, then run `blood pkg lock`, `blood check` and `blood test`.
 
-## Example (compiled with Blood v0.0.28)
+## Changes in Blood 0.0.29 and 0.0.30
+
+- Since 0.0.29, `crypto.awslc` needs `caps: [.Random]` on its `Dep` or `Grant`: `Dep { name: "crypto.awslc", source: .Blood, allow_ffi: true, caps: [.Random] }`. Add it before running `blood pkg update` or `blood pkg lock`.
+- Write bare `impl` blocks. `pub impl` and `pub` on `impl` methods or `layer` operations now give `syntax_error`. A `priv impl` whose trait, arguments and target are all public gives `privacy_violation`; omit `priv`.
+- Several duplicate API variants were collapsed into functions with defaulted parameters. Run `blood rewrite --to 0.0.30 --from <your old version>` after updating dependencies.
+- `mcp.http.Server` rejects requests without a `Host` header under `OriginPolicy.LoopbackOnly`.
+- Since 0.0.30, do not rebind a lent local variable while an inline slot borrow derived from it is live. Returning or storing a `view buf<T>` formed from a lent local gives `view_escapes`. Bind the replacement to a fresh local, finish reading the borrow first, or clone the value.
+- Upgrade order: use `BLOOD_TOOLCHAIN=local`, fix capabilities, run `blood pkg update`, then `blood rewrite --to 0.0.30 --from <your old version> --apply`. Update external `.blood-version` files to `0.0.30`, then run `blood check` and `blood test`.
+
+## Example (compiled with Blood v0.0.30)
 ```blood
 namespace kit
 

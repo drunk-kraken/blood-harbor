@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Automate a Boring Task with Blood: Sort Your Downloads Folder · Blood Harbor</title>
-<meta name="description" content="A beginner Blood tutorial that sorts a messy downloads folder into Images, Documents, Music, Videos and more. Free copy-paste template, preview first, tested with Blood 0.0.28.">
+<meta name="description" content="A beginner Blood tutorial that sorts a messy downloads folder into Images, Documents, Music, Videos and more. Free copy-paste template, preview first, tested with Blood 0.0.30.">
 <link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Blood Harbor">
 <meta property="og:title" content="Automate a Boring Task with Blood: Sort Your Downloads Folder · Blood Harbor">
-<meta property="og:description" content="A beginner Blood tutorial that sorts a messy downloads folder into Images, Documents, Music, Videos and more. Free copy-paste template, preview first, tested with Blood 0.0.28.">
+<meta property="og:description" content="A beginner Blood tutorial that sorts a messy downloads folder into Images, Documents, Music, Videos and more. Free copy-paste template, preview first, tested with Blood 0.0.30.">
 <meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/">
 <meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Automate a Boring Task with Blood: Sort Your Downloads Folder · Blood Harbor">
-<meta name="twitter:description" content="A beginner Blood tutorial that sorts a messy downloads folder into Images, Documents, Music, Videos and more. Free copy-paste template, preview first, tested with Blood 0.0.28.">
+<meta name="twitter:description" content="A beginner Blood tutorial that sorts a messy downloads folder into Images, Documents, Music, Videos and more. Free copy-paste template, preview first, tested with Blood 0.0.30.">
 <meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
 <meta name="theme-color" content="#00C4D6">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://abacus.jasoncameron.dev; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -39,7 +39,7 @@
 <h1 id="automate-a-boring-task-with-blood-sort-your-downloads-folder">Automate a boring task with Blood: sort your downloads folder</h1>
 <p>Sorting a downloads folder by hand is boring. A short Blood script can do it in a second: photos go to Images, PDFs to Documents, songs to Music, and so on. This tutorial is for beginners. If you have not run a Blood script yet, start with <a href="../your-first-blood-script/" rel="noopener noreferrer">your first Blood script</a>.</p>
 <p>The script is <strong>safe by default</strong>: the first run only shows what it would do. Nothing moves until you say <code>go</code>.</p>
-<p>Checked with <strong>Blood 0.0.28</strong> on Linux. It uses the <code>mv</code> command, which comes with macOS and Linux.</p>
+<p>Checked with <strong>Blood 0.0.30</strong> on Linux. It uses the <code>mv</code> command, which comes with macOS and Linux.</p>
 <h2 id="step-1-create-the-project">Step 1: create the project</h2>
 <pre><code class="language-sh">blood new organize
 cd organize
@@ -118,11 +118,11 @@ test "files go to the right folder" {
     name: "organize"
     version: "0.1.0"
     entry: "organize.main"
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
 }</code></pre>
 <h2 id="step-3-preview">Step 3: preview</h2>
 <pre><code class="language-sh">blood run</code></pre>
-<p>With a sample folder of 8 files, Blood 0.0.28 prints:</p>
+<p>With a sample folder of 8 files, Blood 0.0.30 prints:</p>
 <pre><code class="language-text">Would move backup.zip -&gt; Archives/
 Would move beach.jpg -&gt; Images/
 Would move budget.csv -&gt; Spreadsheets/
@@ -152,19 +152,19 @@ Moved ticket.pdf -&gt; Documents/</code></pre>
 <h2 id="try-it-on-your-real-downloads-folder">Try it on your real Downloads folder</h2>
 <p>Copy this project folder somewhere safe first, and copy (not move) your files into its <code>downloads</code> folder. Always look at the preview before <code>blood run -- go</code>.</p>
 <h2 id="get-the-template">Get the template</h2>
-<ul><li>Free template ZIP with this script and the hello script, ready to run: <a href="../../downloads/blood-beginner-templates-v0.0.28.zip" rel="noopener noreferrer">beginner templates</a></li><li>Free <a href="../../free/" rel="noopener noreferrer">AGENTS.md Lite download</a></li><li>Stuck on an error? Try the <a href="../../tools/blood-error-decoder/" rel="noopener noreferrer">Blood error decoder</a></li><li>Want 10 everyday scripts like this, each with a step-by-step tutorial? <a href="https://whop.com/checkout/ch_Dh0KlxyMve5whlX/" rel="noopener noreferrer">Blood for the Curious: 10 Everyday Scripts</a> (USD 5)</li></ul>
+<ul><li>Free template ZIP with this script and the hello script, ready to run: <a href="../../downloads/blood-beginner-templates-v0.0.30.zip" rel="noopener noreferrer">beginner templates</a></li><li>Free <a href="../../free/" rel="noopener noreferrer">AGENTS.md Lite download</a></li><li>Stuck on an error? Try the <a href="../../tools/blood-error-decoder/" rel="noopener noreferrer">Blood error decoder</a></li><li>Want 10 everyday scripts like this, each with a step-by-step tutorial? <a href="https://whop.com/checkout/ch_Dh0KlxyMve5whlX/" rel="noopener noreferrer">Blood for the Curious: 10 Everyday Scripts</a> (USD 5)</li></ul>
 </article>
 <p class="guidecta">Want more everyday scripts, like renaming photos, expense totals and reminders? <a href="https://whop.com/checkout/ch_Dh0KlxyMve5whlX/" rel="sponsored noopener">Blood for the Curious</a> (USD 5). <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
 <div class="gcols">
 <aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
 <nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../your-first-blood-script/">Your first Blood script: a beginner tutorial, step by step</a></li><li><a href="../install-blood/">How to install Blood on macOS, Linux and Windows</a></li><li><a href="../blood-hello-world/">Blood hello world, explained line by line</a></li></ul></nav>
 </div>
-<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.28. Not affiliated with Anomaly or the Blood team.</p>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.30. Not affiliated with Anomaly or the Blood team.</p>
 </div></div>
 
 </main>
-<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.28</span></div></footer>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Automate a boring task with Blood: sort your downloads folder", "description": "A beginner Blood tutorial that sorts a messy downloads folder into Images, Documents, Music, Videos and more. Free copy-paste template, preview first, tested with Blood 0.0.28.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "automate tasks with blood, blood script to organize files, blood beginner tutorial", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.30</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Automate a boring task with Blood: sort your downloads folder", "description": "A beginner Blood tutorial that sorts a messy downloads folder into Images, Documents, Music, Videos and more. Free copy-paste template, preview first, tested with Blood 0.0.30.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "automate tasks with blood, blood script to organize files, blood beginner tutorial", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Automate a boring task with Blood: sort your downloads folder", "item": "https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/"}]}</script>
 <script src="../../assets/app.js" defer></script>
 <script src="/blood-harbor/assets/measure.js" defer></script>

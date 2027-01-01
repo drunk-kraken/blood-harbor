@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How to Install Blood (macOS, Linux, Windows) · Blood Harbor</title>
-<meta name="description" content="Install the Blood programming language v0.0.28 with the official installer on macOS, Linux or Windows, check it works, pin a compiler version per project, update, and fix common install problems.">
+<meta name="description" content="Install the Blood programming language v0.0.30 with the official installer on macOS, Linux or Windows, check it works, pin a compiler version per project, update, and fix common install problems.">
 <link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/install-blood/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Blood Harbor">
 <meta property="og:title" content="How to Install Blood (macOS, Linux, Windows) · Blood Harbor">
-<meta property="og:description" content="Install the Blood programming language v0.0.28 with the official installer on macOS, Linux or Windows, check it works, pin a compiler version per project, update, and fix common install problems.">
+<meta property="og:description" content="Install the Blood programming language v0.0.30 with the official installer on macOS, Linux or Windows, check it works, pin a compiler version per project, update, and fix common install problems.">
 <meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/install-blood/">
 <meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How to Install Blood (macOS, Linux, Windows) · Blood Harbor">
-<meta name="twitter:description" content="Install the Blood programming language v0.0.28 with the official installer on macOS, Linux or Windows, check it works, pin a compiler version per project, update, and fix common install problems.">
+<meta name="twitter:description" content="Install the Blood programming language v0.0.30 with the official installer on macOS, Linux or Windows, check it works, pin a compiler version per project, update, and fix common install problems.">
 <meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
 <meta name="theme-color" content="#00C4D6">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://abacus.jasoncameron.dev; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -37,11 +37,10 @@
 <div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / How to install Blood on macOS, Linux and Windows</div>
 <article class="readme gbody">
 <h1 id="how-to-install-blood-on-macos-linux-and-windows">How to install Blood on macOS, Linux and Windows</h1>
-<p class="note">Blood v0.0.28 is now current. This guide was written for Blood v0.0.26. To upgrade an existing project, read the <a href="../blood-0-0-28-upgrade-guide/">Blood 0.0.28 upgrade guide</a>.</p>
-<p>Blood is a new systems programming language from Anomaly, the team behind opencode. It is pre-alpha: the current release is <strong>v0.0.28</strong>, and there is no backward compatibility promised before 1.0. This guide installs the official compiler, checks that it works, and shows how to pin a version so a project keeps building when the language changes.</p>
-<p>This guide describes installing Blood, currently v0.0.28. The compiler version and project version pinning were checked on Linux x86-64 with Blood 0.0.26.</p>
+<p>Blood is a new systems programming language from Anomaly, the team behind opencode. It is pre-alpha: the current release is <strong>v0.0.30</strong>, and there is no backward compatibility promised before 1.0. This guide installs the official compiler, checks that it works, and shows how to pin a version so a project keeps building when the language changes.</p>
+<p>This guide describes installing Blood, currently v0.0.30. The compiler version and project version pinning were checked on Linux x86-64 with Blood 0.0.30.</p>
 <h2 id="what-you-need">What you need</h2>
-<table><thead><tr><th>Platform</th><th>Requirements</th></tr></thead><tbody><tr><td>macOS 15+ on Apple Silicon</td><td>Xcode Command Line Tools</td></tr><tr><td>Linux x86-64</td><td>glibc 2.27+, Clang 16+, an Intel Haswell or AMD Zen CPU or newer</td></tr><tr><td>Linux arm64</td><td>glibc 2.27+, Clang 16+, an AWS Graviton2 or Raspberry Pi 5 CPU or newer</td></tr><tr><td>Windows 10/11 x86-64</td><td>Experimental. LLVM (Clang 16+ and lld-link) and Visual Studio Build Tools</td></tr></tbody></table>
+<table><thead><tr><th>Platform</th><th>Requirements</th></tr></thead><tbody><tr><td>macOS 15+ on Apple Silicon</td><td>Xcode Command Line Tools; upstream Clang 18+ or Apple Clang 17+</td></tr><tr><td>Linux x86-64</td><td>glibc 2.27+, Clang 16+, an Intel Haswell or AMD Zen CPU or newer</td></tr><tr><td>Linux arm64</td><td>glibc 2.27+, Clang 18+, an AWS Graviton2 or Raspberry Pi 5 CPU or newer</td></tr><tr><td>Windows 10/11 x86-64</td><td>Experimental. LLVM (Clang 16+ and lld-link) and Visual Studio Build Tools</td></tr></tbody></table>
 <p>Blood compiles through Clang, so install Clang first if <code>clang --version</code> prints nothing. On older CPUs, set <code>BLOOD_CPU=generic</code> before building.</p>
 <h2 id="install-on-macos-and-linux">Install on macOS and Linux</h2>
 <p>Run the official installer:</p>
@@ -56,8 +55,8 @@ pwsh -File install.ps1 -Version latest</code></pre>
 <p>It needs no administrator rights, installs into <code>%LOCALAPPDATA%\Programs\Blood\</code> and adds its <code>bin</code> folder to your user PATH. Open a new terminal afterwards. On Windows, <code>blood update</code> and automatic toolchain downloads are not available yet: run the installer again to upgrade.</p>
 <h2 id="check-the-install">Check the install</h2>
 <pre><code class="language-sh">blood --version</code></pre>
-<p>With Blood 0.0.28, our Linux box prints:</p>
-<pre><code class="language-text">blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)</code></pre>
+<p>With Blood 0.0.30, our Linux box prints:</p>
+<pre><code class="language-text">blood 0.0.30 (#b47e811c, store vintage #0a10e4f8)</code></pre>
 <p>Then create and run a first project:</p>
 <pre><code class="language-sh">blood new hello &amp;&amp; cd hello
 blood test
@@ -67,11 +66,11 @@ blood run</code></pre>
 <table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>blood guide</code></td><td>Prints the built-in language guide</td></tr><tr><td><code>blood guide list</code></td><td>Lists guide topics: ownership, effects, packages, traps, upgrading and more</td></tr><tr><td><code>blood guide std</code></td><td>Compact standard library signature card</td></tr><tr><td><code>blood update --check</code></td><td>Tells you whether a newer release exists</td></tr><tr><td><code>blood update</code></td><td>Installs the latest release (macOS and Linux)</td></tr><tr><td><code>blood toolchain list</code></td><td>Lists installed compiler versions</td></tr></tbody></table>
 <p>Blood sends no usage data and never checks for updates by itself. Since v0.0.23 the compiler cache lives outside your projects, in <code>~/.cache/blood</code> (<code>%LOCALAPPDATA%\blood\cache</code> on Windows).</p>
 <h2 id="pin-a-compiler-version-per-project">Pin a compiler version per project</h2>
-<p>Because Blood is pre-alpha, code that builds on v0.0.28 may not build on the next release. Pin the version in <code>package.blood</code> (or <code>workspace.blood</code>):</p>
-<pre><code class="language-sh">blood toolchain use 0.0.28</code></pre>
-<p>This writes <code>toolchain: "0.0.28"</code> (no <code>v</code>). When you run <code>blood</code> in that folder, it switches to the pinned version and asks before downloading a missing one. In CI or under a coding agent there is no terminal to answer, so set <code>BLOOD_TOOLCHAIN_AUTO=1</code> to allow the download, or install the version ahead of time with <code>blood toolchain install 0.0.28</code>.</p>
+<p>Because Blood is pre-alpha, code that builds on v0.0.30 may not build on the next release. Pin the version in <code>package.blood</code> (or <code>workspace.blood</code>):</p>
+<pre><code class="language-sh">blood toolchain use 0.0.30</code></pre>
+<p>This writes <code>toolchain: "0.0.30"</code> (no <code>v</code>). When you run <code>blood</code> in that folder, it switches to the pinned version and asks before downloading a missing one. In CI or under a coding agent there is no terminal to answer, so set <code>BLOOD_TOOLCHAIN_AUTO=1</code> to allow the download, or install the version ahead of time with <code>blood toolchain install 0.0.30</code>.</p>
 <h2 id="common-install-problems">Common install problems</h2>
-<ul><li><strong><code>blood: command not found</code>.</strong> The PATH line is missing or the terminal was not restarted. Run <code>export PATH="$HOME/.blood/bin:$PATH"</code> and try again.</li><li><strong>Linking fails.</strong> Blood needs Clang 16 or newer to link programs. Check <code>clang --version</code>.</li><li><strong>Illegal instruction or a failed smoke run on Linux.</strong> The CPU may be older than Haswell or Zen. Set <code>BLOOD_CPU=generic</code>.</li><li><strong>Outside a project, <code>blood check</code> exits with code 2.</strong> That is expected: <code>check</code>, <code>test</code> and <code>build</code> need a <code>package.blood</code> or <code>workspace.blood</code> in the folder or a parent.</li><li><strong>WebAssembly builds fail to link.</strong> Install <code>wasm-ld</code> (from LLVM's lld).</li></ul>
+<ul><li><strong><code>blood: command not found</code>.</strong> The PATH line is missing or the terminal was not restarted. Run <code>export PATH="$HOME/.blood/bin:$PATH"</code> and try again.</li><li><strong>Linking fails.</strong> Blood needs Clang 16 or newer to link programs. Linux arm64 and macOS arm64 need upstream Clang 18 or newer, or Apple Clang 17 or newer on macOS. Check <code>clang --version</code>.</li><li><strong>Illegal instruction or a failed smoke run on Linux.</strong> The CPU may be older than Haswell or Zen. Set <code>BLOOD_CPU=generic</code>.</li><li><strong>Outside a project, <code>blood check</code> exits with code 2.</strong> That is expected: <code>check</code>, <code>test</code> and <code>build</code> need a <code>package.blood</code> or <code>workspace.blood</code> in the folder or a parent.</li><li><strong>WebAssembly builds fail to link.</strong> Install <code>wasm-ld</code> (from LLVM's lld).</li></ul>
 <h2 id="where-to-go-next">Where to go next</h2>
 <ul><li>Write your first program: <a href="../blood-hello-world/" rel="noopener noreferrer">Blood hello world</a></li><li>Add libraries: <a href="../blood-package-manager/" rel="noopener noreferrer">Blood package manager</a></li><li>Set up your editor: <a href="../blood-editor-lsp-setup/" rel="noopener noreferrer">Blood editor and LSP setup</a></li><li>Browse libraries in the <a href="../../packages/" rel="noopener noreferrer">package index</a></li></ul>
 </article>
@@ -80,12 +79,12 @@ blood run</code></pre>
 <aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/core/">core</a> <span class="note">package</span></li><li><a href="../../tools/#blood-deploy-templates">blood-deploy-templates</a> <span class="note">tool</span></li><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
 <nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../blood-hello-world/">Blood hello world, explained line by line</a></li><li><a href="../blood-package-manager/">The Blood package manager: blood pkg explained</a></li><li><a href="../blood-editor-lsp-setup/">Blood editor and LSP setup</a></li></ul></nav>
 </div>
-<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.26. Not affiliated with Anomaly or the Blood team.</p>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.30. Not affiliated with Anomaly or the Blood team.</p>
 </div></div>
 
 </main>
-<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.28</span></div></footer>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to install Blood on macOS, Linux and Windows", "description": "Install the Blood programming language v0.0.28 with the official installer on macOS, Linux or Windows, check it works, pin a compiler version per project, update, and fix common install problems.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/install-blood/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/install-blood/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "install blood programming language, blood language install, blood windows", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.30</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to install Blood on macOS, Linux and Windows", "description": "Install the Blood programming language v0.0.30 with the official installer on macOS, Linux or Windows, check it works, pin a compiler version per project, update, and fix common install problems.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/install-blood/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/install-blood/", "inLanguage": "en", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "keywords": "install blood programming language, blood language install, blood windows", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "How to install Blood on macOS, Linux and Windows", "item": "https://drunk-kraken.github.io/blood-harbor/guides/install-blood/"}]}</script>
 <script src="../../assets/app.js" defer></script>
 <script src="/blood-harbor/assets/measure.js" defer></script>

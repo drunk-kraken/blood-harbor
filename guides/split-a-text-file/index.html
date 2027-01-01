@@ -41,9 +41,9 @@
 <h1 id="split-a-big-text-file-into-smaller-files-with-a-small-script">Split a big text file into smaller files with a small script</h1>
 <p>Got a long text file that's a pain to read or share? Copying chunks into new files gets old fast. This script splits a text file into smaller files, with the number of lines you choose in each part. Try it on notes, a diary, or a long list. No need to swab the whole deck by hand.</p>
 <p>Copy the script below, or paste the prompt further down into an AI assistant and ask it to write one. The script is written in Blood. Unofficial, by The Drunk Kraken.</p>
-<blockquote><p><strong>Heads up: Blood is pre-alpha.</strong> The version used here is 0.0.28. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with <code>blood --version</code>.</p></blockquote>
+<blockquote><p><strong>Heads up: Blood is pre-alpha.</strong> The version used here is 0.0.30. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with <code>blood --version</code>.</p></blockquote>
 <p>This page assumes you've barely used a terminal. <a href="https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/" rel="noopener noreferrer">Your first Blood script</a> shows you how to open one and run a very small script.</p>
-<p>Checked with Blood 0.0.28 on Linux.</p>
+<p>Checked with Blood 0.0.30 on Linux.</p>
 <h2 id="step-1-install-blood">Step 1: install Blood</h2>
 <p>Skip this if Blood already runs on your computer.</p>
 <p>First check for Clang, a helper program Blood uses to build your scripts:</p>
@@ -53,7 +53,7 @@
 <pre><code class="language-sh">curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh &amp;&amp; sh install.sh
 export PATH="$HOME/.blood/bin:$PATH"
 blood --version</code></pre>
-<p>You should see <code>blood 0.0.28</code> or newer. If you see <code>blood: command not found</code>, run the <code>export PATH</code> line again. The longer version is in <a href="https://drunk-kraken.github.io/blood-harbor/guides/install-blood/" rel="noopener noreferrer">how to install Blood</a>.</p>
+<p>You should see <code>blood 0.0.30</code> or newer. If you see <code>blood: command not found</code>, run the <code>export PATH</code> line again. The longer version is in <a href="https://drunk-kraken.github.io/blood-harbor/guides/install-blood/" rel="noopener noreferrer">how to install Blood</a>.</p>
 <p>On Windows, Blood is experimental. The easiest path is WSL (Windows Subsystem for Linux), using the Ubuntu terminal.</p>
 <h2 id="step-2-create-the-project">Step 2: create the project</h2>
 <pre><code class="language-sh">blood new splitter
@@ -144,7 +144,7 @@ test "keeps blank lines" {
     name: "splitter"
     version: "0.1.0"
     entry: "splitter.main"
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
 }</code></pre>
 <h2 id="step-4-create-your-text-file">Step 4: create your text file</h2>
 <p>In the same folder, create <code>notes.txt</code> and paste this:</p>
@@ -161,7 +161,7 @@ Saturday: bake bread</code></pre>
 <p>That's 10 lines, counting the blank one. Use a plain text editor. Word documents won't work unless you save them as plain text first.</p>
 <h2 id="step-5-run-it">Step 5: run it</h2>
 <pre><code class="language-sh">blood run</code></pre>
-<p>Blood 0.0.28 writes four lines into each new file:</p>
+<p>Blood 0.0.30 writes four lines into each new file:</p>
 <pre><code class="language-text">Created notes.txt.part-1.txt
 Created notes.txt.part-2.txt
 Created notes.txt.part-3.txt
@@ -174,7 +174,7 @@ Done. The original notes.txt is unchanged.</code></pre>
 <p>To split your own file, copy it into the project folder and use its name. If the name has spaces, put quotes around it, like <code>blood run -- "my diary.txt" 100</code>.</p>
 <h2 id="ask-an-ai-to-write-it-for-you">Ask an AI to write it for you</h2>
 <p>Give an AI coding assistant this prompt. If it can read files, point it to <code>AGENTS.md</code>, the rules file that <code>blood new</code> puts in the project. AI models have seen little Blood and sometimes write code from other languages.</p>
-<pre><code class="language-text">Write a small script in the Blood programming language, version 0.0.28.
+<pre><code class="language-text">Write a small script in the Blood programming language, version 0.0.30.
 Task: split a plain text file into smaller text files by number of lines.
 Rules:
 - With no arguments, read notes.txt and put 4 lines in each part.
@@ -185,10 +185,10 @@ Rules:
 - Before writing anything, check that none of the output files already exist. If one exists, stop and tell me.
 - Accept only a whole number from 1 to 100000 for the number of lines.
 - If the file is empty or missing, print a short friendly message.
-Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.</code></pre>
+Follow the Blood 0.0.30 syntax in AGENTS.md. Do not use syntax from Rust or Go.</code></pre>
 <p>Try any script an AI gives you on the small example above first, so you know what the answer should be.</p>
 <h2 id="if-something-goes-wrong">If something goes wrong</h2>
-<ul><li><code>blood: command not found</code>: the terminal cannot find Blood. Run <code>export PATH="$HOME/.blood/bin:$PATH"</code> and try again.</li><li><code>no Blood workspace or package found</code>: you are not inside the script folder. Use <code>cd</code> to go in, and check with <code>ls</code> that you see <code>main.blood</code>.</li><li><code>... already exists</code>: the script found parts from an earlier run. Move or delete those parts, then try again. Nothing new was written.</li><li><code>Could not split ...</code>: check the file name with <code>ls</code>, and make sure it's a plain text file saved as UTF-8. Also check that you can save files in that folder. If saving failed halfway through, some parts may already exist; remove those parts before trying again.</li><li><code>Choose a whole number of lines ...</code>: use a whole number from 1 to 100000, like 4 or 100.</li><li>Red error text after you edited the file: Blood points at the line and often suggests a fix. Undo your last change, save, and run again.</li><li>A newer Blood refuses the code: run <code>blood toolchain install 0.0.28</code>, since <code>package.blood</code> asks for that version.</li></ul>
+<ul><li><code>blood: command not found</code>: the terminal cannot find Blood. Run <code>export PATH="$HOME/.blood/bin:$PATH"</code> and try again.</li><li><code>no Blood workspace or package found</code>: you are not inside the script folder. Use <code>cd</code> to go in, and check with <code>ls</code> that you see <code>main.blood</code>.</li><li><code>... already exists</code>: the script found parts from an earlier run. Move or delete those parts, then try again. Nothing new was written.</li><li><code>Could not split ...</code>: check the file name with <code>ls</code>, and make sure it's a plain text file saved as UTF-8. Also check that you can save files in that folder. If saving failed halfway through, some parts may already exist; remove those parts before trying again.</li><li><code>Choose a whole number of lines ...</code>: use a whole number from 1 to 100000, like 4 or 100.</li><li>Red error text after you edited the file: Blood points at the line and often suggests a fix. Undo your last change, save, and run again.</li><li>A newer Blood refuses the code: run <code>blood toolchain install 0.0.30</code>, since <code>package.blood</code> asks for that version.</li></ul>
 <p>Still stuck? Paste the error message into the <a href="https://drunk-kraken.github.io/blood-harbor/tools/blood-error-decoder/" rel="noopener noreferrer">Blood error decoder</a>. It explains the likely cause and the fix in plain words.</p>
 <h2 id="faq">FAQ</h2>
 <p><strong>Does splitting change my original file?</strong> No. The script reads the original file and writes the smaller parts into new files.</p>
@@ -198,7 +198,7 @@ Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.<
 <p><strong>Do I need to know Blood?</strong> No. Copy the script and change the text file or the number of lines. You can ask an AI assistant for changes using the prompt on this page.</p>
 <h2 id="get-the-free-templates">Get the free templates</h2>
 <p>The script on this page is free to copy. You can also get the <a href="https://github.com/drunk-kraken/everyday-scripts-for-beginners/tree/main/split-a-text-file" rel="noopener noreferrer">ready-made text splitter on GitHub</a>, with the example file included.</p>
-<p>The <a href="https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.28.zip" rel="noopener noreferrer">free beginner templates</a> have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.28.</p>
+<p>The <a href="https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.30.zip" rel="noopener noreferrer">free beginner templates</a> have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.30.</p>
 <h2 id="want-more-scripts">Want more scripts?</h2>
 <ul><li><a href="https://whop.com/checkout/ch_Dh0KlxyMve5whlX/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=split-text-curious" rel="noopener noreferrer">Blood for the Curious: 10 Everyday Scripts</a> is a separate collection of scripts, each with a step-by-step tutorial. It costs USD 5.</li><li>Prefer to write your own scripts with an AI assistant? <a href="https://whop.com/checkout/ch_SEeBNZnP10tFpQh/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=split-text-prompts" rel="noopener noreferrer">AI Prompts for Everyday Blood Scripts</a> costs USD 9.</li></ul>
 <p data-bloodlaunch>Use code <strong>BLOODLAUNCH</strong> for 20% off Blood for the Curious (USD 4 instead of USD 5) until January 11, 2027, 23:59 (UTC-3). The code does not apply to AI Prompts for Everyday Blood Scripts.</p>
@@ -213,11 +213,11 @@ Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.<
 <aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
 <nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../count-words-in-a-text-file/">Count words in a text file with a small script</a></li><li><a href="../sum-by-category-csv/">Sum by category from a CSV file with a small script</a></li><li><a href="../batch-rename-photos/">Batch rename photos with a script an AI writes for you</a></li><li><a href="../simple-shopping-list-terminal/">Make a simple shopping list in the terminal</a></li></ul></nav>
 </div>
-<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.28. Not affiliated with Anomaly or the Blood team.</p>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.30. Not affiliated with Anomaly or the Blood team.</p>
 </div></div>
 
 </main>
-<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.28</span></div></footer>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.30</span></div></footer>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Split a big text file into smaller files with a small script", "description": "Split a big text file into smaller files by number of lines. Copy a free script or ask an AI to write one, without changing your original file.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/split-a-text-file/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/split-a-text-file/", "inLanguage": "en", "datePublished": "2026-12-31", "dateModified": "2026-12-31", "keywords": "split a text file", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Split a big text file into smaller files with a small script", "item": "https://drunk-kraken.github.io/blood-harbor/guides/split-a-text-file/"}]}</script>
 <script src="../../assets/app.js" defer></script>
