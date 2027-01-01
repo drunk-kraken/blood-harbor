@@ -1,6 +1,6 @@
 ---
 order: 15
-version: v0.0.28
+version: v0.0.30
 date: 2026-12-30
 title: Make a Simple Shopping List in the Terminal
 h1: Make a simple shopping list in the terminal
@@ -18,11 +18,11 @@ You're out of milk. Then you remember you need brown rice. Write it down before 
 
 Copy the script below, or paste the prompt further down into an AI assistant and ask it to write one. The script is written in Blood. Unofficial, by The Drunk Kraken.
 
-> **Heads up: Blood is pre-alpha.** The version used here is 0.0.28. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with `blood --version`.
+> **Heads up: Blood is pre-alpha.** The version used here is 0.0.30. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with `blood --version`.
 
 If you've never used a terminal, start with [your first Blood script](https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/).
 
-Checked with Blood 0.0.28 on Linux.
+Checked with Blood 0.0.30 on Linux.
 
 ## Step 1: install Blood
 
@@ -44,7 +44,7 @@ export PATH="$HOME/.blood/bin:$PATH"
 blood --version
 ~~~
 
-You should see `blood 0.0.28` or newer. If you see `blood: command not found`, run the `export PATH` line again. The longer version is in [how to install Blood](https://drunk-kraken.github.io/blood-harbor/guides/install-blood/).
+You should see `blood 0.0.30` or newer. If you see `blood: command not found`, run the `export PATH` line again. The longer version is in [how to install Blood](https://drunk-kraken.github.io/blood-harbor/guides/install-blood/).
 
 On Windows, Blood is experimental. The easiest path is WSL (Windows Subsystem for Linux), using the Ubuntu terminal.
 
@@ -175,7 +175,7 @@ Package {
     name: "shopping"
     version: "0.1.0"
     entry: "shopping.main"
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
 }
 ~~~
 
@@ -186,7 +186,7 @@ blood run -- add brown rice
 blood run -- add milk
 ~~~
 
-The first command saves the item in `shopping.txt`, which the script creates for you. After the second command, Blood 0.0.28 prints:
+The first command saves the item in `shopping.txt`, which the script creates for you. After the second command, Blood 0.0.30 prints:
 
 ~~~text
 1) brown rice (need to buy)
@@ -232,7 +232,7 @@ Change the name of an item, keep the `NEED | ` or `BOUGHT | ` part at the beginn
 Give an AI coding assistant this prompt. If it can read files, point it to `AGENTS.md`, the rules file that `blood new` puts in the project. AI models have seen little Blood and sometimes write code from other languages.
 
 ~~~text
-Write a small script in the Blood programming language, version 0.0.28.
+Write a small script in the Blood programming language, version 0.0.30.
 Task: keep a shopping list in a text file called shopping.txt.
 Rules:
 - blood run shows a numbered list and says which items I still need and which I bought.
@@ -241,7 +241,7 @@ Rules:
 - blood run -- clear asks for confirmation.
 - blood run -- clear yes empties the whole list.
 - Save the list after every change.
-Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.
+Follow the Blood 0.0.30 syntax in AGENTS.md. Do not use syntax from Rust or Go.
 ~~~
 
 ## If something goes wrong
@@ -252,7 +252,7 @@ Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.
 - `Say what to buy. Example: blood run -- add brown rice`: you typed `add` without an item.
 - `Could not open or update shopping.txt.`: the script couldn't read or write the file. Check that you're in the project folder and that you can save files there.
 - Red error text after you edited the file: Blood points at the line and often suggests a fix. Undo your last change, save, and run again.
-- A newer Blood refuses the code: run `blood toolchain install 0.0.28`, since `package.blood` asks for that version.
+- A newer Blood refuses the code: run `blood toolchain install 0.0.30`, since `package.blood` asks for that version.
 
 Still stuck? Paste the error message into the [Blood error decoder](https://drunk-kraken.github.io/blood-harbor/tools/blood-error-decoder/). It explains the likely cause and the fix in plain words.
 
@@ -275,7 +275,7 @@ Yes. The file stays, but it becomes empty. You can start a new list right away w
 
 ## Get the free templates
 
-The script on this page is free to copy. If you want ready-made project folders, the [free beginner templates](https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.28.zip) have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.28.
+The script on this page is free to copy. If you want ready-made project folders, the [free beginner templates](https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.30.zip) have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.30.
 
 If you want 10 more ready-made scripts, [Blood for the Curious: 10 Everyday Scripts](https://whop.com/checkout/ch_Dh0KlxyMve5whlX/) is a separate collection, and each script comes with a step-by-step tutorial. It costs USD 5. Unofficial, by The Drunk Kraken.
 

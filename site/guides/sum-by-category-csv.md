@@ -1,6 +1,6 @@
 ---
 order: 14
-version: v0.0.28
+version: v0.0.30
 date: 2026-12-30
 title: Sum by Category in a CSV File with a Small Script
 h1: Sum by category from a CSV file with a small script
@@ -18,11 +18,11 @@ You have a list, and the same categories keep coming up. Food, 120. Transport, 4
 
 Copy the script below, or paste the prompt further down into an AI assistant and ask it to write one. The script is written in Blood. Unofficial, by The Drunk Kraken.
 
-> **Heads up: Blood is pre-alpha.** The version used here is 0.0.28. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with `blood --version`.
+> **Heads up: Blood is pre-alpha.** The version used here is 0.0.30. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with `blood --version`.
 
 This page assumes you've barely used a terminal. [Your first Blood script](https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/) shows you how to open one and run a very small script.
 
-Checked with Blood 0.0.28 on Linux.
+Checked with Blood 0.0.30 on Linux.
 
 ## Step 1: install Blood
 
@@ -44,7 +44,7 @@ export PATH="$HOME/.blood/bin:$PATH"
 blood --version
 ~~~
 
-You should see `blood 0.0.28` or newer. If you see `blood: command not found`, run the `export PATH` line again. The longer version is in [how to install Blood](https://drunk-kraken.github.io/blood-harbor/guides/install-blood/).
+You should see `blood 0.0.30` or newer. If you see `blood: command not found`, run the `export PATH` line again. The longer version is in [how to install Blood](https://drunk-kraken.github.io/blood-harbor/guides/install-blood/).
 
 On Windows, Blood is experimental. The easiest path is WSL (Windows Subsystem for Linux), using the Ubuntu terminal.
 
@@ -149,7 +149,7 @@ Package {
     name: "categories"
     version: "0.1.0"
     entry: "categories.main"
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
 }
 ~~~
 
@@ -174,7 +174,7 @@ The first line is the header. You can leave it out; the script only skips it if 
 blood run
 ~~~
 
-Blood 0.0.28 prints the categories in alphabetical order:
+Blood 0.0.30 prints the categories in alphabetical order:
 
 ~~~text
 books -> 25
@@ -201,7 +201,7 @@ Replace the rows in `data.csv` with your own data, save, and run `blood run`. Yo
 Give an AI coding assistant this prompt. If it can read files, point it to `AGENTS.md`, the rules file that `blood new` puts in the project. AI models have seen little Blood and sometimes write code from other languages.
 
 ~~~text
-Write a small script in the Blood programming language, version 0.0.28.
+Write a small script in the Blood programming language, version 0.0.30.
 Task: read a CSV with two columns, category and value, and print the total for each category.
 Example input:
 category,value
@@ -216,7 +216,7 @@ Rules:
 - Sort the categories alphabetically.
 - Ignore invalid rows and print the line number of each one.
 - If the file is missing, print a short friendly message.
-Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.
+Follow the Blood 0.0.30 syntax in AGENTS.md. Do not use syntax from Rust or Go.
 ~~~
 
 Try any script an AI gives you on the small example above first, so you know what the answer should be.
@@ -228,7 +228,7 @@ Try any script an AI gives you on the small example above first, so you know wha
 - `Line ... ignored`: the script skipped that row. Check that the row has exactly two columns and that the value is a whole number, like `Food,120`.
 - `Could not open data.csv. Put the file next to main.blood and check its name.`: the file is missing or has another name. Run `ls` to see the files in the folder.
 - Red error text after you edited the file: Blood points at the line and often suggests a fix. Undo your last change, save, and run again.
-- A newer Blood refuses the code: run `blood toolchain install 0.0.28`, since `package.blood` asks for that version.
+- A newer Blood refuses the code: run `blood toolchain install 0.0.30`, since `package.blood` asks for that version.
 
 Still stuck? Paste the error message into the [Blood error decoder](https://drunk-kraken.github.io/blood-harbor/tools/blood-error-decoder/). It explains the likely cause and the fix in plain words.
 
@@ -251,7 +251,7 @@ No. Copy the script and change the data file. You can ask an AI assistant for ch
 
 ## Get the free templates
 
-The script on this page is free to copy. If you want ready-made project folders, the [free beginner templates](https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.28.zip) have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.28.
+The script on this page is free to copy. If you want ready-made project folders, the [free beginner templates](https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.30.zip) have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.30.
 
 If you want 10 more ready-made scripts, [Blood for the Curious: 10 Everyday Scripts](https://whop.com/checkout/ch_Dh0KlxyMve5whlX/) is a separate collection, and each script comes with a step-by-step tutorial. It costs USD 5. Unofficial, by The Drunk Kraken.
 

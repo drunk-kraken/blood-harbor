@@ -1,9 +1,9 @@
 ---
 order: -3
-version: v0.0.28
+version: v0.0.30
 title: Your First Blood Script: A Beginner Tutorial Step by Step · Blood Harbor
 h1: Your first Blood script: a beginner tutorial, step by step
-description: Write and run your first Blood script with no programming background. What a terminal is, how to install Blood 0.0.28, how to create a project, run it, and change one thing to make it yours.
+description: Write and run your first Blood script with no programming background. What a terminal is, how to install Blood 0.0.30, how to create a project, run it, and change one thing to make it yours.
 keyword: your first blood script, blood tutorial for beginners, learn blood programming language
 summary: A gentle first Blood script for curious beginners: install, run, and change one thing.
 cta: Blood for the Curious
@@ -13,7 +13,7 @@ related: automate-a-boring-task-with-blood, install-blood, blood-hello-world
 
 # Your first Blood script: a beginner tutorial, step by step
 
-New to Blood? This tutorial is for curious people who have never programmed much. You will install Blood, run a tiny script that says hello, and change one line to make it yours. Every command and output below was checked with **Blood 0.0.28**.
+New to Blood? This tutorial is for curious people who have never programmed much. You will install Blood, run a tiny script that says hello, and change one line to make it yours. Every command and output below was checked with **Blood 0.0.30**.
 
 New here? The [Start here page](../../start/) explains what Blood is and why a curious person might try it.
 
@@ -42,7 +42,7 @@ export PATH="$HOME/.blood/bin:$PATH"
 blood --version
 ~~~
 
-You should see `blood 0.0.28` (or newer). If you see `blood: command not found`, run the `export PATH` line again. More detail is in [how to install Blood](../install-blood/).
+You should see `blood 0.0.30` (or newer). If you see `blood: command not found`, run the `export PATH` line again. More detail is in [how to install Blood](../install-blood/).
 
 ## Step 2: create a project
 
@@ -77,7 +77,7 @@ test "greets by name" {
 }
 ~~~
 
-Save the file. If your `package.blood` does not have a `toolchain` line, you can add `toolchain: "0.0.28"` so the project keeps using this version.
+Save the file. If your `package.blood` does not have a `toolchain` line, you can add `toolchain: "0.0.30"` so the project keeps using this version.
 
 ## Step 4: run it
 

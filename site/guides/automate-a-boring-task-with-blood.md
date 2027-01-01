@@ -1,9 +1,9 @@
 ---
 order: -2
-version: v0.0.28
+version: v0.0.30
 title: Automate a Boring Task with Blood: Sort Your Downloads Folder · Blood Harbor
 h1: Automate a boring task with Blood: sort your downloads folder
-description: A beginner Blood tutorial that sorts a messy downloads folder into Images, Documents, Music, Videos and more. Free copy-paste template, preview first, tested with Blood 0.0.28.
+description: A beginner Blood tutorial that sorts a messy downloads folder into Images, Documents, Music, Videos and more. Free copy-paste template, preview first, tested with Blood 0.0.30.
 keyword: automate tasks with blood, blood script to organize files, blood beginner tutorial
 summary: A free beginner template that sorts a messy folder by file type, with a safe preview before anything moves.
 cta: Blood for the Curious
@@ -17,7 +17,7 @@ Sorting a downloads folder by hand is boring. A short Blood script can do it in 
 
 The script is **safe by default**: the first run only shows what it would do. Nothing moves until you say `go`.
 
-Checked with **Blood 0.0.28** on Linux. It uses the `mv` command, which comes with macOS and Linux.
+Checked with **Blood 0.0.30** on Linux. It uses the `mv` command, which comes with macOS and Linux.
 
 ## Step 1: create the project
 
@@ -109,7 +109,7 @@ Package {
     name: "organize"
     version: "0.1.0"
     entry: "organize.main"
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
 }
 ~~~
 
@@ -119,7 +119,7 @@ Package {
 blood run
 ~~~
 
-With a sample folder of 8 files, Blood 0.0.28 prints:
+With a sample folder of 8 files, Blood 0.0.30 prints:
 
 ~~~text
 Would move backup.zip -> Archives/
@@ -174,7 +174,7 @@ Copy this project folder somewhere safe first, and copy (not move) your files in
 
 ## Get the template
 
-- Free template ZIP with this script and the hello script, ready to run: [beginner templates](../../downloads/blood-beginner-templates-v0.0.28.zip)
+- Free template ZIP with this script and the hello script, ready to run: [beginner templates](../../downloads/blood-beginner-templates-v0.0.30.zip)
 - Free [AGENTS.md Lite download](../../free/)
 - Stuck on an error? Try the [Blood error decoder](../../tools/blood-error-decoder/)
 - Want 10 everyday scripts like this, each with a step-by-step tutorial? [Blood for the Curious: 10 Everyday Scripts](https://whop.com/checkout/ch_Dh0KlxyMve5whlX/) (USD 5)

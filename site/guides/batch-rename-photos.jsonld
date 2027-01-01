@@ -63,7 +63,7 @@
         "name": "Do I need to learn Blood to use this?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No. You can copy the script below, run it, and change the word holiday to something else. If you want a different script, give the prompt on this page to an AI coding assistant and ask it to follow the Blood 0.0.28 rules."
+          "text": "No. You can copy the script below, run it, and change the word holiday to something else. If you want a different script, give the prompt on this page to an AI coding assistant and ask it to follow the Blood 0.0.30 rules."
         }
       },
       {

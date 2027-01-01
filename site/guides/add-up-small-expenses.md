@@ -1,6 +1,6 @@
 ---
 order: 17
-version: v0.0.28
+version: v0.0.30
 date: 2026-12-31
 title: Add up a List of Small Expenses with Blood
 h1: Add up a list of small expenses with Blood

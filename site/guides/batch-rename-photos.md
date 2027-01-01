@@ -1,6 +1,6 @@
 ---
 order: 12
-version: v0.0.28
+version: v0.0.30
 date: 2026-12-30
 title: Batch Rename Photos with a Script Written by AI
 h1: Batch rename photos with a script an AI writes for you
@@ -18,11 +18,11 @@ Photos straight from a phone or camera get names like `IMG_2931.JPG`. Renaming a
 
 You do not need to write the script yourself. You can copy the one below, or paste the prompt on this page into an AI assistant and ask it to write one. The script here is written in Blood, a new programming language. It is unofficial, by The Drunk Kraken.
 
-> **Heads up: Blood is pre-alpha.** The version used here is 0.0.28. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with `blood --version`.
+> **Heads up: Blood is pre-alpha.** The version used here is 0.0.30. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with `blood --version`.
 
 This page is for people who have barely used a terminal. If you have never run a script, [your first Blood script](https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/) is a gentler start. If what you want is to sort files into folders by type, see [automate a boring task](https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/) instead.
 
-Checked with Blood 0.0.28 on Linux. The script uses the `mv` command, which comes with macOS and Linux.
+Checked with Blood 0.0.30 on Linux. The script uses the `mv` command, which comes with macOS and Linux.
 
 ## Step 1: install Blood
 
@@ -44,7 +44,7 @@ export PATH="$HOME/.blood/bin:$PATH"
 blood --version
 ~~~
 
-You should see `blood 0.0.28` or newer. If you see `blood: command not found`, run the `export PATH` line again. The longer version is in [how to install Blood](https://drunk-kraken.github.io/blood-harbor/guides/install-blood/).
+You should see `blood 0.0.30` or newer. If you see `blood: command not found`, run the `export PATH` line again. The longer version is in [how to install Blood](https://drunk-kraken.github.io/blood-harbor/guides/install-blood/).
 
 On Windows, Blood is experimental. The easiest path is WSL (Windows Subsystem for Linux), using the Ubuntu terminal.
 
@@ -134,7 +134,7 @@ Package {
     name: "rename"
     version: "0.1.0"
     entry: "rename.main"
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
 }
 ~~~
 
@@ -144,7 +144,7 @@ Package {
 blood run
 ~~~
 
-With the three sample photos from the product, Blood 0.0.28 prints:
+With the three sample photos from the product, Blood 0.0.30 prints:
 
 ~~~text
 Would rename IMG_2931.JPG -> holiday-01.jpg
@@ -184,7 +184,7 @@ Change `holiday` to your own word, for example `trip`, save, and run `blood run`
 Paste this into an AI coding assistant. If the assistant can read files, also give it the rules file that `blood new` writes into the project (`AGENTS.md`), because most AI models have seen little Blood and sometimes mix in code from other languages.
 
 ~~~text
-Write a small script in the Blood programming language, version 0.0.28.
+Write a small script in the Blood programming language, version 0.0.30.
 Task: rename every file in a folder called "photos" to numbered names like trip-01.jpg, trip-02.png.
 Rules:
 - Sort the files by their current name before numbering.
@@ -193,7 +193,7 @@ Rules:
 - By default, only print what would change. Rename only when I run: blood run -- go
 - Use mv -n so no existing file is overwritten.
 - If the photos folder is missing, print a short friendly message instead of a crash.
-Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.
+Follow the Blood 0.0.30 syntax in AGENTS.md. Do not use syntax from Rust or Go.
 ~~~
 
 Read the preview before you trust any script an AI wrote, and compare it with the one on this page.
@@ -204,7 +204,7 @@ Read the preview before you trust any script an AI wrote, and compare it with th
 - `no Blood workspace or package found`: you are not inside the script folder. Use `cd` to go in, and check with `ls` that you see `main.blood`.
 - `Something went wrong. Is there a folder called photos next to main.blood?`: the `photos` folder is missing or has another name. Run `ls` to see what is in the project folder.
 - Red error text after you edited the file: Blood points at the line and often suggests a fix. Undo your last change, save, and run again.
-- A newer Blood refuses the code: run `blood toolchain install 0.0.28`, since `package.blood` asks for that version.
+- A newer Blood refuses the code: run `blood toolchain install 0.0.30`, since `package.blood` asks for that version.
 
 Still stuck? Paste the error message into the [Blood error decoder](https://drunk-kraken.github.io/blood-harbor/tools/blood-error-decoder/). It explains the likely cause and the fix in plain words.
 
@@ -217,7 +217,7 @@ The script does not keep a list of the old names. Copy the photos folder before 
 Yes. It renames every file in the folder, whatever the extension. If you only want photos, move the other files out first.
 
 **Do I need to learn Blood to use this?**
-No. You can copy the script below, run it, and change the word holiday to something else. If you want a different script, give the prompt on this page to an AI coding assistant and ask it to follow the Blood 0.0.28 rules.
+No. You can copy the script below, run it, and change the word holiday to something else. If you want a different script, give the prompt on this page to an AI coding assistant and ask it to follow the Blood 0.0.30 rules.
 
 **Why does the first run not rename anything?**
 That is on purpose. The first run is a preview, so you can check the new names before anything changes.
@@ -225,7 +225,7 @@ That is on purpose. The first run is a preview, so you can check the new names b
 
 ## Get the free templates
 
-The script on this page is free to copy. If you want ready-made project folders, the [free beginner templates](https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.28.zip) have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.28.
+The script on this page is free to copy. If you want ready-made project folders, the [free beginner templates](https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.30.zip) have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.30.
 
 If you liked this one, [Blood for the Curious: 10 Everyday Scripts](https://whop.com/checkout/ch_Dh0KlxyMve5whlX/) has this script and nine more, each with a step-by-step tutorial. It costs USD 5. Unofficial, by The Drunk Kraken.
 

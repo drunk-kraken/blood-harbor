@@ -1,6 +1,6 @@
 ---
 order: 16
-version: v0.0.28
+version: v0.0.30
 date: 2026-12-31
 title: Split a Big Text File into Smaller Files with a Small Script
 h1: Split a big text file into smaller files with a small script
@@ -18,11 +18,11 @@ Got a long text file that's a pain to read or share? Copying chunks into new fil
 
 Copy the script below, or paste the prompt further down into an AI assistant and ask it to write one. The script is written in Blood. Unofficial, by The Drunk Kraken.
 
-> **Heads up: Blood is pre-alpha.** The version used here is 0.0.28. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with `blood --version`.
+> **Heads up: Blood is pre-alpha.** The version used here is 0.0.30. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with `blood --version`.
 
 This page assumes you've barely used a terminal. [Your first Blood script](https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/) shows you how to open one and run a very small script.
 
-Checked with Blood 0.0.28 on Linux.
+Checked with Blood 0.0.30 on Linux.
 
 ## Step 1: install Blood
 
@@ -44,7 +44,7 @@ export PATH="$HOME/.blood/bin:$PATH"
 blood --version
 ~~~
 
-You should see `blood 0.0.28` or newer. If you see `blood: command not found`, run the `export PATH` line again. The longer version is in [how to install Blood](https://drunk-kraken.github.io/blood-harbor/guides/install-blood/).
+You should see `blood 0.0.30` or newer. If you see `blood: command not found`, run the `export PATH` line again. The longer version is in [how to install Blood](https://drunk-kraken.github.io/blood-harbor/guides/install-blood/).
 
 On Windows, Blood is experimental. The easiest path is WSL (Windows Subsystem for Linux), using the Ubuntu terminal.
 
@@ -149,7 +149,7 @@ Package {
     name: "splitter"
     version: "0.1.0"
     entry: "splitter.main"
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
 }
 ~~~
 
@@ -178,7 +178,7 @@ That's 10 lines, counting the blank one. Use a plain text editor. Word documents
 blood run
 ~~~
 
-Blood 0.0.28 writes four lines into each new file:
+Blood 0.0.30 writes four lines into each new file:
 
 ~~~text
 Created notes.txt.part-1.txt
@@ -206,7 +206,7 @@ To split your own file, copy it into the project folder and use its name. If the
 Give an AI coding assistant this prompt. If it can read files, point it to `AGENTS.md`, the rules file that `blood new` puts in the project. AI models have seen little Blood and sometimes write code from other languages.
 
 ~~~text
-Write a small script in the Blood programming language, version 0.0.28.
+Write a small script in the Blood programming language, version 0.0.30.
 Task: split a plain text file into smaller text files by number of lines.
 Rules:
 - With no arguments, read notes.txt and put 4 lines in each part.
@@ -217,7 +217,7 @@ Rules:
 - Before writing anything, check that none of the output files already exist. If one exists, stop and tell me.
 - Accept only a whole number from 1 to 100000 for the number of lines.
 - If the file is empty or missing, print a short friendly message.
-Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.
+Follow the Blood 0.0.30 syntax in AGENTS.md. Do not use syntax from Rust or Go.
 ~~~
 
 Try any script an AI gives you on the small example above first, so you know what the answer should be.
@@ -230,7 +230,7 @@ Try any script an AI gives you on the small example above first, so you know wha
 - `Could not split ...`: check the file name with `ls`, and make sure it's a plain text file saved as UTF-8. Also check that you can save files in that folder. If saving failed halfway through, some parts may already exist; remove those parts before trying again.
 - `Choose a whole number of lines ...`: use a whole number from 1 to 100000, like 4 or 100.
 - Red error text after you edited the file: Blood points at the line and often suggests a fix. Undo your last change, save, and run again.
-- A newer Blood refuses the code: run `blood toolchain install 0.0.28`, since `package.blood` asks for that version.
+- A newer Blood refuses the code: run `blood toolchain install 0.0.30`, since `package.blood` asks for that version.
 
 Still stuck? Paste the error message into the [Blood error decoder](https://drunk-kraken.github.io/blood-harbor/tools/blood-error-decoder/). It explains the likely cause and the fix in plain words.
 
@@ -255,7 +255,7 @@ No. Copy the script and change the text file or the number of lines. You can ask
 
 The script on this page is free to copy. You can also get the [ready-made text splitter on GitHub](https://github.com/drunk-kraken/everyday-scripts-for-beginners/tree/main/split-a-text-file), with the example file included.
 
-The [free beginner templates](https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.28.zip) have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.28.
+The [free beginner templates](https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.30.zip) have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.30.
 
 ## Want more scripts?
 

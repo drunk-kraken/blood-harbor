@@ -9,6 +9,13 @@ DATA = os.path.join(ROOT, "data")
 SITE = "https://drunk-kraken.github.io/blood-harbor/"
 REPO = "https://github.com/drunk-kraken/blood-harbor"
 BLOOD_VERSION = "v0.0.28"
+BEGINNER_BLOOD_VERSION = "v0.0.30"
+BEGINNER_GUIDES = {
+    "add-up-small-expenses", "automate-a-boring-task-with-blood", "batch-rename-photos",
+    "count-words-in-a-text-file", "random-dinner-generator", "remove-duplicate-lines",
+    "simple-shopping-list-terminal", "split-a-text-file", "sum-by-category-csv",
+    "your-first-blood-script", "install-blood",
+}
 # The package index remains pinned to the release used to catalog its packages.
 PACKAGE_BLOOD_VERSION = "v0.0.25"
 FOOTER = "Unofficial · not affiliated with Anomaly · By The Drunk Kraken"
@@ -326,6 +333,9 @@ def enrich(p):
 
 # ---------------------------------------------------------------- templates
 def layout(title, body, depth=0, active="", desc="Blood Harbor: an unofficial Hugging Face-style hub for the Blood programming language. Packages, playable Spaces, examples and kits.", path="", head_extra="", og_type="website", document_head=""):
+    page_version = BLOOD_VERSION
+    if path == "guides/" or path in {f"guides/{slug}/" for slug in BEGINNER_GUIDES}:
+        page_version = BEGINNER_BLOOD_VERSION
     b = "../" * depth
     def nav(href, label, key):
         return f'<a href="{b}{href}"' + (' class="on"' if key == active else '') + f'>{label}</a>'
@@ -366,7 +376,7 @@ def layout(title, body, depth=0, active="", desc="Blood Harbor: an unofficial Hu
 <main>
 {body}
 </main>
-<footer><div class="wrap"><span>{FOOTER}</span><span><a href="{REPO}">Source</a> · <a href="{REPO}/issues/new?template=add-package.yml">Add a package</a> · Blood {BLOOD_VERSION}</span></div></footer>
+<footer><div class="wrap"><span>{FOOTER}</span><span><a href="{REPO}">Source</a> · <a href="{REPO}/issues/new?template=add-package.yml">Add a package</a> · Blood {page_version}</span></div></footer>
 {head_extra}<script src="{b}assets/app.js" defer></script>
 <script src="/blood-harbor/assets/measure.js" defer></script>
 </body>
@@ -735,7 +745,11 @@ def build_guides(packages, tools, kits):
             with open(custom_ld, encoding="utf-8") as f:
                 document_head = "".join(jsonld(obj) for obj in json.load(f))
         gv = g.get("version") or "v0.0.26"
-        if gv != BLOOD_VERSION:
+        if slug in BEGINNER_GUIDES:
+            if gv != BEGINNER_BLOOD_VERSION:
+                note = f'<p class="note">Blood {BEGINNER_BLOOD_VERSION} is now current. This guide was written for Blood {esc(gv)}. To upgrade an existing project, read the <a href="../blood-0-0-30-upgrade-guide/">Blood 0.0.30 upgrade guide</a>.</p>'
+                html_body = re.sub(r"(</h1>)", lambda m: m.group(1) + "\n" + note, html_body, count=1)
+        elif gv != BLOOD_VERSION:
             note = f'<p class="note">Blood {BLOOD_VERSION} is now current. This guide was written for Blood {esc(gv)}. To upgrade an existing project, read the <a href="../blood-0-0-28-upgrade-guide/">Blood 0.0.28 upgrade guide</a>.</p>'
             html_body = re.sub(r"(</h1>)", lambda m: m.group(1) + "\n" + note, html_body, count=1)
         body = f"""
@@ -770,13 +784,13 @@ def build_guides(packages, tools, kits):
 <div class="page"><div class="wrap">
 <div class="crumb"><a href="../">Blood Harbor</a> / Guides</div>
 <h1>Blood guides</h1>
-<p class="lead">Practical, unofficial guides for the Blood programming language by Anomaly. The current release is Blood {BLOOD_VERSION}; each guide notes the version it was checked against. From installing the compiler to shipping a binary.</p>
+<p class="lead">Practical, unofficial guides for the Blood programming language by Anomaly. The current release is Blood {BEGINNER_BLOOD_VERSION}; each guide notes the version it was checked against. From installing the compiler to shipping a binary.</p>
 <div class="grid g3">{cards}</div>
 {bundle_cta(kits, 1)}
 </div></div>
 """
     write("guides/index.html", layout("Blood Guides: Install, Examples, Comparisons and More · Blood Harbor", body, 1, "guides",
-          desc="Unofficial guides for the Blood programming language (v0.0.28): install Blood, hello world, Blood vs Rust, Go and Zig, packages, editor and LSP setup, errors, deploy and AI agents.",
+          desc="Unofficial guides for the Blood programming language (v0.0.30): install Blood, hello world, Blood vs Rust, Go and Zig, packages, editor and LSP setup, errors, deploy and AI agents.",
           path="guides/", head_extra=jsonld(ld)))
     return urls
 
