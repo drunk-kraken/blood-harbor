@@ -1027,6 +1027,8 @@ def build():
     write(".nojekyll", "")
     # Google Search Console ownership verification file (site root)
     write("google3fed241355a4b282.html", "google-site-verification: google3fed241355a4b282.html")
+    # IndexNow ownership verification file
+    write("8fe3f3b2fceb093fc40c7c5bee940491.txt", "8fe3f3b2fceb093fc40c7c5bee940491")
     urls = ["", "packages/", "spaces/", "tools/", "examples/", "kits/", "free/", "start/", "submit/"] + [f"packages/{p['name']}/" for p in packages] + [f"spaces/{s['id']}/" for s in spaces if s.get("embed") and s.get("status") == "live"] + guide_urls + ["tools/blood-error-decoder/"]
     write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "sitemap.xml\n")
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
