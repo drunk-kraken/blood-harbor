@@ -55,6 +55,9 @@
     }).catch(function () {});
   }
   hit("visits");
+  // Per-piece counters (visits-c-<utm_content>-<date>), only for a valid utm_content.
+  var contentKey = acquisition && acquisition.content ? "c-" + acquisition.content : "";
+  if (contentKey) hit("visits", contentKey);
 
   function storeLink(event) {
     var a = event.target && event.target.closest ? event.target.closest("a[href]") : null;
@@ -135,10 +138,10 @@
     document.addEventListener(name, attribute, true);
   });
   document.addEventListener("click", function (event) {
-    if (attribute(event)) hit("clicks");
+    if (attribute(event)) { hit("clicks"); if (contentKey) hit("clicks", contentKey); }
   }, true);
   document.addEventListener("auxclick", function (event) {
-    if (event.button === 1 && attribute(event)) hit("clicks");
+    if (event.button === 1 && attribute(event)) { hit("clicks"); if (contentKey) hit("clicks", contentKey); }
   }, true);
   // Count free ZIP downloads separately, regardless of acquisition channel.
   function freeDownload(event) {
