@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood 0.0.30 upgrade guide: from 0.0.28, Clang 18 on arm64 and new ownership errors</title>
+<meta name="description" content="How to upgrade a Blood project directly from 0.0.28 to 0.0.30: install 0.0.30, add caps Random to crypto.awslc, apply the 0.0.29 rewrites, and fix the new ownership errors. Clang 18 is required on arm64.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/blood-0-0-30-upgrade-guide/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Blood 0.0.30 upgrade guide: from 0.0.28, Clang 18 on arm64 and new ownership errors">
+<meta property="og:description" content="How to upgrade a Blood project directly from 0.0.28 to 0.0.30: install 0.0.30, add caps Random to crypto.awslc, apply the 0.0.29 rewrites, and fix the new ownership errors. Clang 18 is required on arm64.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/blood-0-0-30-upgrade-guide/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blood 0.0.30 upgrade guide: from 0.0.28, Clang 18 on arm64 and new ownership errors">
+<meta name="twitter:description" content="How to upgrade a Blood project directly from 0.0.28 to 0.0.30: install 0.0.30, add caps Random to crypto.awslc, apply the 0.0.29 rewrites, and fix the new ownership errors. Clang 18 is required on arm64.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://abacus.jasoncameron.dev; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="google-site-verification" content="6n0Ryf3kp8wU8vuQN5fY_y-T42qb36aWbQ-V0dilXWU" />
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../start/">Start here</a><a href="../../packages/">Packages</a><a href="../../spaces/">Spaces</a><a href="../../tools/">Tools</a><a href="../../examples/">Examples</a><a href="../../guides/" class="on">Guides</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap guide">
+<div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / Blood 0.0.30 upgrade guide: from 0.0.28, Clang 18 on arm64 and new ownership errors</div>
+<article class="readme gbody">
+<h1 id="blood-0030-upgrade-guide-from-0028-clang-18-on-arm64-and-new-ownership-errors">Blood 0.0.30 upgrade guide: from 0.0.28, Clang 18 on arm64 and new ownership errors</h1>
+<p class="note">Blood v0.0.28 is now current. This guide was written for Blood v0.0.30. To upgrade an existing project, read the <a href="../blood-0-0-28-upgrade-guide/">Blood 0.0.28 upgrade guide</a>.</p>
+<p>Blood 0.0.29 came out on December 31, 2026, and Blood 0.0.30 on January 1, 2027. You can move a project straight from 0.0.28 to 0.0.30: install 0.0.30, apply the changes from both releases, and run one rewrite with <code>--to 0.0.30 --from 0.0.28</code>. This unofficial guide is by The Drunk Kraken. Sources: the official <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.29" rel="noopener noreferrer">0.0.29 release notes</a>, the <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.30" rel="noopener noreferrer">0.0.30 release notes</a>, and the <code>UPGRADE.md</code> shipped with each release.</p>
+<p><strong>Blood is pre-alpha</strong>, and there is no backward compatibility before 1.0. Its crypto and TLS packages are unaudited; the official notes say not to use them in production.</p>
+<p>If you are still on 0.0.26 or 0.0.27, do the <a href="../blood-0-0-28-upgrade-guide/" rel="noopener noreferrer">Blood 0.0.28 upgrade guide</a> first, or include those steps before the ones below. The rewrite from an older version still runs the earlier migrations.</p>
+<h2 id="what-changed-in-blood-0029">What changed in Blood 0.0.29</h2>
+<p>The 0.0.29 API diff reports 193 removed, 182 changed and 545 added entries. Its migration file has 365 rules: 103 automatic renames and 262 notes. The changes most projects hit:</p>
+<ul><li><strong><code>crypto.awslc</code> now needs <code>caps: [.Random]</code>.</strong> Add it to every <code>crypto.awslc</code> <code>Dep</code> or <code>Grant</code> before you update dependencies. <code>crypto.awslc.Live</code> does not add <code>std.sys.Random</code> to <code>needs</code>.</li><li><strong><code>pub</code> is no longer allowed on <code>impl</code>.</strong> Remove <code>pub</code> from <code>impl</code> blocks, and remove <code>pub</code> or <code>priv</code> from <code>impl</code> methods and <code>layer</code> operations. <code>pub impl</code> is now a <code>syntax_error</code>.</li><li><strong>A <code>priv impl</code> is a <code>privacy_violation</code></strong> when its trait, trait arguments, target type and generic bounds name only public declarations. Write a bare <code>impl</code>, or wrap the target in a <code>priv</code> newtype.</li><li><strong><code>@sealed</code> is reserved</strong> for traits, ordinary services and structs. Qualify a custom attribute named <code>sealed</code>. Rename root-namespace tests whose titles start with <code>~impl:</code>.</li><li><strong><code>blood map --smells</code> was removed.</strong> Use <code>blood lint --dead</code> for unused definitions.</li><li><strong>Duplicate API variants were collapsed</strong> into defaulted parameters. <code>blood rewrite</code> applies the automatic renames. Review function values whose arity changed.</li><li><strong>MCP HTTP:</strong> under <code>OriginPolicy.LoopbackOnly</code>, <code>mcp.http.Server</code> returns 403 to requests without a <code>Host</code> header.</li><li><strong>Crypto:</strong> a custom <code>crypto.Crypto</code> layer must implement the new RSA, P-256 and P-384 operations. Handle <code>crypto.Error.InvalidKey</code> in exhaustive matches.</li><li><strong>JWT:</strong> <code>jwt.Validation.audience</code> now uses <code>AudiencePolicy</code>, and <code>require_aud</code> was removed.</li><li><strong>Behavior to recheck:</strong> <code>yaml.EmitOptions.indent</code> set to <code>0</code> now clamps to 1; <code>zip.Options.validate_paths</code> defaults to true on read; the SQL helpers <code>and_all</code>, <code>or_all</code>, <code>where_all</code> and <code>where_any</code> wrap non-empty clauses in parentheses.</li></ul>
+<h2 id="what-changed-in-blood-0030">What changed in Blood 0.0.30</h2>
+<p>The 0.0.30 API diff reports 0 removed, 0 changed and 0 added public symbols. The migration file has no automatic symbol rules; it updates the <code>toolchain</code> pin. The breaks are in the compiler and the toolchain:</p>
+<ul><li><strong>New ownership errors.</strong> Rebinding a lent local while an inline slot borrow derived from it is still live is now rejected, including across sibling call arguments. Returning or storing a <code>view buf&lt;T&gt;</code> formed from a lent local is rejected with <code>view_escapes</code>. Bind the replacement to a fresh local, finish reading the borrow before reassigning, or <code>.clone()</code> the value when it must outlive the rebind.</li><li><strong>Clang 18 on arm64.</strong> Targeting non-Windows AArch64, including Linux arm64 and macOS arm64, now requires upstream Clang 18 or newer, or Apple Clang 17 or newer. Windows arm64 and other architectures keep the Clang 16 floor. On Debian 12 arm64, install <code>clang-19</code> and <code>lld-19</code>, because <code>clang-18</code> is not in bookworm main. Elsewhere on Linux arm64, put Clang 18 or newer on <code>PATH</code>, or point <code>BLOOD_CC</code> at it.</li><li><strong>Older toolchain pins are refused.</strong> A <code>toolchain</code> pin older than 0.0.30 is no longer dispatched automatically. For a trusted checkout that is still pinned to an older release, set <code>BLOOD_TOOLCHAIN=local</code>, or name the older toolchain explicitly.</li><li><strong><code>pkg/grammar</code> limits.</strong> Tag-dispatch compilation now stops at 65,536 states and 262,144 suffixes per grammar and returns <code>ERR_LIMIT</code>. Split or simplify oversized exclude patterns if you hit it.</li></ul>
+<h2 id="upgrade-step-by-step">Upgrade step by step</h2>
+<h3 id="1-install-0030-and-check-your-starting-version">1. Install 0.0.30 and check your starting version</h3>
+<p>Run <code>blood --version</code> and note the version you are on. Commit your work, then update:</p>
+<pre><code class="language-sh">blood update
+blood --version</code></pre>
+<p><code>blood update</code> works on macOS and Linux. Confirm the output says <code>0.0.30</code>. See <a href="../install-blood/" rel="noopener noreferrer">how to install Blood</a>.</p>
+<h3 id="2-fix-cryptoawslc-before-updating-dependencies">2. Fix crypto.awslc before updating dependencies</h3>
+<p>If <code>package.blood</code> depends on <code>crypto.awslc</code>, directly or through a root <code>Grant</code>, add the capability first:</p>
+<pre><code class="language-blood">Dep { name: "crypto.awslc", source: .Blood, allow_ffi: true, caps: [.Random] }</code></pre>
+<p>Then update packages. Because a project still pinned to 0.0.28 is below the new pin floor, prefix the command:</p>
+<pre><code class="language-sh">export BLOOD_TOOLCHAIN=local
+blood pkg update</code></pre>
+<h3 id="3-preview-and-apply-the-rewrite">3. Preview and apply the rewrite</h3>
+<pre><code class="language-sh">blood rewrite --to 0.0.30 --from 0.0.28
+blood rewrite --to 0.0.30 --from 0.0.28 --apply</code></pre>
+<p>The first command only previews the changes. The rewrite runs the bundled migrations after 0.0.28, through 0.0.30. Pass <code>--from 0.0.28</code> if you already changed the <code>toolchain</code> pin. If you start from 0.0.29, use <code>--from 0.0.29</code>.</p>
+<p><code>blood rewrite --apply</code> refuses a dirty Git tree, including untracked files, unless you pass <code>--allow-dirty</code>. Review the manifest and lockfile, and commit them before applying, or use <code>--allow-dirty</code> after reviewing them.</p>
+<h3 id="4-update-other-version-pins">4. Update other version pins</h3>
+<p><code>blood rewrite --apply</code> updates an existing <code>toolchain</code> pin in the root manifest, but it does not update <code>.blood-version</code>. Set that file and any CI or other external pins to <code>0.0.30</code> by hand:</p>
+<pre><code class="language-sh">echo 0.0.30 &gt; .blood-version</code></pre>
+<p>Only do this if your project uses <code>.blood-version</code>.</p>
+<h3 id="5-rebuild-stores-then-check-lint-and-test">5. Rebuild stores, then check, lint and test</h3>
+<pre><code class="language-sh">blood load .
+blood check &amp;&amp; blood lint &amp;&amp; blood test</code></pre>
+<p>If the compiler rejects a rebind of a lent local, or reports <code>view_escapes</code>, use a fresh local, finish the borrow before the rebind, or clone the value. Paste any other compiler message into the <a href="../../tools/blood-error-decoder/" rel="noopener noreferrer">Blood error decoder</a>.</p>
+<p>On Linux arm64 or macOS arm64, a native build that fails on the Clang version needs Clang 18 or newer (Apple Clang 17 or newer on macOS).</p>
+<h2 id="upgrade-checklist">Upgrade checklist</h2>
+<ul><li>☐ Note the starting version and commit your work</li><li>☐ Install Blood 0.0.30</li><li>☐ Add <code>caps: [.Random]</code> to every <code>crypto.awslc</code> dependency or grant</li><li>☐ Remove <code>pub</code> from <code>impl</code> blocks, and <code>pub</code> or <code>priv</code> from <code>impl</code> methods and <code>layer</code> operations</li><li>☐ Fix <code>priv impl</code> blocks that only name public declarations</li><li>☐ Run <code>blood pkg update</code>, then preview and apply <code>blood rewrite --to 0.0.30 --from 0.0.28</code></li><li>☐ Update <code>.blood-version</code> and other external version pins by hand</li><li>☐ Fix new ownership errors: lent-local rebinds and <code>view_escapes</code></li><li>☐ On arm64, confirm Clang 18 or newer, or Apple Clang 17 or newer on macOS</li><li>☐ Run <code>blood load .</code> and <code>blood check &amp;&amp; blood lint &amp;&amp; blood test</code>, then commit the results</li></ul>
+<h2 id="faq">FAQ</h2>
+<h3 id="can-i-upgrade-directly-from-blood-0028-to-0030">Can I upgrade directly from Blood 0.0.28 to 0.0.30?</h3>
+<p>Yes. Install 0.0.30, fix <code>crypto.awslc</code> if you use it, and run <code>blood rewrite --to 0.0.30 --from 0.0.28</code>. The rewrite includes the migrations for 0.0.29 and 0.0.30. You do not need to install 0.0.29 in between.</p>
+<h3 id="why-does-blood-0030-refuse-my-old-toolchain-pin">Why does Blood 0.0.30 refuse my old toolchain pin?</h3>
+<p>The oldest pin that 0.0.30 dispatches automatically is 0.0.30. A checkout still pinned to 0.0.28 or 0.0.29 needs <code>BLOOD_TOOLCHAIN=local</code>, or an explicit older toolchain, until you update the pin.</p>
+<h3 id="what-is-the-new-ownership-error-about">What is the new ownership error about?</h3>
+<p>0.0.30 keeps an inline slot borrow active while the lent local it came from is rebound, including across sibling call arguments. It also rejects returning or storing a <code>view buf&lt;T&gt;</code> formed from a lent local, with <code>view_escapes</code>. Use a fresh local, finish reading the borrow first, or clone the value.</p>
+<h3 id="do-i-need-clang-18">Do I need Clang 18?</h3>
+<p>Only when targeting non-Windows AArch64, such as Linux arm64 or macOS arm64. Those targets need upstream Clang 18 or newer, or Apple Clang 17 or newer. Other targets keep the earlier Clang 16 floor.</p>
+<h3 id="does-blood-rewrite-update-blood-version">Does blood rewrite update .blood-version?</h3>
+<p>No. Update <code>.blood-version</code> and any external pins manually to <code>0.0.30</code>.</p>
+<h2 id="kits-for-this-upgrade">Kits for this upgrade</h2>
+<ul><li><a href="https://whop.com/blueprint-kits/blood-upgrade-kit-unofficial-by-the-drunk-kraken/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=upgrade-kit" rel="noopener noreferrer">Blood Upgrade Kit</a> (USD 9): migration checklists up to 0.0.30 and verified upgrade errors with before/after code.</li><li><a href="https://whop.com/checkout/plan_5ZYZEAnVZLJKb?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=ai-context" rel="noopener noreferrer">AI Context Pack</a> (USD 12): context files for coding agents that write Blood.</li><li><a href="https://whop.com/checkout/plan_LVd5EaOacVzd5?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=starter-templates" rel="noopener noreferrer">Starter Templates</a> (USD 12): ready-made Blood project templates.</li><li><a href="https://whop.com/checkout/ch_rWDsFRbvG47HJlD/" rel="noopener noreferrer">Everything Bundle</a> (USD 29): all eight kits, also on <a href="https://blueprintkits.gumroad.com/l/yiztwj/BLOODLAUNCH?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=bundle-gumroad" rel="noopener noreferrer">Gumroad</a>.</li></ul>
+<p>Or download <a href="../../free/" rel="noopener noreferrer">AGENTS.md Lite</a> for free, with no email. If the compiler prints an error, try the <a href="../../tools/blood-error-decoder/" rel="noopener noreferrer">Blood error decoder</a>. Coming from 0.0.26 or 0.0.27? See the <a href="../blood-0-0-28-upgrade-guide/" rel="noopener noreferrer">Blood 0.0.28 upgrade guide</a>.</p>
+<p>These kits are unofficial products by The Drunk Kraken. Not affiliated with Anomaly or the Blood team.</p>
+</article>
+<p class="guidecta">Migrating a larger project? See the migration kits: <a href="https://whop.com/blueprint-kits/blood-upgrade-kit-unofficial-by-the-drunk-kraken/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene" rel="sponsored noopener">Upgrade Kit</a> (USD 9) <span data-bloodlaunch>with code <b>BLOODLAUNCH</b> for 20% off until January 11, 2027, 23:59 (UTC-3)</span>. <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
+<div class="gcols">
+<aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
+<nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../blood-0-0-28-upgrade-guide/">Blood 0.0.28 upgrade guide: Grant.source, TLS capabilities and OpenSSL → AWS-LC</a></li><li><a href="../blood-common-errors/">Common Blood errors and how to fix them</a></li><li><a href="../blood-package-manager/">The Blood package manager: blood pkg explained</a></li><li><a href="../install-blood/">How to install Blood on macOS, Linux and Windows</a></li></ul></nav>
+</div>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.30. Not affiliated with Anomaly or the Blood team.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.28</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Blood 0.0.30 upgrade guide: from 0.0.28, Clang 18 on arm64 and new ownership errors", "description": "How to upgrade a Blood project directly from 0.0.28 to 0.0.30: install 0.0.30, add caps Random to crypto.awslc, apply the 0.0.29 rewrites, and fix the new ownership errors. Clang 18 is required on arm64.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/blood-0-0-30-upgrade-guide/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/blood-0-0-30-upgrade-guide/", "inLanguage": "en", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "keywords": "blood 0.0.30 upgrade, blood migration, blood 0.0.28 to 0.0.30, clang 18 arm64, view_escapes, crypto.awslc caps", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I upgrade directly from Blood 0.0.28 to 0.0.30?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Install 0.0.30, fix crypto.awslc if you use it, and run blood rewrite --to 0.0.30 --from 0.0.28. The rewrite includes the migrations for 0.0.29 and 0.0.30. You do not need to install 0.0.29 in between."}}, {"@type": "Question", "name": "Why does Blood 0.0.30 refuse my old toolchain pin?", "acceptedAnswer": {"@type": "Answer", "text": "The oldest pin that 0.0.30 dispatches automatically is 0.0.30. A checkout still pinned to 0.0.28 or 0.0.29 needs BLOOD_TOOLCHAIN=local, or an explicit older toolchain, until you update the pin."}}, {"@type": "Question", "name": "What is the new ownership error about?", "acceptedAnswer": {"@type": "Answer", "text": "0.0.30 keeps an inline slot borrow active while the lent local it came from is rebound, including across sibling call arguments. It also rejects returning or storing a view buf<T> formed from a lent local, with view_escapes. Use a fresh local, finish reading the borrow first, or clone the value."}}, {"@type": "Question", "name": "Do I need Clang 18?", "acceptedAnswer": {"@type": "Answer", "text": "Only when targeting non-Windows AArch64, such as Linux arm64 or macOS arm64. Those targets need upstream Clang 18 or newer, or Apple Clang 17 or newer. Other targets keep the earlier Clang 16 floor."}}, {"@type": "Question", "name": "Does blood rewrite update .blood-version?", "acceptedAnswer": {"@type": "Answer", "text": "No. Update .blood-version and any external pins manually to 0.0.30."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Blood 0.0.30 upgrade guide: from 0.0.28, Clang 18 on arm64 and new ownership errors", "item": "https://drunk-kraken.github.io/blood-harbor/guides/blood-0-0-30-upgrade-guide/"}]}</script>
+<script src="../../assets/app.js" defer></script>
+<script src="/blood-harbor/assets/measure.js" defer></script>
+</body>
+</html>
