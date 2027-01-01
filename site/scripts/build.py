@@ -574,6 +574,18 @@ def write(path, content):
                 content = content.replace(f'href="{base}"', f'href="{html.escape(base + "?" + query, quote=True)}"')
             content = re.sub(r"<p>(Use code <strong>BLOODLAUNCH</strong>.*?)</p>",
                              r"<p data-bloodlaunch>\1</p>", content)
+        if path == "guides/remove-duplicate-lines/index.html":
+            # Keep the existing attributed checkouts and add this guide's UTM tags.
+            for checkout, tag in (
+                ("ch_Dh0KlxyMve5whlX", "remove-duplicates-curious"),
+                ("ch_SEeBNZnP10tFpQh", "remove-duplicates-prompts"),
+            ):
+                base = f"https://whop.com/checkout/{checkout}/"
+                query = urllib.parse.urlencode({"utm_source": "harbor", "utm_medium": "article",
+                                                "utm_campaign": "blood-ene", "utm_content": tag})
+                content = content.replace(f'href="{base}"', f'href="{html.escape(base + "?" + query, quote=True)}"')
+            content = re.sub(r"<p>(Use code <strong>BLOODLAUNCH</strong>.*?)</p>",
+                             r"<p data-bloodlaunch>\1</p>", content)
         if path == "guides/add-up-small-expenses/index.html":
             # store_links drops the query on this checkout; put the piece UTM back.
             base = "https://whop.com/checkout/ch_Dh0KlxyMve5whlX/"

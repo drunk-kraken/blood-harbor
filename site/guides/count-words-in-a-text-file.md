@@ -9,7 +9,7 @@ keyword: count words in a text file
 summary: Count the words and lines in any text file with a small script you can copy or ask an AI to write. Step by step for people new to the terminal.
 cta: Blood for the Curious
 cta_text: Want more everyday scripts, each with a step-by-step tutorial?
-related: batch-rename-photos, random-dinner-generator, sum-by-category-csv, simple-shopping-list-terminal,split-a-text-file
+related: batch-rename-photos, random-dinner-generator, sum-by-category-csv, simple-shopping-list-terminal,split-a-text-file,remove-duplicate-lines
 ---
 
 # Count words in a text file with a small script
@@ -200,4 +200,4 @@ If you liked this one, [Blood for the Curious: 10 Everyday Scripts](https://whop
 
 New to all this? The [Start here](https://drunk-kraken.github.io/blood-harbor/start/) page explains what Blood is. [Your first Blood script](https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/) walks through installing and running a tiny hello script. [Automate a boring task](https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/) sorts a downloads folder by file type.
 
-More everyday tasks: [batch rename photos](https://drunk-kraken.github.io/blood-harbor/guides/batch-rename-photos/), [sum by category from a CSV](https://drunk-kraken.github.io/blood-harbor/guides/sum-by-category-csv/), [random dinner generator](https://drunk-kraken.github.io/blood-harbor/guides/random-dinner-generator/), [make a shopping list in the terminal](https://drunk-kraken.github.io/blood-harbor/guides/simple-shopping-list-terminal/), [split a big text file](https://drunk-kraken.github.io/blood-harbor/guides/split-a-text-file/).
+More everyday tasks: [batch rename photos](https://drunk-kraken.github.io/blood-harbor/guides/batch-rename-photos/), [sum by category from a CSV](https://drunk-kraken.github.io/blood-harbor/guides/sum-by-category-csv/), [random dinner generator](https://drunk-kraken.github.io/blood-harbor/guides/random-dinner-generator/), [make a shopping list in the terminal](https://drunk-kraken.github.io/blood-harbor/guides/simple-shopping-list-terminal/), [split a big text file](https://drunk-kraken.github.io/blood-harbor/guides/split-a-text-file/), [remove duplicate lines](https://drunk-kraken.github.io/blood-harbor/guides/remove-duplicate-lines/).

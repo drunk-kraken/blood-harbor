@@ -1,0 +1,87 @@
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "Remove duplicate lines from a text file with a small script",
+    "description": "Remove duplicate lines from a list while keeping the original order. Copy a free script or ask an AI to write one, without changing your original file.",
+    "url": "https://drunk-kraken.github.io/blood-harbor/guides/remove-duplicate-lines/",
+    "step": [
+      {
+        "@type": "HowToStep",
+        "position": 1,
+        "name": "Install Blood",
+        "text": "Check for Clang, install Blood with the official installer, and check blood --version."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 2,
+        "name": "Create the project",
+        "text": "Run blood new dedup and cd dedup."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 3,
+        "name": "Paste the script",
+        "text": "Replace the contents of main.blood with the script on this page, match package.blood, and save."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 4,
+        "name": "Create your list",
+        "text": "Create list.txt with one item per line or copy your own text file into the project folder."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 5,
+        "name": "Run it",
+        "text": "Run blood run to save a new file without duplicate lines, keeping the original order."
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does removing duplicates change my original file?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. The script reads the original file and saves the clean list as a new file."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are Milk and milk treated as duplicates?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Not by default. Add ignore-case after the file name to treat them as the same. This option only changes English letters from A to Z, so accented letters still need to match exactly."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does the script sort my list?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Each item keeps the place where it first appeared in your file."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I remove duplicates from a spreadsheet?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "You can copy one column into a plain text file, with one item per line, and run the script on that file. The script compares whole lines, so it does not remove duplicate values from just one column of a file with several columns."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need to know Blood?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Copy the script and use your own text file. You can ask an AI assistant for changes using the prompt on this page."
+        }
+      }
+    ]
+  }
+]

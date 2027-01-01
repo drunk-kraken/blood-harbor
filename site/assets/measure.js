@@ -177,7 +177,8 @@
     "/blood-harbor/guides/random-dinner-generator": "guide-dinner-picker",
     "/blood-harbor/guides/sum-by-category-csv": "guide-sum-by-category",
     "/blood-harbor/guides/simple-shopping-list-terminal": "guide-shopping-list",
-    "/blood-harbor/guides/split-a-text-file": "guide-split-text-file"
+    "/blood-harbor/guides/split-a-text-file": "guide-split-text-file",
+    "/blood-harbor/guides/remove-duplicate-lines": "guide-remove-duplicate-lines"
   };
   try {
     var beginnerPage = location.pathname.replace(/index\.html$/, "").replace(/\/$/, "");
