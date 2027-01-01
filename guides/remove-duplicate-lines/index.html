@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remove Duplicate Lines from a Text File with a Small Script</title>
+<meta name="description" content="Remove duplicate lines from a list while keeping the original order. Copy a free script or ask an AI to write one, without changing your original file.">
+<link rel="canonical" href="https://drunk-kraken.github.io/blood-harbor/guides/remove-duplicate-lines/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Blood Harbor">
+<meta property="og:title" content="Remove Duplicate Lines from a Text File with a Small Script">
+<meta property="og:description" content="Remove duplicate lines from a list while keeping the original order. Copy a free script or ask an AI to write one, without changing your original file.">
+<meta property="og:url" content="https://drunk-kraken.github.io/blood-harbor/guides/remove-duplicate-lines/">
+<meta property="og:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Remove Duplicate Lines from a Text File with a Small Script">
+<meta name="twitter:description" content="Remove duplicate lines from a list while keeping the original order. Copy a free script or ask an AI to write one, without changing your original file.">
+<meta name="twitter:image" content="https://drunk-kraken.github.io/blood-harbor/assets/og.png">
+<meta name="theme-color" content="#00C4D6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://abacus.jasoncameron.dev; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Remove duplicate lines from a text file with a small script", "description": "Remove duplicate lines from a list while keeping the original order. Copy a free script or ask an AI to write one, without changing your original file.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/remove-duplicate-lines/", "step": [{"@type": "HowToStep", "position": 1, "name": "Install Blood", "text": "Check for Clang, install Blood with the official installer, and check blood --version."}, {"@type": "HowToStep", "position": 2, "name": "Create the project", "text": "Run blood new dedup and cd dedup."}, {"@type": "HowToStep", "position": 3, "name": "Paste the script", "text": "Replace the contents of main.blood with the script on this page, match package.blood, and save."}, {"@type": "HowToStep", "position": 4, "name": "Create your list", "text": "Create list.txt with one item per line or copy your own text file into the project folder."}, {"@type": "HowToStep", "position": 5, "name": "Run it", "text": "Run blood run to save a new file without duplicate lines, keeping the original order."}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does removing duplicates change my original file?", "acceptedAnswer": {"@type": "Answer", "text": "No. The script reads the original file and saves the clean list as a new file."}}, {"@type": "Question", "name": "Are Milk and milk treated as duplicates?", "acceptedAnswer": {"@type": "Answer", "text": "Not by default. Add ignore-case after the file name to treat them as the same. This option only changes English letters from A to Z, so accented letters still need to match exactly."}}, {"@type": "Question", "name": "Does the script sort my list?", "acceptedAnswer": {"@type": "Answer", "text": "No. Each item keeps the place where it first appeared in your file."}}, {"@type": "Question", "name": "Can I remove duplicates from a spreadsheet?", "acceptedAnswer": {"@type": "Answer", "text": "You can copy one column into a plain text file, with one item per line, and run the script on that file. The script compares whole lines, so it does not remove duplicate values from just one column of a file with several columns."}}, {"@type": "Question", "name": "Do I need to know Blood?", "acceptedAnswer": {"@type": "Answer", "text": "No. Copy the script and use your own text file. You can ask an AI assistant for changes using the prompt on this page."}}]}</script>
+<meta name="referrer" content="no-referrer">
+<meta name="google-site-verification" content="6n0Ryf3kp8wU8vuQN5fY_y-T42qb36aWbQ-V0dilXWU" />
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><span class="mark" aria-hidden="true"></span>Blood Harbor <small>by The Drunk Kraken</small></a>
+<nav class="main"><a href="../../start/">Start here</a><a href="../../packages/">Packages</a><a href="../../spaces/">Spaces</a><a href="../../tools/">Tools</a><a href="../../examples/">Examples</a><a href="../../guides/" class="on">Guides</a><a href="../../kits/">Kits</a><a href="../../submit/">Submit</a></nav>
+<a class="gh" href="https://github.com/drunk-kraken/blood-harbor" rel="noopener noreferrer">GitHub</a>
+</div></header>
+<main>
+
+<div class="page"><div class="wrap guide">
+<div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / Remove duplicate lines from a text file with a small script</div>
+<article class="readme gbody">
+<h1 id="remove-duplicate-lines-from-a-text-file-with-a-small-script">Remove duplicate lines from a text file with a small script</h1>
+<p>Put two lists together and you often end up with the same names or items twice. Checking every line by hand is a chore. This script reads a list with one item per line, keeps the first copy of each item, and saves the clean list as a new file. Try it on a guest list, a watchlist, or groceries. Every sailor counts once on this crew.</p>
+<p>Copy the script below, or paste the prompt further down into an AI assistant and ask it to write one. The script is written in Blood. Unofficial, by The Drunk Kraken.</p>
+<blockquote><p><strong>Heads up: Blood is pre-alpha.</strong> The version used here is 0.0.28. Blood changes often and does not promise that old code keeps working before version 1.0. These scripts are small personal tools, so if an update breaks one, you lose nothing important. Check your version with <code>blood --version</code>.</p></blockquote>
+<p>This page assumes you've barely used a terminal. <a href="https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/" rel="noopener noreferrer">Your first Blood script</a> shows you how to open one and run a very small script.</p>
+<p>Checked with Blood 0.0.28 on Linux.</p>
+<h2 id="step-1-install-blood">Step 1: install Blood</h2>
+<p>Skip this if Blood already runs on your computer.</p>
+<p>First check for Clang, a helper program Blood uses to build your scripts:</p>
+<pre><code class="language-sh">clang --version</code></pre>
+<p>If it says "command not found", install it. On macOS run <code>xcode-select --install</code> and accept the popup. On Ubuntu or WSL run <code>sudo apt install clang</code>.</p>
+<p>Then install Blood:</p>
+<pre><code class="language-sh">curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh &amp;&amp; sh install.sh
+export PATH="$HOME/.blood/bin:$PATH"
+blood --version</code></pre>
+<p>You should see <code>blood 0.0.28</code> or newer. If you see <code>blood: command not found</code>, run the <code>export PATH</code> line again. The longer version is in <a href="https://drunk-kraken.github.io/blood-harbor/guides/install-blood/" rel="noopener noreferrer">how to install Blood</a>.</p>
+<p>On Windows, Blood is experimental. The easiest path is WSL (Windows Subsystem for Linux), using the Ubuntu terminal.</p>
+<h2 id="step-2-create-the-project">Step 2: create the project</h2>
+<pre><code class="language-sh">blood new dedup
+cd dedup</code></pre>
+<p>The first command creates a folder called <code>dedup</code>. The second takes you inside it.</p>
+<h2 id="step-3-paste-the-script">Step 3: paste the script</h2>
+<p>Open <code>main.blood</code> in a plain text editor, delete what's there, and paste this:</p>
+<pre><code class="language-blood">// Remove duplicate lines from a list. Unofficial, by The Drunk Kraken.
+// Usage: blood run -- list.txt
+//        blood run -- list.txt ignore-case
+namespace dedup
+
+pub fn unique_lines(input: str, ignore_case: bool) -&gt; Vec&lt;str&gt; {
+    let result: Vec&lt;str&gt; = []
+    let seen = Set.new&lt;str&gt;()
+    for line in input.lines() {
+        let item = line.trim()
+        if !item.is_empty() {
+            let key = if ignore_case { std.text.ascii_lower_str(item) } else { item.clone() }
+            if !seen.contains(key) {
+                seen.insert(key.clone())
+                result.push(item.clone())
+            }
+        }
+    }
+    result
+}
+
+pub fn main() -&gt; u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let args = std.os.args()
+    if args.len() &gt; 2 || (args.len() == 2 &amp;&amp; args[1] != "ignore-case") {
+        std.sys.Stdio.eprintln("Use: blood run -- list.txt, or add ignore-case at the end.")
+        return 1
+    }
+    let filename = if args.len() &gt; 0 { args[0].clone() } else { "list.txt" }
+    let ignore_case = args.len() == 2
+    let output = "$filename.unique.txt"
+
+    try {
+        let input = std.sys.Fs.read_text(filename)?
+        let items = unique_lines(input, ignore_case)
+        if items.is_empty() {
+            std.sys.Stdio.write_out("$filename has no items. Nothing was written.\n")?
+            return 0
+        }
+        if std.sys.Fs.exists(output)? {
+            std.sys.Stdio.eprintln("$output already exists. Move or delete it, or use another input file. Nothing was written.")
+            return 1
+        }
+
+        let content = ""
+        for item in items {
+            content.push("$item\n")
+        }
+        let duplicates: u64 = 0
+        for line in input.lines() {
+            if !line.trim().is_empty() { duplicates += 1 }
+        }
+        duplicates -= items.len()
+        std.sys.write_text(output, content)?
+        std.sys.Stdio.write_out("Created $output\n")?
+        std.sys.Stdio.write_out("Kept ${items.len()} items. Removed $duplicates duplicate lines.\n")?
+        std.sys.Stdio.write_out("The original $filename is unchanged.\n")?
+        0
+    } catch {
+        _ =&gt; {
+            std.sys.Stdio.eprintln("Could not clean $filename. Check that the file is a plain text file next to main.blood and that you can save files in this folder.")
+            1
+        }
+    }
+}
+
+test "keeps the first copy and the original order" {
+    let items = unique_lines("Milk\nEggs\n  Milk  \n\nBread\n", false)
+    assert std.text.join(items, ",") == "Milk,Eggs,Bread"
+}
+
+test "ignores English capital letters only when asked" {
+    assert unique_lines("Milk\nmilk\nMILK\n", false).len() == 3
+    assert unique_lines("Milk\nmilk\nMILK\n", true).len() == 1
+}</code></pre>
+<p>Save the file. Then open <code>package.blood</code> in the same folder and make it match this:</p>
+<pre><code class="language-text">Package {
+    name: "dedup"
+    version: "0.1.0"
+    entry: "dedup.main"
+    toolchain: "0.0.28"
+}</code></pre>
+<h2 id="step-4-create-your-list">Step 4: create your list</h2>
+<p>In the same folder, create <code>list.txt</code> and paste this:</p>
+<pre><code class="language-text">Milk
+Eggs
+Bread
+
+Milk
+  Eggs  
+milk
+Coffee</code></pre>
+<p>Use a plain text editor and write one item per line. Word documents won't work unless you save them as plain text first.</p>
+<h2 id="step-5-run-it">Step 5: run it</h2>
+<pre><code class="language-sh">blood run</code></pre>
+<p>Blood 0.0.28 prints:</p>
+<pre><code class="language-text">Created list.txt.unique.txt
+Kept 5 items. Removed 2 duplicate lines.
+The original list.txt is unchanged.</code></pre>
+<p>Open the new <code>list.txt.unique.txt</code> file in the same folder:</p>
+<pre><code class="language-text">Milk
+Eggs
+Bread
+milk
+Coffee</code></pre>
+<p>The items are still in the same order. The script removed the blank line and the spaces at the start and end of each line. <code>Milk</code> and <code>milk</code> count as different unless you tell it otherwise.</p>
+<h2 id="change-one-thing">Change one thing</h2>
+<p>Move or delete <code>list.txt.unique.txt</code>, then run:</p>
+<pre><code class="language-sh">blood run -- list.txt ignore-case</code></pre>
+<p>Now the script treats capital and lowercase English letters as the same. It prints:</p>
+<pre><code class="language-text">Created list.txt.unique.txt
+Kept 4 items. Removed 3 duplicate lines.
+The original list.txt is unchanged.</code></pre>
+<p>The new file has Milk, Eggs, Bread and Coffee, keeping the first spelling of each item.</p>
+<p>To clean your own list, copy your file into the project folder and use its name. If the name has spaces, put quotes around it, like <code>blood run -- "my guests.txt"</code>.</p>
+<h2 id="ask-an-ai-to-write-it-for-you">Ask an AI to write it for you</h2>
+<p>Give an AI coding assistant this prompt. If it can read files, point it to <code>AGENTS.md</code>, the rules file that <code>blood new</code> puts in the project. AI models have seen little Blood and sometimes write code from other languages.</p>
+<pre><code class="language-text">Write a small script in the Blood programming language, version 0.0.28.
+Task: remove duplicate lines from a plain text list and keep the original order.
+Rules:
+- With no arguments, read list.txt.
+- With blood run -- guests.txt, read guests.txt.
+- With blood run -- guests.txt ignore-case, treat capital and lowercase English letters as the same.
+- Keep the first copy of each item.
+- Remove spaces at the beginning and end of each line, and skip blank lines.
+- Save the result in a new file named after the input file plus .unique.txt, such as list.txt.unique.txt.
+- Never change the original file.
+- If the output file already exists, stop and tell me without overwriting it.
+- Print how many items were kept and how many duplicate lines were removed.
+- If the file is empty or missing, print a short friendly message.
+Follow the Blood 0.0.28 syntax in AGENTS.md. Do not use syntax from Rust or Go.</code></pre>
+<p>Try any script an AI gives you on the small example above first, so you know what the answer should be.</p>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<ul><li><code>blood: command not found</code>: the terminal cannot find Blood. Run <code>export PATH="$HOME/.blood/bin:$PATH"</code> and try again.</li><li><code>no Blood workspace or package found</code>: you are not inside the script folder. Use <code>cd</code> to go in, and check with <code>ls</code> that you see <code>main.blood</code>.</li><li><code>... already exists</code>: the script found the cleaned file from an earlier run. Move or delete that file, then try again.</li><li><code>Could not clean ...</code>: check the file name with <code>ls</code>, and make sure it's a plain text file saved as UTF-8. Also check that you can save files in that folder.</li><li><code>Use: blood run -- list.txt ...</code>: the only option after the file name is <code>ignore-case</code>. Put quotes around file names with spaces.</li><li>Red error text after you edited the file: Blood points at the line and often suggests a fix. Undo your last change, save, and run again.</li><li>A newer Blood refuses the code: run <code>blood toolchain install 0.0.28</code>, since <code>package.blood</code> asks for that version.</li></ul>
+<p>Still stuck? Paste the error message into the <a href="https://drunk-kraken.github.io/blood-harbor/tools/blood-error-decoder/" rel="noopener noreferrer">Blood error decoder</a>. It explains the likely cause and the fix in plain words.</p>
+<h2 id="faq">FAQ</h2>
+<p><strong>Does removing duplicates change my original file?</strong> No. The script reads the original file and saves the clean list as a new file.</p>
+<p><strong>Are Milk and milk treated as duplicates?</strong> Not by default. Add ignore-case after the file name to treat them as the same. This option only changes English letters from A to Z, so accented letters still need to match exactly.</p>
+<p><strong>Does the script sort my list?</strong> No. Each item keeps the place where it first appeared in your file.</p>
+<p><strong>Can I remove duplicates from a spreadsheet?</strong> You can copy one column into a plain text file, with one item per line, and run the script on that file. The script compares whole lines, so it does not remove duplicate values from just one column of a file with several columns.</p>
+<p><strong>Do I need to know Blood?</strong> No. Copy the script and use your own text file. You can ask an AI assistant for changes using the prompt on this page.</p>
+<h2 id="get-the-free-templates">Get the free templates</h2>
+<p>The script on this page is free to copy. You can also get the <a href="https://github.com/drunk-kraken/everyday-scripts-for-beginners/tree/main/remove-duplicate-lines" rel="noopener noreferrer">ready-made duplicate line remover on GitHub</a>, with the example file included.</p>
+<p>The <a href="https://drunk-kraken.github.io/blood-harbor/downloads/blood-beginner-templates-v0.0.28.zip" rel="noopener noreferrer">free beginner templates</a> have a hello script and a script that sorts a downloads folder, both tested with Blood 0.0.28.</p>
+<h2 id="want-more-scripts">Want more scripts?</h2>
+<ul><li><a href="https://whop.com/checkout/ch_Dh0KlxyMve5whlX/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=remove-duplicates-curious" rel="noopener noreferrer">Blood for the Curious: 10 Everyday Scripts</a> is a separate collection of scripts, each with a step-by-step tutorial. It costs USD 5.</li><li>Prefer to write your own scripts with an AI assistant? <a href="https://whop.com/checkout/ch_SEeBNZnP10tFpQh/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=remove-duplicates-prompts" rel="noopener noreferrer">AI Prompts for Everyday Blood Scripts</a> costs USD 9.</li></ul>
+<p data-bloodlaunch>Use code <strong>BLOODLAUNCH</strong> for 20` off Blood for the Curious (USD 4 instead of USD 5) until January 11, 2027, 23:59 (UTC-3). The code does not apply to AI Prompts for Everyday Blood Scripts, which stays at USD 9.</p>
+<p>Next stop, if you want the whole treasure chest: the Everything Bundle is on <a href="https://blueprintkits.gumroad.com/l/yiztwj?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=remove-duplicates-bundle" rel="noopener noreferrer">Gumroad</a>. You can also look for it in the <a href="https://whop.com/blueprint-kits/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=remove-duplicates-bundle" rel="noopener noreferrer">Blueprint Kits store on Whop</a>.</p>
+<p>All of these are unofficial and made by The Drunk Kraken.</p>
+<h2 id="more-beginner-guides">More beginner guides</h2>
+<p>New to all this? The <a href="https://drunk-kraken.github.io/blood-harbor/start/" rel="noopener noreferrer">Start here</a> page explains what Blood is. <a href="https://drunk-kraken.github.io/blood-harbor/guides/your-first-blood-script/" rel="noopener noreferrer">Your first Blood script</a> walks through installing and running a tiny hello script. <a href="https://drunk-kraken.github.io/blood-harbor/guides/automate-a-boring-task-with-blood/" rel="noopener noreferrer">Automate a boring task</a> sorts a downloads folder by file type.</p>
+<p>More everyday tasks: <a href="https://drunk-kraken.github.io/blood-harbor/guides/split-a-text-file/" rel="noopener noreferrer">split a big text file</a>, <a href="https://drunk-kraken.github.io/blood-harbor/guides/count-words-in-a-text-file/" rel="noopener noreferrer">count words in a text file</a>, <a href="https://drunk-kraken.github.io/blood-harbor/guides/batch-rename-photos/" rel="noopener noreferrer">batch rename photos</a>, <a href="https://drunk-kraken.github.io/blood-harbor/guides/random-dinner-generator/" rel="noopener noreferrer">random dinner generator</a>, <a href="https://drunk-kraken.github.io/blood-harbor/guides/simple-shopping-list-terminal/" rel="noopener noreferrer">make a shopping list in the terminal</a>.</p>
+</article>
+<p class="guidecta">Want more everyday scripts, each with a step-by-step tutorial? <a href="https://whop.com/checkout/ch_Dh0KlxyMve5whlX/?utm_source=harbor&amp;utm_medium=article&amp;utm_campaign=blood-ene&amp;utm_content=remove-duplicates-curious" rel="sponsored noopener">Blood for the Curious</a> (USD 5). <span class="note">Unofficial kit by The Drunk Kraken.</span> <a href="../../kits/">All kits</a></p>
+<div class="gcols">
+<aside class="grel"><h2>Related in Blood Harbor</h2><ul><li><a href="../../packages/">All packages</a></li><li><a href="../../tools/">All tools</a></li><li><a href="../../examples/">Examples</a></li></ul></aside>
+<nav class="gnext" aria-label="More guides"><h2>More guides</h2><ul><li><a href="../split-a-text-file/">Split a big text file into smaller files with a small script</a></li><li><a href="../count-words-in-a-text-file/">Count words in a text file with a small script</a></li><li><a href="../simple-shopping-list-terminal/">Make a simple shopping list in the terminal</a></li><li><a href="../random-dinner-generator/">Random dinner generator: let a small script pick tonight&#x27;s meal</a></li></ul></nav>
+</div>
+<p class="note gunoff">Unofficial guide by The Drunk Kraken, checked against Blood v0.0.28. Not affiliated with Anomaly or the Blood team.</p>
+</div></div>
+
+</main>
+<footer><div class="wrap"><span>Unofficial · not affiliated with Anomaly · By The Drunk Kraken</span><span><a href="https://github.com/drunk-kraken/blood-harbor">Source</a> · <a href="https://github.com/drunk-kraken/blood-harbor/issues/new?template=add-package.yml">Add a package</a> · Blood v0.0.28</span></div></footer>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Remove duplicate lines from a text file with a small script", "description": "Remove duplicate lines from a list while keeping the original order. Copy a free script or ask an AI to write one, without changing your original file.", "url": "https://drunk-kraken.github.io/blood-harbor/guides/remove-duplicate-lines/", "mainEntityOfPage": "https://drunk-kraken.github.io/blood-harbor/guides/remove-duplicate-lines/", "inLanguage": "en", "datePublished": "2027-01-01", "dateModified": "2027-01-01", "keywords": "remove duplicate lines from a text file", "image": "https://drunk-kraken.github.io/blood-harbor/assets/og.png", "author": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "publisher": {"@type": "Organization", "name": "The Drunk Kraken", "url": "https://github.com/drunk-kraken"}, "isPartOf": {"@type": "WebSite", "name": "Blood Harbor", "url": "https://drunk-kraken.github.io/blood-harbor/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blood Harbor", "item": "https://drunk-kraken.github.io/blood-harbor/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://drunk-kraken.github.io/blood-harbor/guides/"}, {"@type": "ListItem", "position": 3, "name": "Remove duplicate lines from a text file with a small script", "item": "https://drunk-kraken.github.io/blood-harbor/guides/remove-duplicate-lines/"}]}</script>
+<script src="../../assets/app.js" defer></script>
+<script src="/blood-harbor/assets/measure.js" defer></script>
+</body>
+</html>
