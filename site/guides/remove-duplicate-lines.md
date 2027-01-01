@@ -275,7 +275,7 @@ The [free beginner templates](https://drunk-kraken.github.io/blood-harbor/downlo
 - [Blood for the Curious: 10 Everyday Scripts](https://whop.com/blueprint-kits/blood-for-the-curious-10-everyday-scripts-unofficial-by-the-drunk-kraken/?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene&utm_content=remove-duplicates-curious) is a separate collection of scripts, each with a step-by-step tutorial. It costs USD 5.
 - Prefer to write your own scripts with an AI assistant? [AI Prompts for Everyday Blood Scripts](https://whop.com/blueprint-kits/ai-prompts-for-everyday-blood-scripts-unofficial-by-the-drunk-kraken/?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene&utm_content=remove-duplicates-prompts) costs USD 9.
 
-Use code **BLOODLAUNCH** for 20` off Blood for the Curious (USD 4 instead of USD 5) until January 11, 2027, 23:59 (UTC-3). The code does not apply to AI Prompts for Everyday Blood Scripts, which stays at USD 9.
+Use code **BLOODLAUNCH** for 20% off Blood for the Curious (USD 4 instead of USD 5) and the Everything Bundle until January 11, 2027, 23:59 (UTC-3). The code does not apply to AI Prompts for Everyday Blood Scripts, which stays at USD 9.
 
 Next stop, if you want the whole treasure chest: the Everything Bundle is on [Gumroad](https://blueprintkits.gumroad.com/l/yiztwj?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene&utm_content=remove-duplicates-bundle). You can also look for it in the [Blueprint Kits store on Whop](https://whop.com/blueprint-kits/?utm_source=harbor&utm_medium=article&utm_campaign=blood-ene&utm_content=remove-duplicates-bundle).
 
