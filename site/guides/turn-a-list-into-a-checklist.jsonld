@@ -1,0 +1,87 @@
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "Turn a plain text list into a checklist with a small script",
+    "description": "Turn a plain list into a checklist with boxes you can tick, or into numbered steps. Copy a free script or ask an AI to write one, without changing your original file.",
+    "url": "https://drunk-kraken.github.io/blood-harbor/guides/turn-a-list-into-a-checklist/",
+    "step": [
+      {
+        "@type": "HowToStep",
+        "position": 1,
+        "name": "Install Blood",
+        "text": "Check for Clang, install Blood with the official installer, and check blood --version."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 2,
+        "name": "Create the project",
+        "text": "Run blood new checklist and cd checklist."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 3,
+        "name": "Paste the script",
+        "text": "Replace the contents of main.blood with the script on this page, match package.blood, and save."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 4,
+        "name": "Create your list",
+        "text": "Create list.txt with one item per line or copy your own text file into the project folder."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 5,
+        "name": "Run it",
+        "text": "Run blood run to save a new checklist file without changing the original list."
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does the script change my original list?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. It reads your list and saves the checklist as a separate file."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I tick off an item?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Open the .md file in an app that supports Markdown checklists, or preview it on GitHub. In a plain text editor, put an x between the brackets to mark an item as done."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What happens to repeated items?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The script keeps them, because you might want the same step twice in a recipe or a routine."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I print the result?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Open the new file and print it from your text editor, or copy the checklist into a document first."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need to know Blood?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Copy the script and use your own text file. You can ask an AI assistant for changes using the prompt on this page."
+        }
+      }
+    ]
+  }
+]
