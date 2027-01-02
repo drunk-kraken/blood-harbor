@@ -124,6 +124,8 @@
         return link;
       }
     }
+    if ((link.u.hostname === "whop.com" || link.u.hostname === "www.whop.com") &&
+        link.u.pathname.replace(/\/$/, "") === "/blueprint-kits/blood-always-current-unofficial-by-the-drunk-kraken") return link;
     link.u.searchParams.set("utm_source", acquisition.channel);
     link.u.searchParams.set("utm_campaign", "blood-ene");
     var medium = {x:"social","x-growth":"social",devto:"article",hashnode:"article",harbor:"article",discord:"community",newsletters:"newsletter",reddit:"community",quora:"community",github:"repo",other:"other",referral:"referral",devshot:"newsletter",aitoolsnewsletter:"newsletter",wdrl:"newsletter"};
@@ -143,6 +145,23 @@
   document.addEventListener("auxclick", function (event) {
     if (event.button === 1 && attribute(event)) { hit("clicks"); if (contentKey) hit("clicks", contentKey); }
   }, true);
+  // Separate counter for subscription clicks (clicks-sub-always-current-<date>).
+  // General store click counting above also counts these Whop links.
+  function subscriptionClick(event) {
+    try {
+      var link = storeLink(event);
+      if (!link) return;
+      if ((link.u.hostname === "whop.com" || link.u.hostname === "www.whop.com") &&
+          link.u.pathname.replace(/\/$/, "") === "/blueprint-kits/blood-always-current-unofficial-by-the-drunk-kraken") {
+        hit("clicks", "sub-always-current");
+      }
+    } catch (e) {}
+  }
+  document.addEventListener("click", subscriptionClick, true);
+  document.addEventListener("auxclick", function (event) {
+    if (event.button === 1) subscriptionClick(event);
+  }, true);
+
   // Count free ZIP downloads separately, regardless of acquisition channel.
   function freeDownload(event) {
     try {

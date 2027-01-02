@@ -540,6 +540,8 @@ def store_links(text, is_html=False):
         u=urllib.parse.urlsplit(url)
         host=u.netloc.lower()
         path=u.path
+        if host=="whop.com" and path.rstrip("/")=="/blueprint-kits/blood-always-current-unofficial-by-the-drunk-kraken":
+            return raw  # Preserve the subscription's own UTM tags.
         bundle=(host=="whop.com" and path.rstrip("/") in (
             "/checkout/plan_gHnxlBqbMUIr8",
             "/blueprint-kits/blood-everything-bundle-unofficial-by-the-drunk-kraken",
@@ -566,6 +568,8 @@ def store_links(text, is_html=False):
         out=urllib.parse.urlunsplit((u.scheme,u.netloc,path,urllib.parse.urlencode(query),u.fragment))
         return html.escape(out,quote=False) if is_html else out
     return re.sub(pattern,change,text)
+
+ALWAYS_CURRENT = '<aside class="always-current" data-always-current aria-label="Blood Always Current subscription" style="margin:18px 0;padding:14px 18px;border:1px solid #9fdde4;border-left:5px solid #00C4D6;border-radius:12px;background:#eefbfc;color:#111314;text-align:left"><p style="margin:0 0 6px"><b>Blood Always Current — USD 5/month</b></p><p style="margin:0 0 10px">Blood changes, and your AI assistant may still be reading old charts. Get every Blood kit we make, re-tested and updated on the day each new Blood release ships, plus a short migration note. Current download: Blood v0.0.30. Next up: 2027.1.1 (not released yet). Renews automatically every month; cancel anytime.</p><a href="https://whop.com/blueprint-kits/blood-always-current-unofficial-by-the-drunk-kraken/?utm_source=harbor&amp;utm_medium=site&amp;utm_campaign=blood-ene&amp;utm_content=sub-always-current" rel="sponsored noopener">See Blood Always Current →</a> <span class="note">Unofficial, by The Drunk Kraken.</span></aside>'
 
 def write(path, content):
     full = os.path.join(OUT, path)
@@ -764,6 +768,8 @@ def build_guides(packages, tools, kits):
         elif gv != BLOOD_VERSION:
             note = f'<p class="note">Blood {BLOOD_VERSION} is now current. This guide was written for Blood {esc(gv)}. To upgrade an existing project, read the <a href="../blood-0-0-28-upgrade-guide/">Blood 0.0.28 upgrade guide</a>.</p>'
             html_body = re.sub(r"(</h1>)", lambda m: m.group(1) + "\n" + note, html_body, count=1)
+        if slug == "blood-0-0-30-upgrade-guide":
+            html_body = re.sub(r'(<h2 id="what-changed-in-blood-0029">)', lambda m: ALWAYS_CURRENT + "\n" + m.group(1), html_body, count=1)
         body = f"""
 <div class="page"><div class="wrap guide">
 <div class="crumb"><a href="../../">Blood Harbor</a> / <a href="../">Guides</a> / {esc(h1)}</div>
@@ -1011,6 +1017,7 @@ def build():
 <h1>Kits</h1>
 <p class="lead">Ready-made Blood material from The Drunk Kraken, for when you would rather sail than rig the ship. Unofficial, targeting Blood {BLOOD_VERSION}.</p>
 <p class="note"><b>Updated for Blood 0.0.28.</b> <a href="../guides/blood-0-0-28-upgrade-guide/">Read the Blood 0.0.28 upgrade guide →</a></p>
+{ALWAYS_CURRENT}
 {FREE_PUSH_KITS}
 <div class="grid g4">{''.join(kit_card(k) for k in kits)}</div>
 <p class="note" style="margin-top:18px">{SPONSOR_NOTE}. Checkout is handled by Whop. Prices in US dollars. <span data-bloodlaunch>Everything Bundle: USD 23.20 with code <b>BLOODLAUNCH</b> (20% off) until January 11, 2027, 23:59 (UTC-3).</span></p>
