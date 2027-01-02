@@ -181,7 +181,8 @@
     "/blood-harbor/guides/sum-by-category-csv": "guide-sum-by-category",
     "/blood-harbor/guides/simple-shopping-list-terminal": "guide-shopping-list",
     "/blood-harbor/guides/split-a-text-file": "guide-split-text-file",
-    "/blood-harbor/guides/remove-duplicate-lines": "guide-remove-duplicate-lines"
+    "/blood-harbor/guides/remove-duplicate-lines": "guide-remove-duplicate-lines",
+    "/blood-harbor/guides/turn-a-list-into-a-checklist": "guide-turn-a-list-into-a-checklist"
   };
   try {
     var beginnerPage = location.pathname.replace(/index\.html$/, "").replace(/\/$/, "");
